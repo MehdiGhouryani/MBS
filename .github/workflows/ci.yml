@@ -40,21 +40,26 @@ jobs:
             reports/MBS_V1_0_21_VTOTAL_ALLOCATION_SENSITIVITY.json
           if-no-files-found: error
           retention-days: 90
-      - name: Validate GitHub reproduction notebook
+      - name: Validate research notebooks
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          path = Path("notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb")
-          notebook = json.loads(path.read_text(encoding="utf-8"))
-          assert notebook["nbformat"] == 4
-          code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
-          assert len(code_cells) >= 4
-          assert all(not cell.get("outputs") for cell in code_cells)
-          assert any("REPO_COMMIT" in "".join(cell["source"]) for cell in code_cells)
-          for index, cell in enumerate(code_cells):
-              compile("".join(cell["source"]), f"<notebook-cell-{index}>", "exec")
-          print(f"PASS: {path} is valid; {len(code_cells)} Python code cells compile.")
+          paths = [
+              Path("notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb"),
+              Path("notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb"),
+          ]
+          for path in paths:
+              notebook = json.loads(path.read_text(encoding="utf-8"))
+              assert notebook["nbformat"] == 4
+              code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+              assert len(code_cells) >= 4
+              assert all(not cell.get("outputs") for cell in code_cells)
+              source = "\\n".join("".join(cell["source"]) for cell in code_cells)
+              assert ("REPO_COMMIT" in source) or ("PINNED_COMMIT" in source)
+              for index, cell in enumerate(code_cells):
+                  compile("".join(cell["source"]), f"<{path.name}-cell-{index}>", "exec")
+              print(f"PASS: {path} is valid; {len(code_cells)} Python code cells compile.")
           PY
 
       - name: Run package checks when core is present
