@@ -17,7 +17,7 @@ Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
 Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
 V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
 
-Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. These are not the 60–70 s transition runs.
+Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. New HF/Rest and HF/Exercise CVS-only pre-transition Poincare candidates were also solved at prescribed-flow proxies 4.5 and 2.5 L/min respectively (config/transition_initial_state_candidates_v1_0_21.json). These are not full coupled-system states or the 60–70 s transition runs.
 
 ## Latest validated code and CI
 
