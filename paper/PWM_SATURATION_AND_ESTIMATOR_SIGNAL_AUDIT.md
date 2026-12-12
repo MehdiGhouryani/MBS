@@ -32,3 +32,13 @@ caller must provide a source-grounded rule before a physical closed-loop run.
 A regression test applies a synthetic [0, 0.25] PWM clamp and verifies that
 the estimator receives 0.25 rather than the unsaturated request, the voltage
 mapping uses 0.25, and the controller accumulator is back-calculated.
+
+
+## Target-paper signal units
+
+The target article's Eq. (12) calls u_PWM the "PWM voltage signal" and uses
+u_PWM(k+1)=u_PWM(k)+delta-u_PWM(k). It does not publish a duty-cycle range,
+carrier amplitude, battery/supply voltage, or numeric mapping from u_PWM to
+the motor terminal voltage V in the electrical ODE. Therefore, the API keeps
+PWM-to-terminal-voltage conversion as an explicit callback. Do not assume
+that u_PWM is a 0–100 percent duty cycle or a 0–1 fraction without a source.
