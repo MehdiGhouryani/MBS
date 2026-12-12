@@ -24,7 +24,10 @@ minimum, maximum, peak, and whether the Table 4 value lies in the cycle range.
 
 ## Scenario changes described in Section 2.5
 
-- Constant-speed scenario: reduce total blood volume by 300 mL over the transition.
+Section 2.5 explicitly states that the HF condition in Table 3 is the baseline of the system and that Ees_lv, Ees_rv, R_sa and V_total are varied to generate the scenarios. Accordingly, the three transition protocols below start from the HF baseline (V_total=5800 mL), not the Healthy Table 3 row.
+
+- Constant-speed scenario: reduce total blood volume from 5800 to 5500 mL (300 mL) over the transition; controller disabled.
+
 - HF/Rest: reduce total blood volume by 50% (5800 to 2900 mL) over the transition.
 - HF/Exercise: increase LV and RV contractility by 20% and reduce systemic
   arterial resistance by 50% relative to HF baseline.
@@ -41,6 +44,10 @@ minimum, maximum, peak, and whether the Table 4 value lies in the cycle range.
 3. Table 4 does not specify whether pressure values are cycle means, peaks,
    or another statistic.
 4. The article does not publish state-wise initial compartment volumes.
+
+The Healthy row in Table 3/4 remains a separate baseline/reference comparison; it must not be silently used as the pre-transition state for the Constant Speed protocol. The 5300 mL Healthy state in config/poincare_candidates_v1_0_19_smoke.json is a software smoke fixture, not a certified Constant Speed initial state.
+
+The direct V1.0.15 code audit is recorded in reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md. It finds that the runtime scenario dictionary contains V_total_ml, but pressure_state() and volume_rhs() do not consume it; the actual volume change is applied through a separate proportional external sink.
 
 The machine-readable source snapshot is config/target_paper_scenarios_v1_0_17.json.
 It preserves the V1.0.17 benchmark comparison policy and does not make the
