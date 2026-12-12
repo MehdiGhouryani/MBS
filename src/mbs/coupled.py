@@ -303,10 +303,14 @@ def integrate_coupled(
     max_step_s: float | None = None,
     dynamic_suction_parameters: DynamicSuctionParameters | None = None,
 ):
-    """Integrate with one-way valve, pump-flow and optional dynamic suction states.
+    """Integrate coupled states with an internal external-volume accounting ledger.
 
     Pump flow is constrained to the explicitly configured operating interval.
     One-way valve flows are projected to zero when their forward flow closes.
+    ``external_reservoir_transfer_ml`` is positive when volume is removed from
+    the CVS and negative when supplied to it. It is a signed mass-accounting
+    accumulator, not a physical pressure compartment or a claim about where
+    the paper removes/adds blood.
     """
     from types import SimpleNamespace
 
@@ -331,9 +335,13 @@ def integrate_coupled(
         raise CoupledModelError("initial pump flow must lie within the configured operating limits")
 
     event_specs = _active_set_events(parameters)
+    model_state_size = int(y0.size)
+    ledger_index = model_state_size
+    # Keep the public model state at 16/17 dimensions; the final internal state
+    # is an accounting accumulator for signed external volume transfer.
     segments = []
     t = t0
-    y = y0.copy()
+    y = np.concatenate((y0.copy(), np.asarray([0.0], dtype=float)))
     nfev = 0
     success = True
     message = "coupled integration completed"
@@ -343,11 +351,19 @@ def integrate_coupled(
     while t < tf - 1e-12:
         def guarded_rhs(tau, state):
             try:
-                return coupled_rhs(
-                    tau, state, plant, parameters, terminal_voltage_v,
-                    scenario_parameters, total_volume_rate_ml_s,
+                model_state = np.asarray(state[:model_state_size], dtype=float)
+                external_rate = (
+                    float(total_volume_rate_ml_s(float(tau)))
+                    if callable(total_volume_rate_ml_s)
+                    else float(total_volume_rate_ml_s)
+                )
+                model_derivative = coupled_rhs(
+                    tau, model_state, plant, parameters, terminal_voltage_v,
+                    scenario_parameters, external_rate,
                     dynamic_suction_parameters,
                 )
+                # The ledger sign is opposite to the CVS source/sink rate.
+                return np.concatenate((model_derivative, np.asarray([-external_rate])))
             except Exception as exc:
                 failure_probe.clear()
                 failure_probe.update({
@@ -431,14 +447,38 @@ def integrate_coupled(
         out_t = np.asarray(out_t_values, dtype=float)
         out_y = np.asarray(out_y_values, dtype=float).T if out_y_values else np.empty((y0.size, 0))
 
+    augmented_y = out_y
+    external_transfer_trace = (
+        augmented_y[ledger_index].copy()
+        if augmented_y.shape[0] > ledger_index else np.empty((0,), dtype=float)
+    )
+    model_y = augmented_y[:model_state_size, :]
+    final_model_state = np.asarray(y[:model_state_size], dtype=float)
+    final_external_transfer = float(y[ledger_index])
+    initial_total_volume = float(np.sum(y0[:10]))
+    final_total_volume = float(np.sum(final_model_state[:10]))
+    extended_mass_error = (
+        final_total_volume + final_external_transfer - initial_total_volume
+    )
     failure_state = failure_probe.get("state")
+    if failure_state is not None:
+        failure_state = np.asarray(failure_state, dtype=float)[:model_state_size].copy()
     failure_time_s = failure_probe.get("time_s")
     return SimpleNamespace(
-        t=out_t, y=out_y, success=success, message=message,
+        t=out_t, y=model_y, success=success, message=message,
         nfev=nfev, events=event_log, status=0 if success else -1,
         failure_time_s=failure_time_s,
         failure_state=failure_state,
         failure_type=failure_probe.get("type"),
         failure_detail=failure_probe.get("message"),
         last_valid_time_s=float(out_t[-1]) if out_t.size else t0,
+        external_reservoir_transfer_ml=external_transfer_trace,
+        external_reservoir_transfer_final_ml=final_external_transfer,
+        initial_total_volume_ml=initial_total_volume,
+        final_total_volume_ml=final_total_volume,
+        extended_mass_balance_error_ml=float(extended_mass_error),
+        failure_external_reservoir_transfer_ml=(
+            float(np.asarray(failure_probe["state"], dtype=float)[ledger_index])
+            if failure_probe.get("state") is not None else None
+        ),
     )
