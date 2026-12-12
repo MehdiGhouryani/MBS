@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - Original portable package: 10/10 manifest payloads verified by SHA-256; 90 Core source files; archived package QA 199/199 PASS.
 - The original four-cell self-contained Notebook was freshly executed locally without an external dataset. Kaggle-hosted execution is not independently verified.
 - The original V1.0.21 Core ZIP and its self-contained Notebook are not in this GitHub repository or its Releases. The selected V1.0.15 CVS kernel is committed in compressed SHA-verified form under legacy/.
-- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It now pins code commit 1a842e8f6bef20beea405ab407a72c1ae70f4f37 and includes a full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks and the open-loop/sampled-loop diagnostics. Kaggle Internet is needed for the initial clone.
+- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It pins validated code commit c360ebb471644a3405b4e1cde1ea593b0130c87f and includes the full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks, open-loop/sampled-loop diagnostics and archives the coupled smoke JSON outputs. Kaggle Internet is needed for the initial clone.
 - The repository's modular implementation is the active reconstruction; it is not a byte-for-byte mirror of the original 90-file Core archive.
 
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -23,13 +23,13 @@ Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. Th
 
 ## Latest validated code and CI
 
-- Validated code commit: 26f8f423f3f74871493c40ac44914d309e383c89 (real-CVS coupled periodic smoke test); solver implementation: f293485d7a1601bff9656761e2c473b547977b6b.
-- GitHub Actions run: 48982153983 — evidence validation, complete unit-test suite, notebook compilation and available Core package checks all PASS.
+- Validated code commit: c360ebb471644a3405b4e1cde1ea593b0130c87f (full coupled smoke fixtures constrained to the target 2.5–6.0 L/min interval); solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
+- GitHub Actions run: 48986910517 — 92/92 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as artifact 16622405686.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub runner Notebook: nbformat 4, six Python code cells; the new full-coupled smoke cell is pinned to the corrected HF-baseline candidate commit.
 
-Newer commits after 26f8f42 include the HF/Exercise baseline correction, stronger total-volume/mass invariants, and the expanded smoke runner. Their GitHub Actions runs are currently queued; the last completed full validation remains run 48982153983 at 26f8f42.
+The HF/Exercise baseline is now explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. The full smoke script is executed by CI and both JSON diagnostics are retained for 14 days.
 
 These are software, packaging and provenance checks; they do not establish physiological accuracy.
 
@@ -38,6 +38,7 @@ These are software, packaging and provenance checks; they do not establish physi
 - Selected original CVS kernel adapter and compressed V1.0.15 source.
 - 16-state CVS–motor–pump model, valve/pump active-set events and coupled ODE integration.
 - Full 16-state one-cycle Poincare initializer in src/mbs/periodic_coupled.py; requires explicit actuator parameters, checks all five state groups, mass balance, volume positivity and pump limits, and does not renormalize states.
+- Reproducible CI execution of the HF/Rest and HF/Exercise full 16-state software smoke scenarios, with archived per-scenario JSON diagnostics.
 - Structured solver failure reporting, partial trajectories and configurable maximum step.
 - Two-stage ARX/RLS estimator, live ARX-to-state-space mapping and 10-second block-averaging utility.
 - Separate Kalman observer/filter utilities. The target Kalman correction is not yet integrated because Q/R/Kf and the online measurement definition are unpublished.
