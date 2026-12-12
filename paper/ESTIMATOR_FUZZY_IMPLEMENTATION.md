@@ -80,3 +80,22 @@ Figure 2 image: https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/htm
 This resolves the signal-order question. The remaining uncertainty is the
 visual digitization accuracy of Figure 3 membership vertices and the exact
 normalization/quantization used by the original MATLAB Fuzzy Logic Toolbox.
+
+
+## State-space interpretation from the 2015 predecessor
+
+The target paper cites Bakouri et al. (2015), whose accessible text defines
+the two-state estimator vector as q = [PIv, Qest]^T and PWM as its input.
+The model is q(k+1) = A q(k) + deltaA q(k) + B u(k) + zeta(k),
+y(k) = C q(k). This gives the state meaning/order for MBS. The target paper
+then describes a Kalman-filter correction in its estimator equations.
+
+MBS now provides both:
+- FixedGainStateEstimator for an explicitly supplied Kf matrix in the paper's
+  observer equation.
+- DiscreteKalmanFilter for explicit A/B/C, process covariance Q, measurement
+  covariance R, and initial covariance P0.
+
+The discrete Kalman implementation is generic and mathematically tested.
+It is not yet a target-paper numerical reproduction because the matrices,
+covariances, and ARX coefficients are not published in the target article.

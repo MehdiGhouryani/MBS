@@ -78,3 +78,35 @@ controller.
   explicit inputs. No synthetic test coefficients are target parameters.
 - The target paper's Table 2 Fuzzy rule base is implemented separately from
   the related papers' different fuzzy/SMC controllers.
+
+
+## Direct predecessor cited by the target paper: 2015 Electronics Letters
+
+Bakouri, Savkin and Alomari, *Nonlinear modelling and control of left
+ventricular assist device*, Electronics Letters 51(8), 613–615 (2015),
+DOI: 10.1049/el.2014.4330. This is reference [20] in the 2022 target paper.
+
+The 2015 paper explicitly describes the same two-stage sensorless estimator
+architecture:
+
+- Input: measured PWM.
+- ARX stage 1: estimate pump-speed pulsatility index PIv.
+- ARX stage 2: estimate average pump flow Qest using PIv.
+- State vector: q = [q1, q2]^T = [PIv, Qest]^T.
+- State model: q(k+1) = A q(k) + deltaA q(k) + B u(k) + zeta(k), y(k) = C q(k).
+
+It states that the detailed model equations are in its reference [3], the 2013
+ASCC paper *Feasible approach to control the operation of implantable rotary
+blood pumps for heart failure patients*, DOI: 10.1109/ASCC.2013.6606105.
+The accessible 2015 text does not expose the numerical A/B/C matrices, ARX
+orders, delays, coefficients, or sample interval.
+
+The 2015 paper's secondary validation reports a linear regression
+Qest = Qmeas + 0.38 L/min, R² = 0.9955 and mean absolute error 0.3896 L/min.
+These are predecessor-paper results, not target 2022 results and not fitted
+coefficients for MBS.
+
+Its controller is pole-placement sliding-mode control (PPSMC), and its
+exercise protocol/reference values differ from the target 2022 Fuzzy-PI
+paper. Only the estimator architecture/state definitions are used here;
+its controller and scenario schedule are not imported.
