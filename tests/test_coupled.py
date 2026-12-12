@@ -194,6 +194,7 @@ class CoupledSystemTests(unittest.TestCase):
             (0.0, 2.0), terminal_voltage_v=0.0,
             total_volume_rate_ml_s=rate,
             total_volume_rate_breakpoints_s=[1.0],
+            rtol=1e-10, atol=1e-12,
             t_eval=np.asarray([0.0, 1.0, 2.0]),
         )
         self.assertTrue(result.success, result.message)
