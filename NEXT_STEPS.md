@@ -33,6 +33,7 @@
 - [x] Execute the reproducible full 16-state HF/Rest and HF/Exercise smoke runner in CI; both converge inside the 2.5–6.0 L/min configured flow interval and both JSON diagnostics are uploaded as a 90-day artifact (run 48987213102).
 - [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke tests use synthetic actuator coefficients and do not establish physiological accuracy.
 - [ ] Solve a separate Constant Speed HF-baseline coupled state with controller disabled and a source-grounded fixed rotor-speed operating point. Do not reuse the Healthy 5300 mL Table 3 reference.
+- [ ] Resolve the signed motor back-EMF/voltage polarity difference between the target 2022 equation and the related 2018 VentrAssist reference before using the related electrical profile in the coupled model.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not numerical coefficients. Use the related 2018 VentrAssist operating points only as plausibility envelopes, not as direct target calibration (paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md).
 - [ ] Test full coupled solver convergence and state positivity under source-backed/identified parameter sets.
 - [ ] Compare the existing proportional-sink approximation with the source-grounded V_total parameterization and quantify differences in compartment volumes and hemodynamics.
