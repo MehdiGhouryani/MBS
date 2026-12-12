@@ -25,8 +25,8 @@ from mbs.scenarios import scenario_parameter_provider
 
 
 def synthetic_smoke_parameters(scenario: str) -> CoupledParameters:
-    # The HF/Exercise fixture uses higher synthetic cannula loss to keep the
-    # lower-bound 2.5 L/min proxy stationary during this numerical smoke test.
+    # HF/Exercise uses a separate synthetic pump/cannula pair to keep its
+    # 2.5 L/min HF-baseline proxy stationary within the target flow interval.
     exercise = scenario == "hf_exercise"
     return CoupledParameters(
         MotorElectricalParameters(0.01, 1.0, 0.01),
@@ -36,7 +36,7 @@ def synthetic_smoke_parameters(scenario: str) -> CoupledParameters:
         cannula_resistance_coefficient=0.02 if exercise else 0.0005,
         cannula_inertance_mm_hg_s2_per_ml=10000.0,
         suction_resistance_mm_hg_s_per_ml=0.0,
-        pump_flow_min_lpm=2.0 if exercise else 2.5,
+        pump_flow_min_lpm=2.5,
         pump_flow_max_lpm=6.0,
     )
 
@@ -100,7 +100,7 @@ def main() -> int:
             "torque_constant_nm_per_a": 0.2,
             "pump_head": ({"e": 85.0, "f": -0.001, "g": 0.0005} if scenario == "hf_exercise" else {"e": 60.0, "f": -0.001, "g": 0.001}),
             "cannula_resistance_coefficient": (0.02 if scenario == "hf_exercise" else 0.0005),
-            "pump_flow_min_lpm": (2.0 if scenario == "hf_exercise" else 2.5),
+            "pump_flow_min_lpm": 2.5,
             "cannula_inertance_mm_hg_s2_per_ml": 10000.0,
             "suction_resistance_mm_hg_s_per_ml": 0.0,
             "terminal_voltage_v": 3.0,
