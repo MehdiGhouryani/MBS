@@ -137,7 +137,14 @@ class TwoStageARXFlowEstimator:
         observed_pump_flow_lpm: float | None = None,
     ) -> tuple[float, float]:
         speed_pulsatility_hat = self.stage1.step(pwm, observed_speed_pulsatility)
-        flow_hat = self.stage2.step(speed_pulsatility_hat, observed_pump_flow_lpm)
+        # During offline identification, fit stage 2 using measured intermediate
+        # data. During sensorless inference, cascade the stage-1 prediction.
+        stage2_input = (
+            speed_pulsatility_hat
+            if observed_speed_pulsatility is None
+            else float(observed_speed_pulsatility)
+        )
+        flow_hat = self.stage2.step(stage2_input, observed_pump_flow_lpm)
         return speed_pulsatility_hat, flow_hat
 
 

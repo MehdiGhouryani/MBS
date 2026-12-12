@@ -61,6 +61,19 @@ class ARXTests(unittest.TestCase):
         self.assertEqual(second, (1.0, 0.0))
         self.assertEqual(third, (2.0, 2.0))
 
+    def test_two_stage_training_uses_observed_intermediate_signal(self):
+        stage1 = RecursiveARX(
+            ARXStructure(na=0, nb=1, nk=1), [0.0], [], [0.0], [[1.0]], 1.0
+        )
+        stage2 = RecursiveARX(
+            ARXStructure(na=0, nb=1, nk=1), [2.0], [], [0.0], [[1.0]], 1.0
+        )
+        estimator = TwoStageARXFlowEstimator(stage1, stage2)
+        _, flow_hat = estimator.step(5.0, observed_speed_pulsatility=3.0)
+        self.assertAlmostEqual(flow_hat, 0.0)
+        _, flow_hat = estimator.step(6.0)
+        self.assertAlmostEqual(flow_hat, 6.0)
+
     def test_fixed_gain_observer_equation(self):
         observer = FixedGainStateEstimator(
             A=[[1.0]], B=[[1.0]], C=[[1.0]], Kf=[[0.5]], initial_state=[0.0]
