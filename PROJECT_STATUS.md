@@ -22,7 +22,7 @@ Last updated: 2026-12-12
 - 16-state CVS–motor–pump ODE interface with L/min to mL/s conversion.
 - Event-based one-way valve closure and configurable pump-flow limits (default 2.5–6 L/min from methods).
 - Sampled-data loop joining estimator, controller, voltage map, and coupled ODE.
-- 29 local tests pass. GitHub Actions checks evidence validation and unit tests.
+- 30 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 
