@@ -25,7 +25,11 @@ Last updated: 2026-12-12
 - Scenario schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot; sinusoidal Qr reference exposed explicitly.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 62 local tests pass in the latest GitHub Actions run;  with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
+- 62 local tests passed in the latest GitHub Actions run before the time-varying estimator addition; new tests are pending CI validation;  with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
+
+## Estimator structure recovered from the 2014 thesis
+
+The 2014 Bakouri thesis (arXiv:1405.2419, Chapter 2) provides the exact two-stage ARX structure: both stages use order 1/1 and one-sample delays, with time-varying RLS coefficients; it also gives the state-space A/B/C mapping. The repository now constructs those matrices from explicit coefficients and supports time-varying fixed-gain observation. Numerical ARX coefficients remain unpublished. The thesis's Kalman Riccati equation appears continuous-time although its state model is discrete-time; this mismatch is documented, not silently reconciled.
 
 ## Related VentrAssist pump evidence recovered
 

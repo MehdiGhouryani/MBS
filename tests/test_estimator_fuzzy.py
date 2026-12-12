@@ -5,7 +5,9 @@ import numpy as np
 
 from mbs.estimator import (
     ARXStructure, RecursiveARX, TwoStageARXFlowEstimator,
-    FixedGainStateEstimator, DiscreteKalmanFilter, steady_state_kalman_gain, EstimatorDomainError,
+    FixedGainStateEstimator, DiscreteKalmanFilter, steady_state_kalman_gain,
+    TimeVaryingFixedGainStateEstimator, two_stage_arx_state_space_matrices,
+    EstimatorDomainError,
 )
 from mbs.fuzzy import (
     LINGUISTIC_LABELS, TARGET_RULE_TABLE, TriangleMembership,
@@ -112,6 +114,31 @@ class ARXTests(unittest.TestCase):
         self.assertAlmostEqual(yhat[0], x[0], places=10)
         self.assertAlmostEqual(estimator.P[0, 0], 0.1692307692, places=8)
         self.assertGreater(estimator.last_gain[0, 0], 0.0)
+
+    def test_2014_two_stage_arx_state_space_structure(self):
+        A, B, C = two_stage_arx_state_space_matrices(0.2, 0.5, 0.3, 0.4)
+        np.testing.assert_allclose(A, [[-0.2, 0.0], [0.4, -0.3]])
+        np.testing.assert_allclose(B, [[0.5], [0.0]])
+        np.testing.assert_allclose(C, [[0.0, 1.0]])
+
+    def test_time_varying_fixed_gain_observer_updates_state(self):
+        observer = TimeVaryingFixedGainStateEstimator([0.0, 0.0])
+        A = [[1.0, 0.0], [0.0, 1.0]]
+        B = [[1.0], [0.0]]
+        C = [[0.0, 1.0]]
+        Kf = [[0.5], [0.25]]
+        state, output = observer.step(A, B, C, Kf, [2.0], [1.0])
+        np.testing.assert_allclose(state, [2.5, 0.25])
+        np.testing.assert_allclose(output, [0.25])
+        np.testing.assert_allclose(observer.last_innovation, [1.0])
+
+    def test_time_varying_observer_accepts_new_matrices_and_rejects_bad_shapes(self):
+        observer = TimeVaryingFixedGainStateEstimator([1.0])
+        observer.step([[1.0]], [[0.0]], [[1.0]], [[0.0]], [0.0], [1.0])
+        state, _ = observer.step([[0.5]], [[1.0]], [[1.0]], [[0.0]], [2.0], [0.0])
+        self.assertAlmostEqual(state[0], 2.5)
+        with self.assertRaises(EstimatorDomainError):
+            observer.step([[1.0, 0.0]], [[1.0]], [[1.0]], [[0.0]], [0.0], [0.0])
 
     def test_steady_state_kalman_gain_for_scalar_model(self):
         gain, p_pred, p_post = steady_state_kalman_gain(

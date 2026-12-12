@@ -137,3 +137,19 @@ were therefore refined to:
 These are manual raster-reading uncertainties, not statistical confidence
 intervals. The original MATLAB Fuzzy Logic Toolbox project or high-resolution
 figure artwork is still needed for exact membership vertices.
+
+
+## Time-varying two-stage estimator state-space
+
+The 2014 Bakouri thesis (arXiv:1405.2419, Chapter 2) specifies the best
+reported structure as two first-order ARX models with one-sample delays:
+PWM -> (PI_\omega), then (PI_\omega) -> (\bar Q_p). Its state-space
+conversion is implemented by `two_stage_arx_state_space_matrices(a,b,c,d)`,
+and `TimeVaryingFixedGainStateEstimator` accepts the current A/B/C/Kf at
+each sample. Coefficients remain explicit inputs because the thesis reports
+time-varying RLS estimates rather than a fixed numeric coefficient set.
+
+The thesis states 10-second signal averaging, 150 Hz raw recording, and
+50 Hz downsampling as a future-study detail. The exact effective sample
+interval for the ARX regressions should be verified before coupling this
+structure to the controller loop.

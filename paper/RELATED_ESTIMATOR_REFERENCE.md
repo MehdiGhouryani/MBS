@@ -138,3 +138,41 @@ and depend on hematocrit.
 MBS stores these coefficients only as a secondary ARX regression benchmark
 and tests stability and unity DC gain. They are not substituted for the target
 paper's PWM -> PIv -> Qest estimator.
+
+
+## 2014 thesis: full two-stage ARX and state-space structure
+
+Bakouri, *Sensorless Physiological Control of Implantable Rotary Blood Pumps
+for Heart Failure Patients Using Modern Control Techniques*, arXiv:1405.2419
+(2014), Chapter 2.
+
+The thesis gives details that are absent from the 2015 short paper:
+
+- Stage 1: average PWM -> average pump-speed pulsatility index (PI_\omega).
+- Stage 2: estimated (PI_\omega) -> average pump flow (\bar Q_p).
+- Both ARX models use the best reported order (n=m=1) and delays (l=q=1).
+- RLS with a constant forgetting factor tracks time-varying coefficients.
+- The signals are averaged over 10-second windows. Raw data were recorded at
+  150 Hz; the text says they would be downsampled to 50 Hz in future work.
+- The state vector is (q=[PI_\omega,\bar Q_p]^T), with
+
+[
+A(k)=\begin{bmatrix}-a(k)&0\\d(k)&-c(k)\end{bmatrix},\quad
+B(k)=\begin{bmatrix}b(k)\\0\end{bmatrix},\quad
+C=\begin{bmatrix}0&1\end{bmatrix}.
+]
+
+The thesis does not publish a fixed numeric set of (a,b,c,d) values; they
+are time-varying RLS estimates. MBS now builds these matrices from explicit
+coefficient inputs and has a time-varying fixed-gain observer. No coefficient
+values are fabricated.
+
+### Kalman equation-form discrepancy
+
+The thesis prints (K_f=PC^TR^{-1}) and the algebraic Riccati equation
+(AP+PA^T-PC^TR^{-1}CP+Q=0) (Eq. 4.18–4.19), which is the continuous-time
+ARE form, while the state model is written as a discrete-time
+(q(k+1)=Aq(k)+Bu(k)) system. This is a source-level formulation mismatch.
+The target 2022 article does not provide numerical (Q/R/K_f) or resolve
+this distinction. MBS's discrete DARE solver remains a generic discrete-time
+option, not a claimed reproduction of the thesis's printed ARE.

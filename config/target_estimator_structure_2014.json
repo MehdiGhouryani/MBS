@@ -1,0 +1,46 @@
+{
+  "source": {
+    "title": "Sensorless Physiological Control of Implantable Rotary Blood Pumps for Heart Failure Patients Using Modern Control Techniques",
+    "author": "Mohsen A. Bakouri",
+    "year": 2014,
+    "identifier": "arXiv:1405.2419",
+    "chapter": "2 — Mathematical Model of Average Pulsatile Flow Estimator",
+    "role": "DIRECT_PREDECESSOR_ESTIMATOR_STRUCTURE_NOT_TARGET_2022_NUMERIC_COEFFICIENTS"
+  },
+  "stage_1": {
+    "input": "average PWM",
+    "output": "average pump-speed pulsatility index PI_omega",
+    "arx_na": 1,
+    "arx_nb": 1,
+    "input_delay": 1
+  },
+  "stage_2": {
+    "input": "estimated average PI_omega",
+    "output": "average pulsatile pump flow Qp_bar",
+    "arx_na": 1,
+    "arx_nb": 1,
+    "input_delay": 1
+  },
+  "identification": {
+    "method": "recursive least squares",
+    "coefficients": "time-varying",
+    "forgetting_factor": "0 < chi <= 1; numeric value not reported",
+    "signal_average_window_s": 10.0,
+    "raw_recording_rate_hz": 150,
+    "downsample_rate_hz": 50,
+    "downsample_status": "described as future study detail; exact effective ARX sample interval needs verification"
+  },
+  "state_space": {
+    "state": ["PI_omega", "Qp_bar"],
+    "A": "[[-a(k), 0], [d(k), -c(k)]]",
+    "B": "[[b(k)], [0]]",
+    "C": "[[0, 1]]",
+    "numeric_coefficients": "not published in the thesis text; must be recovered from source animal data or original model"
+  },
+  "kalman": {
+    "gain": "Kf = P C^T R^-1",
+    "riccati_as_printed": "A P + P A^T - P C^T R^-1 C P + Q = 0",
+    "source_note": "This is continuous-time ARE form, while q(k+1)=Aq(k)+Bu(k) is discrete-time. Treat as unresolved source inconsistency.",
+    "Q_R_Kf_numeric_values": "not reported"
+  }
+}

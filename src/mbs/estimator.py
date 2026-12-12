@@ -252,6 +252,56 @@ class DiscreteKalmanFilter:
         return self.x.copy(), self.C @ self.x
 
 
+def two_stage_arx_state_space_matrices(a, b, c, d):
+    """Build A(k), B(k), C from the 2014 PWM -> PI_omega -> Qp ARX model.
+
+    The source's ARX coefficients are time-varying. This helper receives the
+    current a(k), b(k), c(k), d(k); it does not estimate or invent them.
+    """
+    coefficients = np.asarray([a, b, c, d], dtype=float)
+    if not np.all(np.isfinite(coefficients)):
+        raise EstimatorDomainError("ARX state-space coefficients must be finite")
+    a_k, b_k, c_k, d_k = map(float, coefficients)
+    A = np.array([[-a_k, 0.0], [d_k, -c_k]], dtype=float)
+    B = np.array([[b_k], [0.0]], dtype=float)
+    C = np.array([[0.0, 1.0]], dtype=float)
+    return A, B, C
+
+
+class TimeVaryingFixedGainStateEstimator:
+    """Fixed-gain observer that accepts time-varying A/B/C/Kf each sample."""
+
+    def __init__(self, initial_state) -> None:
+        self.x = _vector("initial_state", initial_state)
+        self.last_innovation = None
+        self.last_prediction = None
+
+    def step(self, A, B, C, Kf, control_input, measured_output):
+        A_m = np.asarray(A, dtype=float)
+        B_m = np.asarray(B, dtype=float)
+        C_m = np.asarray(C, dtype=float)
+        K_m = np.asarray(Kf, dtype=float)
+        n = self.x.size
+        if A_m.shape != (n, n):
+            raise EstimatorDomainError("A must have shape (n_state, n_state)")
+        if B_m.ndim != 2 or B_m.shape[0] != n:
+            raise EstimatorDomainError("B must have shape (n_state, n_input)")
+        if C_m.ndim != 2 or C_m.shape[1] != n:
+            raise EstimatorDomainError("C must have shape (n_output, n_state)")
+        if K_m.shape != (n, C_m.shape[0]):
+            raise EstimatorDomainError("Kf must have shape (n_state, n_output)")
+        if not all(np.all(np.isfinite(m)) for m in (A_m, B_m, C_m, K_m)):
+            raise EstimatorDomainError("A, B, C and Kf must be finite")
+        u = _vector("control_input", control_input, B_m.shape[1])
+        y = _vector("measured_output", measured_output, C_m.shape[0])
+        x_pred = A_m @ self.x + B_m @ u
+        innovation = y - C_m @ x_pred
+        self.x = x_pred + K_m @ innovation
+        self.last_prediction = x_pred.copy()
+        self.last_innovation = innovation.copy()
+        return self.x.copy(), (C_m @ self.x).copy()
+
+
 class FixedGainStateEstimator:
     """Discrete observer implementing the target paper's Eq. (5) form."""
 
