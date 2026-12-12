@@ -33,6 +33,8 @@
 - [ ] Reproduce Healthy/constant-speed, HF/Rest and HF/Exercise transitions from valid initial states.
 - [ ] Resolve the paper's 2.5 vs 2.0 L/min lower-flow conflict and the exercise reference-flow text inconsistency.
 - [ ] Digitize Figures 5–7 with traceable source images and uncertainty.
+- [ ] Reassess the reduced parameter vector using the V1.0.20 identifiability findings; keep R_pa/R_pu split fixed unless P_pc/internal-flow data are available.
+- [ ] Re-converge periodic initial states for each parameter perturbation before any automatic fit.
 - [ ] Compare pressure, flow, rotor speed, stroke volume and LV pressure-volume loops quantitatively.
 - [ ] Report estimator MAE, regression slope and R² using the paper's stated definitions.
 

@@ -53,6 +53,10 @@ The target 2022 paper adds a Kalman-gain observer equation but does not publish 
 - Lim et al. (2012): piecewise greyhound VentrAssist cannula resistance is implemented as a separate reference model.
 - Rotor inertia and target pump-load/head coefficients remain unresolved; related-device values are not target-2022 patient calibration.
 
+## Legacy Core scientific audit
+
+The recovered V1.0.17–V1.0.21 reports show that the earlier 60-second scenarios prescribed Qp and used scaled engineering fixtures; they did not run a pump/motor/Fuzzy-PI closed loop. V1.0.18 retains a Healthy LV peak warning (420 mmHg) and flat aortic waveform. V1.0.20's Table 4 mean/peak Jacobians are rank 9/14 with at least five unresolved directions; the expanded 39-feature Jacobian is formally full-rank but has condition number 2.58e8. R_pa/R_pu are unidentifiable separately from current outputs. V1.0.21's 199/199 QA validates package/evidence contracts but does not rerun the 84 finite-difference integrations or all three 60-second simulations. See reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
+
 ## Transition diagnostics
 
 The original V1.0.21 60-second scenario screen is a fixed-flow baseline run; it does not apply the paper's full 60–70 s transition schedule.
