@@ -18,7 +18,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Validate paper evidence register
+        run: python tools/validate_evidence.py
       - name: Run package checks when core is present
         run: |
           if [ -f run_package_checks.py ]; then
