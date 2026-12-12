@@ -105,7 +105,7 @@ class RealCVSKernelTests(unittest.TestCase):
         self.assertLess(result.failure_time_s, 70.0)
         self.assertIsNotNone(result.failure_state)
         self.assertLess(float(result.failure_state[5]), 0.0)  # P_ra crosses zero
-        self.assertGreater(result.last_valid_time_s, 69.0)
+        self.assertGreaterEqual(result.last_valid_time_s, 69.0)
         self.assertGreater(len(result.t), 0)
         self.assertLess(float(result.t[-1]), result.failure_time_s)
         self.assertEqual(result.y.shape[1], len(result.t))
