@@ -50,3 +50,8 @@
 - [ ] Build self-contained Kaggle notebook
 - [ ] Run end-to-end validation
 - [ ] Deliver notebook, source package and validation report
+
+
+## External artifact dependency
+
+- [ ] Import and independently validate the complete V1.0.21 Core ZIP, its SHA-256 manifest, and the self-contained Kaggle notebook when those original artifacts are available. The current repository contains only the selected V1.0.15 CVS kernel from that bundle; no full ZIP or notebook is currently attached or committed.
