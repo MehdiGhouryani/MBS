@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - Original portable package: 10/10 manifest payloads verified by SHA-256; 90 Core source files; archived package QA 199/199 PASS.
 - The original four-cell self-contained Notebook was freshly executed locally without an external dataset. Kaggle-hosted execution is not independently verified.
 - The original V1.0.21 Core ZIP and its self-contained Notebook are not in this GitHub repository or its Releases. The selected V1.0.15 CVS kernel is committed in compressed SHA-verified form under legacy/.
-- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It pins validated code commit c360ebb471644a3405b4e1cde1ea593b0130c87f and includes the full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks, open-loop/sampled-loop diagnostics and archives the coupled smoke JSON outputs. Kaggle Internet is needed for the initial clone.
+- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It pins code commit d9e699e2e67a09af8ffc57572d514aa74d3042fb and includes the full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks, open-loop/sampled-loop diagnostics and archives the coupled smoke JSON outputs. Kaggle Internet is needed for the initial clone.
 - The repository's modular implementation is the active reconstruction; it is not a byte-for-byte mirror of the original 90-file Core archive.
 
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -23,13 +23,13 @@ Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. Th
 
 ## Latest validated code and CI
 
-- Validated code commit: c360ebb471644a3405b4e1cde1ea593b0130c87f (full coupled smoke fixtures constrained to the target 2.5–6.0 L/min interval); solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
-- GitHub Actions run: 48986910517 — 92/92 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as artifact 16622405686.
+- Validated implementation commit: 6cf4d84ddfe99ec134a4e052236740b25969d0b1; solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
+- GitHub Actions run: 48987213102 — 93/93 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16622027495.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub runner Notebook: nbformat 4, six Python code cells; the new full-coupled smoke cell is pinned to the corrected HF-baseline candidate commit.
 
-The HF/Exercise baseline is now explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. The full smoke script is executed by CI and both JSON diagnostics are retained for 14 days.
+The HF/Exercise baseline is explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. A further integration test verifies that both machine-readable pre-transition candidates match the HF baseline schedule and their documented Qr-mean proxies. The full smoke script is executed by CI and both JSON diagnostics are retained for 90 days.
 
 These are software, packaging and provenance checks; they do not establish physiological accuracy.
 
