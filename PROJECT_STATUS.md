@@ -25,13 +25,13 @@ Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. Th
 
 ## Latest validated code and CI
 
-- Validated implementation commit: cf92cdd852c1231ed7dcac76c32e13c7070d0cea; solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
-- GitHub Actions run: 49004693334 — 100/100 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16628978959.
+- Validated implementation commit: 3f43113982001c56eb70264a28d47c777132d9d1; solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
+- GitHub Actions run: 49005609955 — 104/104 unit tests PASS; static V_total allocation screen PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; three JSON diagnostics uploaded as 90-day artifact 16629624847.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub runner Notebook: nbformat 4, six Python code cells; it pins repository code commit cf92cdd852c1231ed7dcac76c32e13c7070d0cea and runs the corrected HF-baseline coupled smoke scenarios.
 
-The HF/Exercise baseline is explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. A further integration test verifies that both machine-readable pre-transition candidates match the HF baseline schedule and their documented Qr-mean proxies. The full smoke script is executed by CI and both JSON diagnostics are retained for 90 days.
+The HF/Exercise baseline is explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. A further integration test verifies that both machine-readable pre-transition candidates match the HF baseline schedule and their documented Qr-mean proxies. CI now archives the two coupled smoke diagnostics and the static V_total allocation-sensitivity JSON for 90 days.
 
 These are software, packaging and provenance checks; they do not establish physiological accuracy.
 
@@ -39,6 +39,7 @@ These are software, packaging and provenance checks; they do not establish physi
 
 - Selected original CVS kernel adapter and compressed V1.0.15 source.
 - Table 3 baseline factory creates isolated Healthy/HF plants with exact target Ees_lv, Ees_rv and R_sa values; V_total remains explicitly metadata-only (src/mbs/target_baselines.py).
+- Static V_total allocation sensitivity screen compares proportional-all-storage, venous-only and vascular-only stress tests without claiming any is the target mechanism (src/mbs/vtotal_sensitivity.py; scripts/audit_vtotal_allocation_sensitivity.py).
 - 16-state CVS–motor–pump model, valve/pump active-set events and coupled ODE integration.
 - Full 16-state one-cycle Poincare initializer in src/mbs/periodic_coupled.py; requires explicit actuator parameters, checks all five state groups, mass balance, volume positivity and pump limits, and does not renormalize states.
 - Reproducible CI execution of the HF/Rest and HF/Exercise full 16-state software smoke scenarios, with 90-day archived per-scenario JSON diagnostics.
@@ -60,6 +61,10 @@ These are software, packaging and provenance checks; they do not establish physi
 ### Table 3 parameter runtime mapping
 
 The four Table 3 values are now mapped explicitly. Ees_lv, Ees_rv and R_sa are wired into the selected CVS runtime and covered by factory/runtime tests. V_total is not consumed by pressure_state() or volume_rhs(); it remains schedule metadata while the current coupled implementation applies a separate proportional external sink. The new factory does not rescale compartment or unstressed volumes. See paper/TABLE3_RUNTIME_PARAMETER_CROSSWALK.md. The target article's Data Availability Statement is listed as Not applicable; no Simulink project or supplementary model file is supplied on the article page.
+
+### V_total allocation sensitivity screen
+
+A static 81-phase screen applied the HF/Rest 5800-to-2900 mL change to three hypothetical allocation patterns. All three preserve positive compartment volumes and exact total-volume accounting, but each produces one or more negative vascular/algebraic pressures with the existing fixed pressure-volume parameters. This demonstrates allocation sensitivity; it does not show that all possible allocations fail and is not an ODE transition. See reports/V1_0_21_VTOTAL_ALLOCATION_SENSITIVITY.md and the CI JSON artifact.
 
 ### Estimator lineage
 
@@ -110,7 +115,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 5. Kalman Q/R/Kf and the continuous/discrete Riccati formulation mismatch.
 6. Exact FIS membership vertices and Kp/Ki placement relative to fuzzification.
 7. Target Qr signal semantics, clipping, phase precision and minimum-flow inconsistencies.
-8. Source-grounded runtime implementation of the time-varying total-blood-volume reduction. Ees_lv, Ees_rv and R_sa are now wired and mapped; the Vtotal-to-compartment/unstressed-volume transition remains unresolved.
+8. Source-grounded runtime implementation of the time-varying total-blood-volume reduction. Ees_lv, Ees_rv and R_sa are now wired and mapped; the Vtotal-to-compartment/unstressed-volume transition remains unresolved. Static stress tests confirm that the result is sensitive to the assumed allocation.
 9. Quantitative Figure 6/7 waveform extraction with uncertainty and a defined Table 4 statistic convention.
 10. Identify or justify target-human suction threshold and dynamic suction coefficients before enabling the related-source 17-state extension in target-paper comparisons.
 

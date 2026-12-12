@@ -40,5 +40,42 @@
     "ci_validation": "PASS",
     "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49004693334",
     "ci_result": "100 tests PASS; both full coupled smoke scenarios converge; evidence validation, notebook compilation and Core package checks PASS"
+  },
+  "vtotal_allocation_sensitivity_screen": {
+    "script": "scripts/audit_vtotal_allocation_sensitivity.py",
+    "module": "src/mbs/vtotal_sensitivity.py",
+    "report": "reports/V1_0_21_VTOTAL_ALLOCATION_SENSITIVITY.md",
+    "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49005609955",
+    "artifact_id": "16629624847",
+    "artifact_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49005609955/artifacts/16629624847",
+    "status": "PASS_STATIC_DIAGNOSTIC_NOT_PHYSIOLOGICAL_VALIDATION",
+    "profiles": {
+      "proportional_all_storage": {
+        "minimum_volume_ml": 66.35176264703573,
+        "negative_pressure_nodes": [
+          "P_ao",
+          "P_sv",
+          "P_sc"
+        ]
+      },
+      "venous_only_stress_test": {
+        "minimum_volume_ml": 117.3547641804198,
+        "negative_pressure_nodes": [
+          "P_sv",
+          "P_vc",
+          "P_sc"
+        ]
+      },
+      "vascular_only_stress_test": {
+        "minimum_volume_ml": 103.24643411488958,
+        "negative_pressure_nodes": [
+          "P_ao",
+          "P_sa",
+          "P_sv",
+          "P_sc"
+        ]
+      }
+    },
+    "scope": "81 cardiac phases; instantaneous static allocation only; no ODE transition, pump/motor/controller dynamics, or V0 re-identification"
   }
 }
