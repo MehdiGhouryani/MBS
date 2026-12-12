@@ -9,7 +9,7 @@ Last updated: 2026-12-12
 - Core archive: 90 source files; original package QA: 199/199 PASS.
 - Original self-contained Notebook: four cells; fresh local execution PASS without an external dataset.
 - Kaggle-hosted execution is not verified. The archived KAGGLE_RESULTS package contains QA/evidence reports, not a Kaggle execution receipt.
-- The original V1.0.21 Core ZIP and its self-contained Notebook are not committed to this GitHub repository. A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb, pinned to code commit 85283598b4ee73991a3a6e0a7db075a742d35d7e. CI validates its Notebook JSON; Kaggle execution remains a separate check.
+- The original V1.0.21 Core ZIP and its self-contained Notebook are not committed to this GitHub repository. A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb, pinned to code commit ddc959ee16c0c75852e3697228dcab9a4ea14d4c. CI validates its Notebook JSON; Kaggle execution remains a separate check.
 - The repository currently tracks the selected V1.0.15 CVS kernel in compressed SHA-verified form, plus the modular reconstruction. The original 90-file Core archive is not yet mirrored here.
 
 Artifact hashes and file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -18,9 +18,9 @@ Full audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 ## Latest GitHub validation
 
 - Current main commit: ff50ad1871dc7e9d7b06f75f713bd4b759def0f1.
-- GitHub Actions: 77 tests PASS.
+- GitHub Actions: 80 tests PASS.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
-- GitHub reproduction runner Notebook: valid nbformat 4, four code cells, CI JSON validation PASS.
+- GitHub reproduction runner Notebook: valid nbformat 4, five code cells, CI JSON validation PASS.
 
 These are software and packaging checks, not physiological validation.
 
@@ -29,7 +29,7 @@ These are software and packaging checks, not physiological validation.
 FuzzyPIController now offers optional clipping of scaled FIS inputs to the membership plateau bounds; this is an engineering safeguard, not a target-paper parameter. Without it, out-of-support errors can produce 'no rule fired'. Fuzzy-PI gain placement remains provisional: the code currently applies Ki to error and Kp to delta-error before fuzzification. The 2022 text gives Kp=0.66, Ki=2.20 and an incremental PI equation, but does not unambiguously state whether those gains scale FIS inputs or the FIS output. The original MATLAB FIS/controller is still needed for exact replication.
 
 
-The sampled loop now supports an optional PWM saturation callback with controller-state back-calculation. The estimator receives the applied PWM, not the unsaturated request, and both requested/applied commands are logged. No target PWM bounds are assumed; callers must supply a source-grounded saturation rule.
+The sampled loop now supports an optional PWM saturation callback with controller-state back-calculation and has a 0.1-second real-CVS closed-loop smoke test using synthetic ARX/motor fixtures. The FuzzyPIController also supports optional input clipping to membership plateau bounds. The estimator receives the applied PWM, not the unsaturated request, and both requested/applied commands are logged. No target PWM bounds are assumed; callers must supply a source-grounded saturation rule.
 
 
 - Selected CVS kernel adapter and compressed original V1.0.15 source.

@@ -28,7 +28,7 @@ See:
 
 ## Reproducible notebook
 
-Open [MBS GitHub Reproduction Runner](notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb). It clones a pinned repository commit, runs evidence validation and the test suite, then executes a short CVS–pump integration smoke test. Enable the optional long HF/Rest diagnostic only when you want to inspect the known synthetic-parameter domain failure. Kaggle Internet must be enabled for the initial clone.
+Open [MBS GitHub Reproduction Runner](notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb). It clones a pinned repository commit, runs evidence validation and the test suite, then executes short open-loop CVS–pump and sampled closed-loop smoke tests. Enable the optional long HF/Rest diagnostic only when you want to inspect the known synthetic-parameter domain failure. Kaggle Internet must be enabled for the initial clone.
 
 ## Install and test
 
