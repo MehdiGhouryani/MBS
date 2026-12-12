@@ -66,6 +66,7 @@ def simulate_sampled_closed_loop(
     atol: float = 1e-8,
     pwm_saturation: Callable[[float], float] | None = None,
     dynamic_suction_parameters: DynamicSuctionParameters | None = None,
+    max_step_s: float | None = None,
 ) -> ClosedLoopTrace:
     """Run sampled feedback with zero-order-held terminal voltage.
 
@@ -93,6 +94,8 @@ def simulate_sampled_closed_loop(
         raise CoupledModelError("sample_period_s must be finite and positive")
     if rtol <= 0.0 or atol <= 0.0:
         raise CoupledModelError("solver tolerances must be positive")
+    if max_step_s is not None and (not np.isfinite(max_step_s) or max_step_s <= 0.0):
+        raise CoupledModelError("max_step_s must be finite and positive when supplied")
 
     volume_breakpoints = np.asarray(total_volume_rate_breakpoints_s, dtype=float).reshape(-1)
     if np.any(~np.isfinite(volume_breakpoints)) or np.any(np.diff(volume_breakpoints) <= 0.0):
@@ -159,6 +162,7 @@ def simulate_sampled_closed_loop(
             total_volume_rate_breakpoints_s=local_breakpoints,
             method=method, rtol=rtol, atol=atol,
             dynamic_suction_parameters=dynamic_suction_parameters,
+            max_step_s=max_step_s,
         )
         nfev += int(sol.nfev)
         external_reservoir_transfer += float(sol.external_reservoir_transfer_final_ml)
