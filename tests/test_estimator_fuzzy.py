@@ -84,6 +84,23 @@ class ARXTests(unittest.TestCase):
         self.assertAlmostEqual(x[0], 4.0)
         self.assertAlmostEqual(yhat[0], 4.0)
 
+    def test_2009_pulsatile_flow_arx_stable_and_unity_dc_gain(self):
+        # Published 2009 predecessor coefficients; not the target 2022 estimator.
+        theta = [1.98, -1.24, 0.24, 0.27, -0.25]
+        model = RecursiveARX(
+            ARXStructure(na=3, nb=2, nk=1),
+            coefficients=theta,
+            initial_output_history=[0.0, 0.0, 0.0],
+            initial_input_history=[0.0, 0.0],
+            initial_covariance=np.eye(5),
+            forgetting_factor=1.0,
+        )
+        for _ in range(500):
+            estimate = model.step(1.0)
+        poles = np.roots([1.0, -theta[0], -theta[1], -theta[2]])
+        self.assertTrue(np.all(np.abs(poles) < 1.0))
+        self.assertAlmostEqual(estimate, 1.0, places=8)
+
     def test_discrete_kalman_filter_scalar_update(self):
         estimator = DiscreteKalmanFilter(
             A=[[1.0]], B=[[1.0]], C=[[1.0]],

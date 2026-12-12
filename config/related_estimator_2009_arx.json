@@ -1,0 +1,41 @@
+{
+  "source": {
+    "title": "A Dynamical Model for Pulsatile Flow Estimation in a Left Ventricular Assist Device",
+    "authors": "AlOmari, Savkin, Karantonis, Lim, Lovell",
+    "year": 2009,
+    "doi": "10.5220/0001775604020405",
+    "role": "SECONDARY_PREDECESSOR_NOT_TARGET_2022_ESTIMATOR"
+  },
+  "sampling": {
+    "recording_rate_hz_mock_loop": 4000,
+    "analysis_rate_hz_mock_loop": 50,
+    "ex_vivo_rate_hz": 200
+  },
+  "arx": {
+    "output_order_n": 3,
+    "input_order_m": 2,
+    "input_delay_nk": 1,
+    "a0": 1.0,
+    "a1": -2.25,
+    "a2": 1.49,
+    "a3": -0.24,
+    "b1": 0.27,
+    "b2": -0.25,
+    "recursive_arx_coefficients": [1.98, -1.24, 0.24, 0.27, -0.25],
+    "regressor_order": ["Qest[k-1]", "Qest[k-2]", "Qest[k-3]", "f[k-1]", "f[k-2]"],
+    "stability_requirement": "all poles strictly inside unit circle",
+    "steady_state_requirement": "Qest_ss = f_ss"
+  },
+  "static_input_model": {
+    "equation": "f = a + b*VI + c*(VI)^2 + d*(VI)^3 + e*omega + p*(omega)^2",
+    "coefficients": "a,b,c,d,e,p are not numerically specified in this source extract; power coefficients depend linearly on hematocrit",
+    "required_inputs": ["motor_voltage_times_current", "rotor_speed", "hematocrit"]
+  },
+  "validation": {
+    "mock_loop_r2": 0.957,
+    "mock_loop_mae_lpm": 0.364,
+    "ex_vivo_pig_r2": 0.902,
+    "ex_vivo_pig_mae_lpm": 0.317,
+    "status": "SECONDARY_BENCHMARK_NOT_TARGET_2022_RESULTS"
+  }
+}
