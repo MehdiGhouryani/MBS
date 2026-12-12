@@ -42,3 +42,14 @@ carrier amplitude, battery/supply voltage, or numeric mapping from u_PWM to
 the motor terminal voltage V in the electrical ODE. Therefore, the API keeps
 PWM-to-terminal-voltage conversion as an explicit callback. Do not assume
 that u_PWM is a 0–100 percent duty cycle or a 0–1 fraction without a source.
+
+
+## FIS input coverage safeguard
+
+The Figure 3 membership functions have finite supports. The controller's
+scaled error or scaled delta-error can leave those supports, causing Mamdani
+inference to raise "no rule fired". The FuzzyPIController now has an optional
+`clip_fis_inputs` flag. When enabled, it clips the scaled inputs to the
+outer membership plateau bounds, guaranteeing at least one edge linguistic
+set remains active. The default is False because the target paper does not
+specify this clipping rule. A dedicated unit test covers the option.

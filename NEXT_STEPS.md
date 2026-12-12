@@ -30,6 +30,7 @@
 - [ ] Recover the exact MATLAB FIS membership vertices and test sensitivity to digitization uncertainty.
 - [ ] Resolve whether Kp/Ki scale the FIS inputs, the FIS output, or a separate PI term; current input-scaling implementation is provisional.
 - [ ] Establish the PWM-to-terminal-voltage map, duty bounds and actuator saturation/anti-windup policy.
+- [x] Add optional FIS input clipping and a real-CVS sampled closed-loop smoke test using explicitly synthetic fixtures.
 
 ## Batch 3 — Paper scenarios and comparisons
 - [ ] Reproduce Healthy/constant-speed, HF/Rest and HF/Exercise transitions from valid initial states.

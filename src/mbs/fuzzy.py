@@ -214,6 +214,7 @@ class FuzzyPIController:
         ki: float,
         initial_pwm_command: float,
         initial_error_lpm: float,
+        clip_fis_inputs: bool = False,
     ) -> None:
         vals = np.asarray([kp, ki, initial_pwm_command, initial_error_lpm], dtype=float)
         if not np.all(np.isfinite(vals)) or kp < 0.0 or ki < 0.0:
@@ -223,6 +224,21 @@ class FuzzyPIController:
         self.ki = float(ki)
         self.pwm_command = float(initial_pwm_command)
         self.previous_error = float(initial_error_lpm)
+        self.clip_fis_inputs = bool(clip_fis_inputs)
+
+        def plateau_bounds(sets):
+            lower = [
+                float(getattr(m, "left_top", getattr(m, "peak", m.left)))
+                for m in sets.values()
+            ]
+            upper = [
+                float(getattr(m, "right_top", getattr(m, "peak", m.right)))
+                for m in sets.values()
+            ]
+            return min(lower), max(upper)
+
+        self.error_input_bounds = plateau_bounds(fis.error_sets)
+        self.delta_input_bounds = plateau_bounds(fis.delta_sets)
 
     def step(self, reference_flow_lpm: float, estimated_flow_lpm: float) -> FuzzyPIOutput:
         values = np.asarray([reference_flow_lpm, estimated_flow_lpm], dtype=float)
@@ -232,6 +248,9 @@ class FuzzyPIController:
         delta_error = float(error - self.previous_error)
         scaled_error = self.ki * error
         scaled_delta_error = self.kp * delta_error
+        if self.clip_fis_inputs:
+            scaled_error = float(np.clip(scaled_error, *self.error_input_bounds))
+            scaled_delta_error = float(np.clip(scaled_delta_error, *self.delta_input_bounds))
         delta_pwm = self.fis.infer(scaled_error, scaled_delta_error)
         self.pwm_command += delta_pwm
         self.previous_error = error

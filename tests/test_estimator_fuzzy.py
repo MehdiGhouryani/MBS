@@ -278,6 +278,17 @@ class FuzzyTests(unittest.TestCase):
         self.assertGreater(positive.delta_pwm, 0.0)
         self.assertAlmostEqual(positive.pwm_command, 0.4 + positive.delta_pwm)
 
+    def test_fuzzy_pi_can_clip_scaled_inputs_to_membership_universe(self):
+        cfg = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, _ = load_fis_vertex_config(cfg)
+        controller = FuzzyPIController(
+            fis, kp=0.66, ki=2.20, initial_pwm_command=0.4,
+            initial_error_lpm=0.0, clip_fis_inputs=True,
+        )
+        output = controller.step(reference_flow_lpm=0.0, estimated_flow_lpm=10.0)
+        self.assertAlmostEqual(output.scaled_error, -8.3)
+        self.assertAlmostEqual(output.scaled_delta_error, -0.035)
+
     def test_incremental_pi_equation(self):
         self.assertAlmostEqual(incremental_pi_output(0.5, 0.1, 0.66, 2.20), 1.166)
 
