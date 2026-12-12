@@ -201,3 +201,35 @@ The 2012 authors also note that patient-specific parameter optimization is
 needed, and that instantaneous LV volume data were unavailable to identify
 some ventricular/time-varying elastance parameters. Greyhound values in
 Tables A1–A3 are not target-human defaults.
+
+
+### Torque constant confirmed by the 2018 VentrAssist ODE
+
+Ahmad Bakir et al. (2018), *A Multiphysics Biventricular Cardiac Model:
+Simulations With a Left-Ventricular Assist Device*, Frontiers in Physiology
+9:1259, DOI 10.3389/fphys.2018.01259, reproduces the Lim et al. (2010)
+VentrAssist equations. Its Eq. (27) explicitly gives:
+
+```
+T_e = 3 * k_e * I
+```
+
+Together with the Alonazi et al. (2014) motor constant
+k_e = 0.00848 V*s/electrical-rad, the related-device torque constant is
+k_t = 0.02544 N*m/A. The 2018 paper's electrical Eq. (25) gives
+V_pump = -2*k_e*omega + R_pump*I + L*dI/dt, confirming the factor of two
+between electrical and mechanical speed conventions used by the MBS profile.
+
+The 2018 paper also reports a related operating point at 2100 rpm:
+baseline pump flow 2.2 L/min and current 0.35 A, with systolic peak flow
+6.2 L/min and current 0.57 A. This is a useful qualitative/operating-point
+cross-check against the target paper's 2100 rpm and 2.0 L/min HF/Rest
+condition, but it comes from a separate 3D FSI model and is not target-paper
+raw data.
+
+MBS exposes the derived k_t through
+related_ventrassist_2018_torque_constant_nm_per_a(). Rotor inertia J and
+the pump load/head coefficients a_p–d_p and e_p–g_p remain unpublished in
+the accessible sources. The 2018 study uses a 16 mm generic cannula, so its
+cannula geometry must not be mixed with the 10 mm VentrAssist cannula
+parameters in Lim et al. (2010/2012).

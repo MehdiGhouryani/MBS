@@ -11,6 +11,7 @@ from mbs.pump_motor import (
     motor_mechanical_rhs,
     pump_head_mm_hg,
     related_ventrassist_2014_electrical_reference,
+    related_ventrassist_2018_torque_constant_nm_per_a,
 )
 
 
@@ -44,6 +45,13 @@ class PumpMotorEquationTests(unittest.TestCase):
         ):
             omega = rpm * 2.0 * math.pi / 60.0
             self.assertAlmostEqual(p.k_emf_v_s * omega, expected, places=8)
+
+    def test_related_ventrassist_torque_constant_from_2018_ode(self):
+        self.assertAlmostEqual(
+            related_ventrassist_2018_torque_constant_nm_per_a(),
+            0.02544,
+            places=10,
+        )
 
     def test_unidentified_coefficients_are_never_defaulted(self):
         with self.assertRaises(TypeError):

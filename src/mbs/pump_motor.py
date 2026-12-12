@@ -149,3 +149,14 @@ def related_ventrassist_2014_electrical_reference() -> MotorElectricalParameters
         resistance_ohm=1.38,
         inductance_h=0.439e-3,
     )
+
+
+def related_ventrassist_2018_torque_constant_nm_per_a() -> float:
+    """Return the related VentrAssist torque constant derived from the ODE source.
+
+    Alonazi et al. (2014) report k_e=0.00848 V*s/electrical-rad.
+    Ahmad Bakir et al. (2018), Eq. (27), give T_e=3*k_e*I.
+    The derived torque constant is 3*0.00848=0.02544 N*m/A.
+    This is a related-device reference, not a target-2022 patient calibration.
+    """
+    return 3.0 * 0.00848

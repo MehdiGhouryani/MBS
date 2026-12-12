@@ -10,7 +10,14 @@
     "winding_resistance_ohm": 1.38,
     "winding_inductance_mH": 0.439,
     "back_emf_constant_V_per_electrical_rad_s": 0.00848,
-    "electrical_speed_ratio_to_mechanical": 2
+    "electrical_speed_ratio_to_mechanical": 2,
+    "torque_constant_from_2018_ode_Nm_per_A": 0.02544,
+    "torque_constant_source": {
+      "title": "A Multiphysics Biventricular Cardiac Model: Simulations With a Left-Ventricular Assist Device",
+      "year": 2018,
+      "doi": "10.3389/fphys.2018.01259",
+      "equation": "T_e = 3*k_e*I"
+    }
   },
   "converted_to_MBS_convention": {
     "speed_variable": "mechanical impeller speed rad/s",
@@ -18,9 +25,9 @@
     "conversion": "0.00848 * 2"
   },
   "unresolved": {
-    "torque_constant_Nm_per_A": "not established from the accessible source equation rendering",
-    "rotor_inertia_kg_m2": "not reported in this study",
-    "pump_load_coefficients_c1_to_c6": "viscosity-dependent, no numeric values reported here",
+    "torque_constant_Nm_per_A": "0.02544 derived from Alonazi 2014 k_e and Ahmad Bakir 2018 Eq. (27) T_e=3*k_e*I; related-device reference only.",
+    "rotor_inertia_kg_m2": "not reported in accessible sources",
+    "pump_load_coefficients_c1_to_c6": "viscosity-dependent; numeric values not available in accessible main text",
     "target_2022_transfer": "requires independent verification"
   },
   "use_policy": "Opt-in sensitivity profile only; never a target-paper default.",
@@ -30,5 +37,17 @@
     "2950_rpm": 5.2393387881,
     "3500_rpm": 6.2161646639,
     "interpretation": "Ideal no-current BEMF only; loaded terminal voltage must be higher."
+  },
+  "related_operating_point_2018": {
+    "baseline": {
+      "pump_speed_rpm": 2100,
+      "pump_flow_lpm": 2.2,
+      "motor_current_a": 0.35
+    },
+    "systolic_peak": {
+      "pump_flow_lpm": 6.2,
+      "motor_current_a": 0.57
+    },
+    "role": "related 3D FSI operating-point cross-check only"
   }
 }

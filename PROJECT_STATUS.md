@@ -18,7 +18,7 @@ See artifacts/V1_0_21_ARTIFACT_MANIFEST.json and reports/FULL_SOURCE_REEXECUTION
 The related 2014 electrical profile implies ideal no-current back-EMF lower bounds of 5.239 V at 2950 rpm and 6.216 V at 3500 rpm; loaded terminal voltage must be higher. The prior 4.0 V tests used a different synthetic coefficient and are not physically comparable to this reference profile.
 
 
-Alonazi et al. (2014) report VentrAssist winding resistance 1.38 ohm, inductance 0.439 mH, back-EMF coefficient 8.48 mV per electrical rad/s and electrical speed equal to twice mechanical speed. MBS now provides an opt-in conversion to its mechanical-speed convention (k_emf=0.01696 V*s/rad). This is a related-device reference only; torque/load coefficients and target-2022 applicability remain unverified.
+Alonazi et al. (2014) report VentrAssist winding resistance 1.38 ohm, inductance 0.439 mH and back-EMF coefficient 8.48 mV per electrical rad/s, with electrical speed twice mechanical speed. Ahmad Bakir et al. (2018), Eq. (27), confirm T_e=3*k_e*I, giving related-device k_t=0.02544 N*m/A. MBS now provides opt-in k_emf=0.01696 V*s/rad and k_t references. Rotor inertia and pump load/head coefficients remain unresolved; these are related-device references, not target-2022 calibration.
 
 ## Implemented in this repository
 
