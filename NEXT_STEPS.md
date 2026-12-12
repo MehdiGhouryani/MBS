@@ -15,10 +15,15 @@
 - [x] Add scenario and total-volume schedules.
 - [x] Add structured failure diagnostics and configurable maximum solver step.
 - [x] Reproduce and regression-test the synthetic HF/Rest right-atrial domain failure.
-- [ ] Obtain a valid pre-transition periodic initial state for each paper scenario.
+- [x] Complete source-grounded audit of V_total and pre-transition initial-state gaps (paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md).
+- [ ] Inspect the selected V1.0.15 CVS kernel for the exact V_total, unstressed-volume and compartment-volume constraints.
+- [ ] Map target-paper Table 3 parameters to the selected legacy CVS parameter names with provenance.
+- [ ] Replace the proportional external sink as the scientific default only after the V_total parameter mapping is source-verified; retain it as a labelled diagnostic comparison.
+- [ ] Build a constrained periodic-orbit solver with return-map residual, positivity, mass-balance and cycle-stability diagnostics.
+- [ ] Generate certified Healthy, HF/Rest and HF/Exercise pre-transition periodic states. The current smoke candidates are not accepted as transition initial states.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology.
 - [ ] Test solver convergence and state positivity under identified parameter sets.
-- [ ] Compare proportional external volume sink with a source-grounded Vtotal/unstressed-volume parameterization; do not choose one without evidence.
+- [ ] Compare the existing proportional-sink approximation with the source-grounded V_total parameterization and quantify differences in compartment volumes and hemodynamics.
 - [ ] Identify a defensible human V_th and dynamic suction coefficients before enabling the optional related-source suction state in target-paper scenarios.
 
 ## Batch 2 — Estimator and controller
