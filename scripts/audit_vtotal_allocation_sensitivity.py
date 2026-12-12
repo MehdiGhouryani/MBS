@@ -37,7 +37,14 @@ def main() -> int:
         period_s=float(start["period_s"]),
     )
     result["source_candidate"] = "config/transition_initial_state_candidates_v1_0_21.json::hf_rest_pretransition_proxy"
-    result["candidate_provenance"] = candidate["provenance"]
+    result["candidate_metadata"] = {
+        "source_release": candidates["source_release"],
+        "method": candidates["method"],
+        "status": candidate["status"],
+        "poincare_cycles": candidate["poincare_cycles"],
+        "prescribed_Qp_lpm_proxy": candidate["prescribed_Qp_lpm_proxy"],
+        "important_limitations": candidates["important_limitations"],
+    }
     result["target_protocol"] = {
         "scenario": "hf_rest",
         "start_V_total_ml": float(start["V_total_ml"]),
