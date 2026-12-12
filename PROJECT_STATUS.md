@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - Original portable package: 10/10 manifest payloads verified by SHA-256; 90 Core source files; archived package QA 199/199 PASS.
 - The original four-cell self-contained Notebook was freshly executed locally without an external dataset. Kaggle-hosted execution is not independently verified.
 - The original V1.0.21 Core ZIP and its self-contained Notebook are not in this GitHub repository or its Releases. The selected V1.0.15 CVS kernel is committed in compressed SHA-verified form under legacy/.
-- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It has five Python code cells, is pinned to code commit 0a8a04bf1f7ae66a2f4a2ca984cae799e837f2cf, runs evidence validation and tests, and performs open-loop plus sampled closed-loop smoke tests. The optional long HF/Rest diagnostic is disabled by default. Kaggle Internet is needed for the initial clone.
+- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It now pins code commit 1a842e8f6bef20beea405ab407a72c1ae70f4f37 and includes a full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks and the open-loop/sampled-loop diagnostics. Kaggle Internet is needed for the initial clone.
 - The repository's modular implementation is the active reconstruction; it is not a byte-for-byte mirror of the original 90-file Core archive.
 
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -18,7 +18,7 @@ Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUM
 V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
 Full 16-state coupled Poincare initializer and smoke-test report: reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md.
 
-Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. New HF/Rest and HF/Exercise CVS-only pre-transition Poincare candidates were also solved at prescribed-flow proxies 4.5 and 2.5 L/min respectively (config/transition_initial_state_candidates_v1_0_21.json). These are not full coupled-system states or the 60–70 s transition runs.
+Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. New HF/Rest and HF/Exercise CVS-only pre-transition Poincare candidates are stored at prescribed-flow proxies 4.5 and 2.5 L/min respectively (config/transition_initial_state_candidates_v1_0_21.json). A source review found and corrected the first HF/Exercise candidate, which had mistakenly used post-transition exercise Ees/Rsa values; the corrected state uses HF baseline Ees_lv=0.71, Ees_rv=0.53 and R_sa=1.11 and converged in 72 cycles. These remain CVS-only proxies, not full coupled-system states or the 60–70 s transition runs.
 
 ## Latest validated code and CI
 
@@ -83,16 +83,16 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 
 - A full synthetic HF/Rest transition with the selected CVS kernel reaches a right-atrial domain failure at approximately 69.5683 s. The solver now returns structured failure time/state and a partial trajectory.
 - Fresh 60-second prescribed-flow reference replays for Healthy, HF/Rest and HF/Exercise all return SUCCESS. These runs use scaled engineering initial fixtures and fixed prescribed pump flow; they are not the paper's 60–70 s transitions. The cycle-statistic residuals remain substantial and Table 4's pressure-statistic convention is unresolved.
-- No source-calibrated full 16-state pre-transition orbit has been accepted yet. The current full coupled HF/Rest smoke test uses synthetic actuator coefficients; HF/Exercise still needs its own full coupled solve, and Constant Speed needs a separate HF-baseline fixed-speed operating condition.
+- No source-calibrated full 16-state pre-transition orbit has been accepted yet. A full coupled HF/Rest smoke test passes with synthetic actuator coefficients. The HF/Exercise full-coupled test is being rerun using the corrected HF-baseline candidate; Constant Speed still needs a separate HF-baseline fixed-speed operating condition.
 - The archived synthetic HF/Exercise run completes but reaches the pump upper-flow bound and does not reproduce the reported rotor speed.
-- A reusable 16-state coupled Poincare solver is implemented. A real-CVS HF/Rest integration smoke test converges in CI using explicitly synthetic motor/pump/cannula coefficients and constant terminal voltage. This validates the numerical interface only; the coefficients are not source-identified and the result is not a physiological reproduction (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
+- A reusable 16-state coupled Poincare solver is implemented. A real-CVS HF/Rest integration smoke test converges in CI using explicitly synthetic motor/pump/cannula coefficients and constant terminal voltage. The solver now checks both per-cycle and cumulative mass drift and can enforce the expected baseline V_total. This validates the numerical interface only; the coefficients are not source-identified and the result is not a physiological reproduction (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
 - A 0.1-second sampled closed-loop smoke test with the real CVS kernel passes using explicitly synthetic ARX, motor/pump, 0–1 PWM and 12 V mapping fixtures. This verifies software connectivity only; it is not a paper result.
 
 ## Remaining scientific blockers
 
 1. Target rotor inertia and pump-load/head coefficients a–g.
 2. PWM signal units, duty limits and target PWM-to-terminal-voltage mapping.
-3. Valid pre-transition periodic initial states for each paper scenario.
+3. Source-calibrated full 16-state pre-transition periodic initial states for HF/Rest and HF/Exercise, plus a separate HF-baseline fixed-speed state for Constant Speed.
 4. Numeric ARX/RLS coefficients, forgetting factor, sample timing and online measurement definition.
 5. Kalman Q/R/Kf and the continuous/discrete Riccati formulation mismatch.
 6. Exact FIS membership vertices and Kp/Ki placement relative to fuzzification.
