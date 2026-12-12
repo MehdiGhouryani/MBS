@@ -39,6 +39,10 @@ class ClosedLoopTrace:
     terminal_voltage_v: np.ndarray
     final_time_s: float
     final_state: np.ndarray
+    initial_total_volume_ml: float
+    final_total_volume_ml: float
+    external_reservoir_transfer_ml: float
+    extended_mass_balance_error_ml: float
     success: bool
     message: str
     nfev: int
@@ -56,6 +60,7 @@ def simulate_sampled_closed_loop(
     sample_period_s: float,
     scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
     total_volume_rate_ml_s: float | Callable[[float], float] = 0.0,
+    total_volume_rate_breakpoints_s: Sequence[float] = (),
     method: str = "RK45",
     rtol: float = 1e-6,
     atol: float = 1e-8,
@@ -88,6 +93,12 @@ def simulate_sampled_closed_loop(
         raise CoupledModelError("sample_period_s must be finite and positive")
     if rtol <= 0.0 or atol <= 0.0:
         raise CoupledModelError("solver tolerances must be positive")
+
+    volume_breakpoints = np.asarray(total_volume_rate_breakpoints_s, dtype=float).reshape(-1)
+    if np.any(~np.isfinite(volume_breakpoints)) or np.any(np.diff(volume_breakpoints) <= 0.0):
+        raise CoupledModelError("total_volume_rate_breakpoints_s must be finite and strictly increasing")
+    initial_total_volume = float(np.sum(y[:10]))
+    external_reservoir_transfer = 0.0
 
     times, states = [], []
     q_refs, q_hats, q_true = [], [], []
@@ -137,15 +148,20 @@ def simulate_sampled_closed_loop(
         voltage_values.append(voltage)
 
         t_next = min(tf, t + dt)
+        local_breakpoints = volume_breakpoints[
+            (volume_breakpoints > t + 1e-12) & (volume_breakpoints < t_next - 1e-12)
+        ].tolist()
         sol = integrate_coupled(
             plant, physical_parameters, y, (t, t_next),
             terminal_voltage_v=voltage,
             scenario_parameters=scenario_parameters,
             total_volume_rate_ml_s=total_volume_rate_ml_s,
+            total_volume_rate_breakpoints_s=local_breakpoints,
             method=method, rtol=rtol, atol=atol,
             dynamic_suction_parameters=dynamic_suction_parameters,
         )
         nfev += int(sol.nfev)
+        external_reservoir_transfer += float(sol.external_reservoir_transfer_final_ml)
         if not sol.success or sol.y.shape[1] == 0:
             success = False
             message = sol.message
@@ -157,6 +173,8 @@ def simulate_sampled_closed_loop(
             message = "solver stopped before the next controller sample"
             break
 
+    final_total_volume = float(np.sum(y[:10]))
+    extended_mass_error = final_total_volume + external_reservoir_transfer - initial_total_volume
     return ClosedLoopTrace(
         sample_times_s=np.asarray(times, dtype=float),
         states_at_sample=np.asarray(states, dtype=float).reshape((-1, y.size)),
@@ -169,6 +187,10 @@ def simulate_sampled_closed_loop(
         terminal_voltage_v=np.asarray(voltage_values, dtype=float),
         final_time_s=t,
         final_state=y,
+        initial_total_volume_ml=initial_total_volume,
+        final_total_volume_ml=final_total_volume,
+        external_reservoir_transfer_ml=external_reservoir_transfer,
+        extended_mass_balance_error_ml=float(extended_mass_error),
         success=success,
         message=message,
         nfev=nfev,
