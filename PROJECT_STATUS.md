@@ -16,13 +16,14 @@ Full source and transition audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION
 Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
 Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
 V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
+Full 16-state coupled Poincare initializer and smoke-test report: reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md.
 
 Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. New HF/Rest and HF/Exercise CVS-only pre-transition Poincare candidates were also solved at prescribed-flow proxies 4.5 and 2.5 L/min respectively (config/transition_initial_state_candidates_v1_0_21.json). These are not full coupled-system states or the 60–70 s transition runs.
 
 ## Latest validated code and CI
 
-- Validated code commit: 0a8a04bf1f7ae66a2f4a2ca984cae799e837f2cf.
-- GitHub Actions run: 48933449753 — 84 tests PASS.
+- Validated code commit: 26f8f423f3f74871493c40ac44914d309e383c89 (real-CVS coupled periodic smoke test); solver implementation: f293485d7a1601bff9656761e2c473b547977b6b.
+- GitHub Actions run: 48982153983 — evidence validation, complete unit-test suite, notebook compilation and available Core package checks all PASS.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub runner Notebook: nbformat 4, five Python code cells compile successfully in CI.
@@ -33,6 +34,7 @@ These are software, packaging and provenance checks; they do not establish physi
 
 - Selected original CVS kernel adapter and compressed V1.0.15 source.
 - 16-state CVS–motor–pump model, valve/pump active-set events and coupled ODE integration.
+- Full 16-state one-cycle Poincare initializer in src/mbs/periodic_coupled.py; requires explicit actuator parameters, checks all five state groups, mass balance, volume positivity and pump limits, and does not renormalize states.
 - Structured solver failure reporting, partial trajectories and configurable maximum step.
 - Two-stage ARX/RLS estimator, live ARX-to-state-space mapping and 10-second block-averaging utility.
 - Separate Kalman observer/filter utilities. The target Kalman correction is not yet integrated because Q/R/Kf and the online measurement definition are unpublished.
@@ -81,8 +83,9 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 
 - A full synthetic HF/Rest transition with the selected CVS kernel reaches a right-atrial domain failure at approximately 69.5683 s. The solver now returns structured failure time/state and a partial trajectory.
 - Fresh 60-second prescribed-flow reference replays for Healthy, HF/Rest and HF/Exercise all return SUCCESS. These runs use scaled engineering initial fixtures and fixed prescribed pump flow; they are not the paper's 60–70 s transitions. The cycle-statistic residuals remain substantial and Table 4's pressure-statistic convention is unresolved.
-- The stored Healthy 5300 mL and HF/Rest 2.0 L/min candidates are not certified pre-transition states. The target protocols require HF-baseline states: Constant Speed at 5800 mL, HF/Rest at 5800 mL with initial reference mean 4.5 L/min, and HF/Exercise at 5800 mL with initial reference mean 2.5 L/min. No HF/Exercise candidate is stored.
-- The synthetic HF/Exercise run completes but reaches the pump upper-flow bound and does not reproduce the reported rotor speed.
+- No source-calibrated full 16-state pre-transition orbit has been accepted yet. The current full coupled HF/Rest smoke test uses synthetic actuator coefficients; HF/Exercise still needs its own full coupled solve, and Constant Speed needs a separate HF-baseline fixed-speed operating condition.
+- The archived synthetic HF/Exercise run completes but reaches the pump upper-flow bound and does not reproduce the reported rotor speed.
+- A reusable 16-state coupled Poincare solver is implemented. A real-CVS HF/Rest integration smoke test converges in CI using explicitly synthetic motor/pump/cannula coefficients and constant terminal voltage. This validates the numerical interface only; the coefficients are not source-identified and the result is not a physiological reproduction (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
 - A 0.1-second sampled closed-loop smoke test with the real CVS kernel passes using explicitly synthetic ARX, motor/pump, 0–1 PWM and 12 V mapping fixtures. This verifies software connectivity only; it is not a paper result.
 
 ## Remaining scientific blockers
