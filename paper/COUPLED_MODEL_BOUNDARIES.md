@@ -59,3 +59,12 @@ remains a modelling assumption, not a physiological mechanism.
 Scenario parameter and Qr providers are exposed in src/mbs/scenarios.py. The
 exercise reference mean supports both the Section 2.5 interpretation (2.5 ->
 3.0 L/min) and the results-text alternative (3.0 -> 3.0 L/min).
+
+
+## Full coupled periodic initialization
+
+A reusable 16-state Poincare initializer is implemented in `src/mbs/periodic_coupled.py`. It iterates one complete cardiac period while keeping Qp, rotor speed and motor current dynamic. The initializer checks per-group return-map residuals, storage-volume positivity, pump-flow bounds and cycle mass balance. It does not apply an external total-volume sink or numerical state renormalization during the baseline orbit.
+
+The implementation and CI validation are documented in `reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md`. A real-CVS HF/Rest integration smoke test converges using explicit synthetic actuator coefficients. This is evidence that the complete state interface can be integrated and phase-locked numerically; it is not evidence that the synthetic coefficients are physiological or that the target paper has been reproduced.
+
+The next gate is to replace the smoke-test coefficients with source-backed/identified values, generate full coupled HF/Rest and HF/Exercise states, and solve Constant Speed separately with the controller disabled and a justified fixed-speed operating condition.
