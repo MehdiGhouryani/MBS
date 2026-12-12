@@ -108,3 +108,15 @@ coefficients (n=3, m=2, 50 Hz) as a separate regression test. That model uses
 a static motor-power/speed/hematocrit map as input, unlike the target paper's
 PWM -> PIv -> Qest cascade. Its coefficients are used only to test ARX
 stability and steady-state gain, never as target-paper coefficients.
+
+
+## Steady-state Kalman gain for the target observer equation
+
+Eq. (5) uses a fixed Kf in the correction term. MBS provides
+steady_state_kalman_gain(A, C, Q, R), using a discrete algebraic Riccati
+equation to derive the steady-state gain, plus a time-varying
+DiscreteKalmanFilter implementation.
+
+This gives a principled way to derive Kf once A, C and the noise covariances
+are known. The target paper does not publish Q/R, so no target Kf is generated
+or hard-coded. The scalar unit test validates the mathematics only.
