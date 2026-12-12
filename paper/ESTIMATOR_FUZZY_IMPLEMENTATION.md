@@ -153,3 +153,10 @@ The thesis states 10-second signal averaging, 150 Hz raw recording, and
 50 Hz downsampling as a future-study detail. The exact effective sample
 interval for the ARX regressions should be verified before coupling this
 structure to the controller loop.
+
+
+The `TwoStageARXFlowEstimator.state_space_matrices()` method now converts its
+live first-order RLS coefficient vectors directly into the thesis A/B/C form.
+It explicitly applies the sign mapping (a=-\theta_{1,y}) and
+(c=-\theta_{2,y}); non-first-order structures are rejected rather than
+silently mis-mapped.

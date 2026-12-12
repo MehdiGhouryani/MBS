@@ -30,6 +30,7 @@
 - [ ] Resolve literal Qr amplitude 4 L/min versus the resulting infeasible reference envelope and Figure 6/7 waveform evidence
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [x] Recover two-stage ARX order 1/1, delay 1, 10-second averaging and A/B/C mapping from the 2014 thesis
+- [x] Map the live two-stage RLS coefficient vectors into time-varying A/B/C matrices without sign ambiguity
 - [ ] Recover numeric time-varying ARX coefficients and forgetting factor from original animal data; then resolve the thesis's continuous/discrete Riccati equation mismatch before target Kf synthesis
 - [x] Refine Figure 3 central Z membership widths and record conservative raster digitization uncertainty
 - [ ] Sensitivity-test controller response against Figure 3 vertex uncertainty and original MATLAB FIS export if recovered

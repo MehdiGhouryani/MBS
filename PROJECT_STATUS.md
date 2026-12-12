@@ -25,7 +25,7 @@ Last updated: 2026-12-12
 - Scenario schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot; sinusoidal Qr reference exposed explicitly.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 62 local tests passed in the latest GitHub Actions run before the time-varying estimator addition; new tests are pending CI validation;  with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
+- 65 local tests passed in CI after adding the time-varying state-space observer; two additional ARX-to-state-space integration tests are pending CI validation;  with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
 
 ## Estimator structure recovered from the 2014 thesis
 

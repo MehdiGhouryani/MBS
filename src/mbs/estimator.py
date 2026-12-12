@@ -131,6 +131,30 @@ class TwoStageARXFlowEstimator:
         self.stage1 = pwm_to_speed_pulsatility
         self.stage2 = pulsatility_to_flow
 
+    def state_space_matrices(self):
+        """Map current first-order ARX coefficients to the source A/B/C form.
+
+        RecursiveARX stores output coefficients with the direct regression
+        sign. The source equations use q1(k+1)+a*q1(k)=b*u(k) and
+        q2(k+1)+c*q2(k)=d*q1(k), hence a=-theta1[0], c=-theta2[0].
+        """
+        for name, model in (("stage1", self.stage1), ("stage2", self.stage2)):
+            structure = model.structure
+            if (structure.na, structure.nb, structure.nk) != (1, 1, 1):
+                raise EstimatorDomainError(
+                    f"{name} must use the source first-order ARX structure na=nb=nk=1"
+                )
+            if model.theta.size != 2:
+                raise EstimatorDomainError(f"{name} must have exactly two ARX coefficients")
+        theta1 = self.stage1.theta
+        theta2 = self.stage2.theta
+        return two_stage_arx_state_space_matrices(
+            a=-float(theta1[0]),
+            b=float(theta1[1]),
+            c=-float(theta2[0]),
+            d=float(theta2[1]),
+        )
+
     def step(
         self,
         pwm: float,

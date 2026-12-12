@@ -115,6 +115,34 @@ class ARXTests(unittest.TestCase):
         self.assertAlmostEqual(estimator.P[0, 0], 0.1692307692, places=8)
         self.assertGreater(estimator.last_gain[0, 0], 0.0)
 
+    def test_two_stage_arx_live_coefficients_map_to_state_space(self):
+        first = RecursiveARX(
+            ARXStructure(1, 1, 1), [-0.2, 0.5], [0.0], [0.0],
+            np.eye(2), 0.99,
+        )
+        second = RecursiveARX(
+            ARXStructure(1, 1, 1), [-0.3, 0.4], [0.0], [0.0],
+            np.eye(2), 0.99,
+        )
+        estimator = TwoStageARXFlowEstimator(first, second)
+        A, B, C = estimator.state_space_matrices()
+        np.testing.assert_allclose(A, [[-0.2, 0.0], [0.4, -0.3]])
+        np.testing.assert_allclose(B, [[0.5], [0.0]])
+        np.testing.assert_allclose(C, [[0.0, 1.0]])
+
+    def test_two_stage_state_space_mapping_rejects_non_source_orders(self):
+        first = RecursiveARX(
+            ARXStructure(2, 1, 1), [0.1, 0.2, 0.3], [0.0, 0.0], [0.0],
+            np.eye(3), 0.99,
+        )
+        second = RecursiveARX(
+            ARXStructure(1, 1, 1), [-0.3, 0.4], [0.0], [0.0],
+            np.eye(2), 0.99,
+        )
+        estimator = TwoStageARXFlowEstimator(first, second)
+        with self.assertRaises(EstimatorDomainError):
+            estimator.state_space_matrices()
+
     def test_2014_two_stage_arx_state_space_structure(self):
         A, B, C = two_stage_arx_state_space_matrices(0.2, 0.5, 0.3, 0.4)
         np.testing.assert_allclose(A, [[-0.2, 0.0], [0.4, -0.3]])
