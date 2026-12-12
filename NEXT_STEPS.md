@@ -25,10 +25,12 @@
 - [ ] Replace the proportional external sink as the scientific default only after the V_total parameter mapping is source-verified; retain it as a labelled diagnostic comparison.
 - [x] Re-run the V1.0.21 Poincare fixed-point computation for Healthy, HF/Rest and HF/Exercise; all three converged and reproduced the archived candidate volumes within 8.50e-6 mL (reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md). This is a prescribed-flow numerical fixed point, not a physiological initial state or a stability proof.
 - [x] Generate CVS-only HF-baseline Poincare candidates for HF/Rest (5800 mL, prescribed-flow proxy 4.5 L/min) and HF/Exercise (5800 mL, prescribed-flow proxy 2.5 L/min); both converge. See config/transition_initial_state_candidates_v1_0_21.json and reports/V1_0_21_HF_PRETRANSITION_POINCARE_CANDIDATES.md.
-- [ ] Extend periodic initialization to the full coupled CVS–motor–pump state, including rotor speed and motor current; the current candidates prescribe Qp and are only initial guesses.
+- [x] Implement a reusable full 16-state coupled Poincare initializer with separate residuals for CVS volumes, valve flows, dynamic Qp, rotor speed and motor current (src/mbs/periodic_coupled.py).
+- [x] Validate the 16-state solver contract and run a real-CVS HF/Rest integration smoke test with explicitly synthetic motor/pump coefficients; GitHub Actions run 48982153983 passes. This is software coupling evidence only, not physiological validation (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
+- [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke test uses synthetic actuator coefficients.
 - [ ] Solve a separate Constant Speed HF-baseline coupled state with controller disabled and a source-grounded fixed rotor-speed operating point. Do not reuse the Healthy 5300 mL Table 3 reference.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not the numerical coefficients.
-- [ ] Test solver convergence and state positivity under identified parameter sets.
+- [ ] Test full coupled solver convergence and state positivity under source-backed/identified parameter sets.
 - [ ] Compare the existing proportional-sink approximation with the source-grounded V_total parameterization and quantify differences in compartment volumes and hemodynamics.
 - [ ] Identify a defensible human V_th and dynamic suction coefficients before enabling the optional related-source suction state in target-paper scenarios.
 
