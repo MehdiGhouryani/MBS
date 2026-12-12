@@ -99,3 +99,12 @@ MBS now provides both:
 The discrete Kalman implementation is generic and mathematically tested.
 It is not yet a target-paper numerical reproduction because the matrices,
 covariances, and ARX coefficients are not published in the target article.
+
+
+## Secondary ARX regression benchmark
+
+The repository also stores the 2009 AlOmari et al. pulsatile-flow ARX
+coefficients (n=3, m=2, 50 Hz) as a separate regression test. That model uses
+a static motor-power/speed/hematocrit map as input, unlike the target paper's
+PWM -> PIv -> Qest cascade. Its coefficients are used only to test ARX
+stability and steady-state gain, never as target-paper coefficients.

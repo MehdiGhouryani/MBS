@@ -110,3 +110,31 @@ Its controller is pole-placement sliding-mode control (PPSMC), and its
 exercise protocol/reference values differ from the target 2022 Fuzzy-PI
 paper. Only the estimator architecture/state definitions are used here;
 its controller and scenario schedule are not imported.
+
+
+## Earlier 2009 dynamic pulsatile-flow estimator (separate model)
+
+AlOmari et al., *A Dynamical Model for Pulsatile Flow Estimation in a Left
+Ventricular Assist Device*, BIOSIGNALS 2009, DOI: 10.5220/0001775604020405.
+
+This earlier estimator is not the target 2022 two-stage PWM -> PIv -> Qest
+model. Its input is a static estimate f(VI, omega, HCT), using motor power,
+rotor speed and hematocrit, followed by a stable dynamic ARX filter:
+
+- Analysis sampling rate: 50 Hz (mock-loop recordings were downsampled from 4 kHz).
+- ARX output order n=3, input order m=2.
+- Published coefficients: a0=1, a1=-2.25, a2=1.49, a3=-0.24,
+  b1=0.27, b2=-0.25.
+- Equivalent recursive coefficients for the repository regressor ordering:
+  [1.98, -1.24, 0.24, 0.27, -0.25].
+- Stability requirement: all poles inside the unit circle.
+- Steady-state requirement: Qest_ss=f_ss.
+
+The published model reports mock-loop R²=0.957 and MAE=0.364 L/min, and
+ex-vivo pig R²=0.902 and MAE=0.317 L/min. The static-map coefficients
+(a,b,c,d,e,p) are not numerically specified in the accessible source extract
+and depend on hematocrit.
+
+MBS stores these coefficients only as a secondary ARX regression benchmark
+and tests stability and unity DC gain. They are not substituted for the target
+paper's PWM -> PIv -> Qest estimator.
