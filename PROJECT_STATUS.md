@@ -25,7 +25,7 @@ Last updated: 2026-12-12
 - Scenario schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot; sinusoidal Qr reference exposed explicitly.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 45 local tests pass. GitHub Actions checks evidence validation and unit tests.
+- 46 local tests pass after adding an explicit V1.0.15-versus-V1.0.21 provenance regression. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 
@@ -54,10 +54,14 @@ SHA-verified form.
 5. Figure 2 explicitly shows Ki*error and Kp*delta-error entering the FIS, whose output is delta-PWM; the implementation follows that block diagram. Membership vertices remain approximate.
 6. The PWM-to-terminal-voltage map and actuator saturation are not published.
 7. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
-8. Figures 5–7 require traceable digitization and uncertainty estimates.
+8. Figures 5–7 require traceable digitization and uncertainty estimates. Publisher Figure 6/7 raster panels are located; the reusable pixel-to-data calibration and uncertainty utility is now implemented, but no trace points have been promoted to raw paper data.
 9. The sinusoidal reference equation includes phase phi and cycle T, but the target article does not numerically specify either; the current default T=0.8 s and phi=0 are explicit baseline-model settings, not proven target values.
 10. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
 11. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
+
+## Figure digitization tooling
+
+A reusable axis-calibration utility now supports linear/log axes, inverted pixel directions, multi-tick least-squares calibration, and propagated pixel uncertainty. It is tooling only: no Figure 6/7 time series have yet been digitized. The publisher HTML exposes Figure 6 and Figure 7 as split 550-pixel raster panels; precise extraction should wait for higher-resolution source artwork/PDF or a traceable original dataset.
 
 ## Next steps
 

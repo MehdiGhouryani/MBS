@@ -28,6 +28,8 @@
 - [ ] Recover ARX orders, delays, coefficients, state matrices and Kalman noise covariances from the 2013/2015 estimator sources; then derive target Kf with the steady-state Riccati solver
 - [ ] Refine/quantify Figure 3 membership vertices
 - [ ] Digitize Figure 4 phase alignment and identify the cardiac period used in the target simulations
+- [x] Add reusable pixel-axis calibration and uncertainty propagation for figure digitization
+- [ ] Obtain higher-resolution Figure 6/7 artwork/PDF; then digitize each panel independently with uncertainty
 - [ ] Validate reconstructed Fuzzy-PI/PWM traces against Figures 6–7 and quantify waveform error
 - [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation
 - [ ] Validate estimator against pump-flow truth in offline training only, then sensorless inference
