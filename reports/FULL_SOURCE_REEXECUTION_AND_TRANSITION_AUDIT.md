@@ -62,3 +62,14 @@ The current sampled closed-loop runner calls the two-stage ARX/RLS cascade direc
 8. The physical interpretation and compartment allocation of the 50% total-blood-volume reduction.
 
 No synthetic parameter has been promoted to a paper parameter. Software test success, local Notebook execution and scientific reproduction remain separate statuses.
+
+
+## Additional related-device motor evidence
+
+The related VentrAssist motor profile now includes source-grounded electrical
+and torque constants from Alonazi et al. (2014) and Ahmad Bakir et al. (2018):
+R=1.38 ohm, L=0.439 mH, effective mechanical-speed k_emf=0.01696 V*s/rad,
+and k_t=0.02544 N*m/A. These are opt-in related-device references only.
+At 3500 rpm the ideal no-current back-EMF is 6.216 V, before resistive
+voltage drop. The target PWM-to-voltage map, rotor inertia and pump load/head
+coefficients remain unidentified.
