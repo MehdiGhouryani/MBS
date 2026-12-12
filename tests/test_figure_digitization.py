@@ -30,10 +30,10 @@ class FigureDigitizationTests(unittest.TestCase):
         x_axis = AxisCalibration.from_ticks([0, 100], [0, 10])
         y_axis = AxisCalibration.from_ticks([100, 0], [0, 20])
         trace = digitize_trace([(0, 100), (50, 50), (100, 0)], x_axis, y_axis, (1.0, 2.0))
-        np.testing.assert_allclose(trace.x, [0, 5, 10])
-        np.testing.assert_allclose(trace.y, [0, 10, 20])
-        np.testing.assert_allclose(trace.sigma_x, [0.1, 0.1, 0.1])
-        np.testing.assert_allclose(trace.sigma_y, [0.4, 0.4, 0.4])
+        np.testing.assert_allclose(trace.x, [0, 5, 10], atol=1e-12)
+        np.testing.assert_allclose(trace.y, [0, 10, 20], atol=1e-12)
+        np.testing.assert_allclose(trace.sigma_x, [0.1, 0.1, 0.1], atol=1e-12)
+        np.testing.assert_allclose(trace.sigma_y, [0.4, 0.4, 0.4], atol=1e-12)
 
     def test_invalid_log_ticks_and_negative_uncertainty_are_rejected(self):
         with self.assertRaises(DigitizationError):

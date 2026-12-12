@@ -25,7 +25,7 @@ Last updated: 2026-12-12
 - Scenario schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot; sinusoidal Qr reference exposed explicitly.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 46 local tests pass after adding an explicit V1.0.15-versus-V1.0.21 provenance regression. GitHub Actions checks evidence validation and unit tests.
+- 51 local tests are now included, with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 
