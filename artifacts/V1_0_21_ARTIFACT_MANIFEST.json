@@ -35,10 +35,10 @@
   "github_runner_notebook": {
     "path": "notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb",
     "committed": true,
-    "code_cells": 5,
-    "pinned_code_commit": "ddc959ee16c0c75852e3697228dcab9a4ea14d4c",
+    "code_cells": 6,
+    "pinned_code_commit": "cf92cdd852c1231ed7dcac76c32e13c7070d0cea",
     "ci_validation": "PASS",
-    "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/48931783104",
-    "ci_result": "80 tests PASS; evidence validation PASS; all five Python notebook cells compile in CI"
+    "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49004693334",
+    "ci_result": "100 tests PASS; both full coupled smoke scenarios converge; evidence validation, notebook compilation and Core package checks PASS"
   }
 }

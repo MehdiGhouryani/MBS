@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - Original portable package: 10/10 manifest payloads verified by SHA-256; 90 Core source files; archived package QA 199/199 PASS.
 - The original four-cell self-contained Notebook was freshly executed locally without an external dataset. Kaggle-hosted execution is not independently verified.
 - The original V1.0.21 Core ZIP was recovered from the self-contained Notebook, hash-verified (archive SHA-256 c6d9d2586953979e65c0af535e3442dd60b8b7c94995a2503c179e9b85b1ca0f), and re-extracted with all 90 manifest entries verified. The archive remains embedded in the Notebook and is not yet a separate GitHub release asset. The recovered Core contains no original MATLAB .m or Simulink .slx/.mdl source. See reports/MBS_V1_0_21_CORE_RECOVERY_AUDIT.md. The selected V1.0.15 CVS kernel is committed in compressed SHA-verified form under legacy/.
-- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It pins code commit 922521e82d63a5d7ce49c97a1a9256f3518a64f4 and includes the full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks, open-loop/sampled-loop diagnostics and archives the coupled smoke JSON outputs. Kaggle Internet is needed for the initial clone.
+- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It pins code commit cf92cdd852c1231ed7dcac76c32e13c7070d0cea and includes the full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks, open-loop/sampled-loop diagnostics and archives the coupled smoke JSON outputs. Kaggle Internet is needed for the initial clone.
 - The repository's modular implementation is the active reconstruction; it is not a byte-for-byte mirror of the original 90-file Core archive.
 
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -18,17 +18,18 @@ Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUM
 V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
 Full 16-state coupled Poincare initializer and smoke-test report: reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md.
 VentrAssist motor/pump parameter provenance audit: paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md.
+Table 3 parameter-to-runtime crosswalk: paper/TABLE3_RUNTIME_PARAMETER_CROSSWALK.md.
 Original Core recovery and integrity audit: reports/MBS_V1_0_21_CORE_RECOVERY_AUDIT.md.
 
 Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. New HF/Rest and HF/Exercise CVS-only pre-transition Poincare candidates are stored at prescribed-flow proxies 4.5 and 2.5 L/min respectively (config/transition_initial_state_candidates_v1_0_21.json). A source review found and corrected the first HF/Exercise candidate, which had mistakenly used post-transition exercise Ees/Rsa values; the corrected state uses HF baseline Ees_lv=0.71, Ees_rv=0.53 and R_sa=1.11 and converged in 72 cycles. These remain CVS-only proxies, not full coupled-system states or the 60–70 s transition runs.
 
 ## Latest validated code and CI
 
-- Validated implementation commit: 922521e82d63a5d7ce49c97a1a9256f3518a64f4; solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
-- GitHub Actions run: 48989923592 — 97/97 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16623651385.
+- Validated implementation commit: cf92cdd852c1231ed7dcac76c32e13c7070d0cea; solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
+- GitHub Actions run: 49004693334 — 100/100 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16628978959.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
-- GitHub runner Notebook: nbformat 4, six Python code cells; it pins repository code commit 922521e82d63a5d7ce49c97a1a9256f3518a64f4 and runs the corrected HF-baseline coupled smoke scenarios.
+- GitHub runner Notebook: nbformat 4, six Python code cells; it pins repository code commit cf92cdd852c1231ed7dcac76c32e13c7070d0cea and runs the corrected HF-baseline coupled smoke scenarios.
 
 The HF/Exercise baseline is explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. A further integration test verifies that both machine-readable pre-transition candidates match the HF baseline schedule and their documented Qr-mean proxies. The full smoke script is executed by CI and both JSON diagnostics are retained for 90 days.
 
@@ -37,6 +38,7 @@ These are software, packaging and provenance checks; they do not establish physi
 ## Implemented
 
 - Selected original CVS kernel adapter and compressed V1.0.15 source.
+- Table 3 baseline factory creates isolated Healthy/HF plants with exact target Ees_lv, Ees_rv and R_sa values; V_total remains explicitly metadata-only (src/mbs/target_baselines.py).
 - 16-state CVS–motor–pump model, valve/pump active-set events and coupled ODE integration.
 - Full 16-state one-cycle Poincare initializer in src/mbs/periodic_coupled.py; requires explicit actuator parameters, checks all five state groups, mass balance, volume positivity and pump limits, and does not renormalize states.
 - Reproducible CI execution of the HF/Rest and HF/Exercise full 16-state software smoke scenarios, with 90-day archived per-scenario JSON diagnostics.
@@ -54,6 +56,10 @@ These are software, packaging and provenance checks; they do not establish physi
 - Figure 4 image-derived default reference phase phi≈−pi/2; callers may override it.
 
 ## Source findings and unresolved interpretation
+
+### Table 3 parameter runtime mapping
+
+The four Table 3 values are now mapped explicitly. Ees_lv, Ees_rv and R_sa are wired into the selected CVS runtime and covered by factory/runtime tests. V_total is not consumed by pressure_state() or volume_rhs(); it remains schedule metadata while the current coupled implementation applies a separate proportional external sink. The new factory does not rescale compartment or unstressed volumes. See paper/TABLE3_RUNTIME_PARAMETER_CROSSWALK.md. The target article's Data Availability Statement is listed as Not applicable; no Simulink project or supplementary model file is supplied on the article page.
 
 ### Estimator lineage
 
@@ -104,7 +110,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 5. Kalman Q/R/Kf and the continuous/discrete Riccati formulation mismatch.
 6. Exact FIS membership vertices and Kp/Ki placement relative to fuzzification.
 7. Target Qr signal semantics, clipping, phase precision and minimum-flow inconsistencies.
-8. Source-grounded runtime implementation of the time-varying total-blood-volume reduction, including the Vtotal/unstressed-volume mapping and a mass-consistent parameter transition.
+8. Source-grounded runtime implementation of the time-varying total-blood-volume reduction. Ees_lv, Ees_rv and R_sa are now wired and mapped; the Vtotal-to-compartment/unstressed-volume transition remains unresolved.
 9. Quantitative Figure 6/7 waveform extraction with uncertainty and a defined Table 4 statistic convention.
 10. Identify or justify target-human suction threshold and dynamic suction coefficients before enabling the related-source 17-state extension in target-paper comparisons.
 

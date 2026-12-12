@@ -135,3 +135,25 @@ The current implementation contains the correct HF scenario schedule endpoints, 
 The target transition baselines are HF-based for all three protocols. The current 5300 mL Healthy fixture must remain a smoke/reference state, not be used as the Constant Speed transition initial state.
 
 No new physiological accuracy claim is made by this audit.
+
+
+## 8. Table 3 values: explicit runtime wiring status
+
+The separate crosswalk is recorded in `paper/TABLE3_RUNTIME_PARAMETER_CROSSWALK.md`
+and machine-readable form in `config/target_paper_scenarios_v1_0_17.json`.
+
+- Table 3 `Ees_lv` is wired to the instance-owned `base_cardiac["lv"]["Ees"]`.
+- Table 3 `Ees_rv` is wired to `base_cardiac["rv"]["Ees"]`.
+- Table 3 `R_sa` is wired to `base_resistances["R_sa"]`.
+- Table 3 `V_total` is not a runtime CVS constraint; it remains schedule metadata and is not read by `pressure_state()` or `volume_rhs()`.
+
+The new `load_target_table3_baseline(case)` factory builds isolated Healthy and
+HF plant instances with exact target Ees/Rsa values. It deliberately leaves
+V_total as metadata and does not modify compartment volumes or V0 values.
+Automated tests validate both Table 3 rows and verify that the selected Ees/Rsa
+values change the computed runtime pressures. These tests are parameter-wiring
+checks, not physiological validation.
+
+The target article's Data Availability Statement is “Not applicable”; the
+publisher page does not provide a Simulink project or supplementary model file.
+The recovered V1.0.21 Core archive also contains no .m/.slx/.mdl source.

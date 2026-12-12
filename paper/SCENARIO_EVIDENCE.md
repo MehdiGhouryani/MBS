@@ -65,3 +65,25 @@ MBS exposes both T and phi as explicit arguments to reference_flow_lpm.
 These defaults reproduce the legacy schedule, but they are not claimed as
 numerically specified target-paper values. The phase should be refined against
 Figure 4 and the Qr waveforms in Figures 6–7.
+
+
+## Table 3 runtime parameter crosswalk
+
+The four target values are now mapped to the selected CVS runtime in
+`paper/TABLE3_RUNTIME_PARAMETER_CROSSWALK.md`.
+
+- (E_{es,lv}): wired to `plant.base_cardiac["lv"]["Ees"]`.
+- (E_{es,rv}): wired to `plant.base_cardiac["rv"]["Ees"]`.
+- (R_{sa}): wired to `plant.base_resistances["R_sa"]`.
+- (V_{total}): retained as metadata; the selected kernel does not consume it
+  in `pressure_state()` or `volume_rhs()`.
+
+The new `load_target_table3_baseline()` factory builds isolated Healthy and
+HF plant instances using the exact three active Table 3 parameters. It returns
+(V_{total}) separately and explicitly marks it as not applied to the CVS
+runtime. The Healthy row remains a separate reference condition; Section 2.5
+uses the HF row as the baseline for all three transition protocols.
+
+The factory validates parameter ownership and runtime wiring only. It does
+not create paper-published initial volumes or resolve the target (V_{total})
+compartment-allocation mechanism.
