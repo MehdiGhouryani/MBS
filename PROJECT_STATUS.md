@@ -27,7 +27,9 @@ Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. Th
 - GitHub Actions run: 48982153983 — evidence validation, complete unit-test suite, notebook compilation and available Core package checks all PASS.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
-- GitHub runner Notebook: nbformat 4, five Python code cells compile successfully in CI.
+- GitHub runner Notebook: nbformat 4, six Python code cells; the new full-coupled smoke cell is pinned to the corrected HF-baseline candidate commit.
+
+Newer commits after 26f8f42 include the HF/Exercise baseline correction, stronger total-volume/mass invariants, and the expanded smoke runner. Their GitHub Actions runs are currently queued; the last completed full validation remains run 48982153983 at 26f8f42.
 
 These are software, packaging and provenance checks; they do not establish physiological accuracy.
 
@@ -84,7 +86,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 
 - A full synthetic HF/Rest transition with the selected CVS kernel reaches a right-atrial domain failure at approximately 69.5683 s. The solver now returns structured failure time/state and a partial trajectory.
 - Fresh 60-second prescribed-flow reference replays for Healthy, HF/Rest and HF/Exercise all return SUCCESS. These runs use scaled engineering initial fixtures and fixed prescribed pump flow; they are not the paper's 60–70 s transitions. The cycle-statistic residuals remain substantial and Table 4's pressure-statistic convention is unresolved.
-- No source-calibrated full 16-state pre-transition orbit has been accepted yet. A full coupled HF/Rest smoke test passes with synthetic actuator coefficients. The HF/Exercise full-coupled test is being rerun using the corrected HF-baseline candidate; Constant Speed still needs a separate HF-baseline fixed-speed operating condition.
+- No source-calibrated full 16-state pre-transition orbit has been accepted yet. A full coupled HF/Rest smoke test passes with synthetic actuator coefficients. The corrected HF/Exercise CVS-only candidate has been recomputed in the reviewed Notebook (72 cycles, 5800 mL, HF baseline, 2.5 L/min Qp proxy); the full-coupled HF/Exercise test is queued for revalidation. Constant Speed still needs a separate HF-baseline fixed-speed operating condition.
 - The archived synthetic HF/Exercise run completes but reaches the pump upper-flow bound and does not reproduce the reported rotor speed.
 - A reusable 16-state coupled Poincare solver is implemented. A real-CVS HF/Rest integration smoke test converges in CI using explicitly synthetic motor/pump/cannula coefficients and constant terminal voltage. The solver now checks both per-cycle and cumulative mass drift and can enforce the expected baseline V_total. This validates the numerical interface only; the coefficients are not source-identified and the result is not a physiological reproduction (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
 - A 0.1-second sampled closed-loop smoke test with the real CVS kernel passes using explicitly synthetic ARX, motor/pump, 0–1 PWM and 12 V mapping fixtures. This verifies software connectivity only; it is not a paper result.
