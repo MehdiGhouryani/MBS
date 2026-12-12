@@ -10,6 +10,7 @@ from mbs.pump_motor import (
     motor_electrical_rhs,
     motor_mechanical_rhs,
     pump_head_mm_hg,
+    related_ventrassist_2014_electrical_reference,
 )
 
 
@@ -26,6 +27,12 @@ class PumpMotorEquationTests(unittest.TestCase):
     def test_pump_head_equation(self):
         p = PumpHeadParameters(1.0, -0.01, 0.001)
         self.assertAlmostEqual(pump_head_mm_hg(5.0, 200.0, p), 39.75)
+
+    def test_related_ventrassist_2014_motor_reference_profile(self):
+        p = related_ventrassist_2014_electrical_reference()
+        self.assertAlmostEqual(p.k_emf_v_s, 0.01696, places=10)
+        self.assertAlmostEqual(p.resistance_ohm, 1.38, places=10)
+        self.assertAlmostEqual(p.inductance_h, 0.439e-3, places=12)
 
     def test_unidentified_coefficients_are_never_defaulted(self):
         with self.assertRaises(TypeError):

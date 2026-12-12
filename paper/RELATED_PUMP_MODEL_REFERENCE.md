@@ -110,3 +110,28 @@ functions are implemented for independent regression testing, but dimensional
 conversion to L/min and mmHg is not exposed yet: the pump geometry and Table II
 unit constants have not been verified at sufficient resolution. This model is
 not substituted for the target 2022 dynamic motor/pump model.
+
+
+## Alonazi et al. (2014): VentrAssist motor electrical constants
+
+Alonazi, Lovell and Dokos, *Simulation of Motor Current Waveform as an Index
+for Aortic Valve Open-Close Condition During Ventricular Support*, IEEE EMBC
+2014, pp. 3013–3016, DOI: 10.1109/EMBC.2014.6944257.
+
+This related VentrAssist model reports:
+- Winding resistance R = 1.38 ohm.
+- Winding inductance L = 0.439 mH.
+- Back-EMF coefficient k_e = 8.48 mV per electrical rad/s.
+- Electrical speed omega_e = 2 times mechanical impeller speed.
+
+The current MBS motor equation uses mechanical rotor speed directly. The
+corresponding coefficient in that convention is therefore
+k_emf = 2 * 0.00848 = 0.01696 V*s/rad. The opt-in helper
+related_ventrassist_2014_electrical_reference() returns this profile.
+
+These are device-level values from a related VentrAssist FSI study, not
+numerical parameters reported by the target 2022 paper and not a patient-
+specific calibration. The target model's torque constant/inertia and the
+pump-load coefficients a–d and e–g remain unresolved. The profile is not
+installed as a default and should be used only for clearly labelled
+sensitivity experiments.

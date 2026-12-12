@@ -13,6 +13,10 @@ Last updated: 2026-12-12
 
 See artifacts/V1_0_21_ARTIFACT_MANIFEST.json and reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 
+## Related motor constants recovered
+
+Alonazi et al. (2014) report VentrAssist winding resistance 1.38 ohm, inductance 0.439 mH, back-EMF coefficient 8.48 mV per electrical rad/s and electrical speed equal to twice mechanical speed. MBS now provides an opt-in conversion to its mechanical-speed convention (k_emf=0.01696 V*s/rad). This is a related-device reference only; torque/load coefficients and target-2022 applicability remain unverified.
+
 ## Implemented in this repository
 
 - CVS kernel adapter using the selected V1.0.15 source kernel.

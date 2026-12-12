@@ -133,3 +133,19 @@ def pump_head_mm_hg(
         + parameters.f_mm_hg_per_lpm3 * flow**3
         + parameters.g_mm_hg_per_rad_s2 * speed**2
     )
+
+
+def related_ventrassist_2014_electrical_reference() -> MotorElectricalParameters:
+    """Return an opt-in VentrAssist electrical profile from Alonazi et al. (2014).
+
+    The source reports k_e=8.48 mV/(electrical rad/s), electrical speed
+    omega_e=2*omega_mechanical, R=1.38 ohm and L=0.439 mH. This code's
+    convention multiplies mechanical rotor speed, so k_emf is converted to
+    0.01696 V*s/rad. This is a related-device reference profile, not a
+    target-2022 identified parameter set; do not use as a default.
+    """
+    return MotorElectricalParameters(
+        k_emf_v_s=0.01696,
+        resistance_ohm=1.38,
+        inductance_h=0.439e-3,
+    )
