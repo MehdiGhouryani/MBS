@@ -126,6 +126,10 @@ def solve_periodic_coupled_state(
                 "failure_type": result.failure_type,
                 "failure_detail": result.failure_detail,
                 "last_valid_time_s": result.last_valid_time_s,
+                "last_valid_state": (
+                    np.asarray(result.y[:, -1], dtype=float).tolist()
+                    if result.y.size and result.y.ndim == 2 and result.y.shape[1] else None
+                ),
             }
             break
 
