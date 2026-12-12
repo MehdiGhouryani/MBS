@@ -26,6 +26,8 @@ See artifacts/V1_0_21_ARTIFACT_MANIFEST.json and reports/FULL_SOURCE_REEXECUTION
 
 ## Important validation distinctions
 
+- GitHub Actions latest main run: 71 tests PASS; evidence validator: 34 anchors and 8 source conflicts.
+
 - GitHub Actions unit/evidence checks validate software contracts, not physiological accuracy.
 - The original V1.0.21 package QA (199/199) and fresh local Notebook execution have been independently repeated.
 - The original 60-second scenario screen is a fixed-flow baseline run; it does not apply the paper's transition schedule from 60–70 s.

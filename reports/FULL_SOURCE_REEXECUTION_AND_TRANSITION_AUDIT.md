@@ -36,7 +36,7 @@ A full 60–70 s HF/Rest transition was run with the selected V1.0.15 CVS kernel
 - Hydraulic/electrical/mechanical coefficients: synthetic smoke-test values, not identified from the target article.
 - Solver: Radau, rtol=1e-6, atol=1e-8.
 
-The run reaches a non-physical state at approximately t=69.568 s: right-atrial storage P_ra crosses zero (the failing RHS probe is about -0.0162 mL). The 16-state integration previously raised this exception without returning structured diagnostics. The repository change now returns the partial trajectory, failure time, failing state, exception type and detail, and accepts an explicit maximum solver step.
+The run reaches a non-physical state at t=69.5682886 s: right-atrial storage P_ra crosses zero (the failing RHS probe is about -0.02265 mL). With the 0.005 s maximum step, the run records 13 pump-upper-limit events and 42 valve-closure events before failure. The 16-state integration previously raised this exception without returning structured diagnostics. The repository change now returns the partial requested trajectory, failure time, failing state, exception type and detail, and accepts an explicit maximum solver step. The regression test also verifies that t_eval requests beyond the failure are safely omitted.
 
 Interpretation: this is a diagnostic of the current synthetic actuator setup and initialization, not proof that the published model fails. The available HF/Rest periodic candidate is a steady candidate at 2.0 L/min, while the paper's transition begins from a 4.5 L/min reference condition. It is not established as the correct pre-transition state at t=60 s.
 

@@ -92,6 +92,7 @@ class RealCVSKernelTests(unittest.TestCase):
         result = integrate_coupled(
             plant, physical_parameters(2.0), y0,
             (60.0, 70.0), terminal_voltage_v=4.0,
+            t_eval=np.linspace(60.0, 70.0, 21),
             scenario_parameters=scenario_parameter_provider("hf_rest"),
             total_volume_rate_ml_s=total_volume_rate_provider("hf_rest"),
             method="Radau", rtol=1e-6, atol=1e-8, max_step_s=0.005,
@@ -105,6 +106,9 @@ class RealCVSKernelTests(unittest.TestCase):
         self.assertIsNotNone(result.failure_state)
         self.assertLess(float(result.failure_state[5]), 0.0)  # P_ra crosses zero
         self.assertGreater(result.last_valid_time_s, 69.0)
+        self.assertGreater(len(result.t), 0)
+        self.assertLess(float(result.t[-1]), result.failure_time_s)
+        self.assertEqual(result.y.shape[1], len(result.t))
 
     def test_hf_rest_can_use_reported_2_lpm_lower_bound(self):
         plant = load_target_plant()
