@@ -62,6 +62,7 @@ class CoupledPeriodicSolverTests(unittest.TestCase):
             equilibrium_state(),
             period_s=0.8,
             terminal_voltage_v=1.2,
+            expected_total_volume_ml=5800.0,
             max_cycles=5,
             max_step_s=0.05,
         )
@@ -82,6 +83,14 @@ class CoupledPeriodicSolverTests(unittest.TestCase):
                 np.zeros(13),
                 period_s=0.8,
                 terminal_voltage_v=1.2,
+            )
+
+    def test_rejects_wrong_initial_total_volume(self):
+        with self.assertRaisesRegex(ValueError, "does not match expected"):
+            solve_periodic_coupled_state(
+                EquilibriumCVSPlant(), equilibrium_parameters(), equilibrium_state(),
+                period_s=0.8, terminal_voltage_v=1.2,
+                expected_total_volume_ml=5700.0,
             )
 
     def test_requires_explicit_motor_pump_parameters(self):
