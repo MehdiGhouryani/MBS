@@ -34,6 +34,17 @@ class PumpMotorEquationTests(unittest.TestCase):
         self.assertAlmostEqual(p.resistance_ohm, 1.38, places=10)
         self.assertAlmostEqual(p.inductance_h, 0.439e-3, places=12)
 
+    def test_related_motor_back_emf_voltage_lower_bounds(self):
+        p = related_ventrassist_2014_electrical_reference()
+        for rpm, expected in (
+            (2100.0, 3.7296987983),
+            (2800.0, 4.9729317311),
+            (2950.0, 5.2393387881),
+            (3500.0, 6.2161646639),
+        ):
+            omega = rpm * 2.0 * math.pi / 60.0
+            self.assertAlmostEqual(p.k_emf_v_s * omega, expected, places=8)
+
     def test_unidentified_coefficients_are_never_defaulted(self):
         with self.assertRaises(TypeError):
             PumpHeadParameters()  # type: ignore[call-arg]

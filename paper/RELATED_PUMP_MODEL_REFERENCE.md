@@ -135,3 +135,26 @@ specific calibration. The target model's torque constant/inertia and the
 pump-load coefficients a–d and e–g remain unresolved. The profile is not
 installed as a default and should be used only for clearly labelled
 sensitivity experiments.
+
+
+### Back-EMF lower-bound audit
+
+Using the converted mechanical-speed coefficient 0.01696 V*s/rad, the
+ideal no-current back-EMF levels at the target paper's reported rotor speeds
+are:
+
+| Rotor speed | Back-EMF |
+|---:|---:|
+| 2100 rpm | 3.730 V |
+| 2800 rpm | 4.973 V |
+| 2950 rpm | 5.239 V |
+| 3500 rpm | 6.216 V |
+
+These are no-load lower bounds: terminal voltage must be higher when winding
+current and resistive/inductive drops are present. Consequently, the earlier
+4.0 V constant-voltage smoke tests using a synthetic k_emf=0.01 V*s/rad
+must not be interpreted as target motor operation. With the related 2014
+electrical reference profile, 4.0 V cannot sustain even the 2800–3500 rpm
+range in the ideal no-current limit. This strengthens the need to identify
+the PWM-to-terminal-voltage map and the target motor constants before
+closed-loop waveform comparisons.

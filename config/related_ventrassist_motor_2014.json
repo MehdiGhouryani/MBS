@@ -23,5 +23,12 @@
     "pump_load_coefficients_c1_to_c6": "viscosity-dependent, no numeric values reported here",
     "target_2022_transfer": "requires independent verification"
   },
-  "use_policy": "Opt-in sensitivity profile only; never a target-paper default."
+  "use_policy": "Opt-in sensitivity profile only; never a target-paper default.",
+  "back_emf_lower_bound_voltage_v": {
+    "2100_rpm": 3.7296987983,
+    "2800_rpm": 4.9729317311,
+    "2950_rpm": 5.2393387881,
+    "3500_rpm": 6.2161646639,
+    "interpretation": "Ideal no-current BEMF only; loaded terminal voltage must be higher."
+  }
 }
