@@ -77,5 +77,17 @@
       }
     },
     "scope": "81 cardiac phases; instantaneous static allocation only; no ODE transition, pump/motor/controller dynamics, or V0 re-identification"
+  },
+  "end_to_end_research_notebook": {
+    "path": "notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb",
+    "committed": true,
+    "nbformat": 4,
+    "total_cells": 32,
+    "code_cells": 16,
+    "pinned_source_commit": "e5529def7ef95af65eb409458bf616824fcc78d1",
+    "purpose": "Kaggle end-to-end research execution: bootstrap, integrity, evidence, tests, Table 3/4, schedules, initial-state audit, V_total sensitivity, open/closed-loop smoke tests, full 16-state periodic smoke, plots and export bundle",
+    "ci_validation": "PENDING",
+    "kaggle_execution": "NOT_YET_EXECUTED",
+    "scientific_validation": "NOT_ESTABLISHED"
   }
 }
