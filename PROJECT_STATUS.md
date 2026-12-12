@@ -42,11 +42,12 @@ therefore this is a wiring test, not physiological validation.
 2. Motor, pump, torque, cannula and suction parameters still need traceable identification.
 3. The target ARX orders, delays, coefficients, sampling interval, and A/B/C/Kf matrices are unpublished.
 4. Figure 3 membership vertices are visually approximated; uncertainty is not quantified.
-5. The PWM-to-terminal-voltage map and actuator saturation are not published.
-6. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
-7. Figures 5–7 require traceable digitization and uncertainty estimates.
-8. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
-9. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
+5. Figure 2 gain-scaled FIS inputs are implemented as a documented interpretation; Eq. (8) and the text leave the exact PI/FLC combination somewhat ambiguous.
+6. The PWM-to-terminal-voltage map and actuator saturation are not published.
+7. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
+8. Figures 5–7 require traceable digitization and uncertainty estimates.
+9. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
+10. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
 
 ## Next steps
 

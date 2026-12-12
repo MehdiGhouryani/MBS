@@ -1,0 +1,50 @@
+{
+  "version": "1.0.17",
+  "source": "Bakouri et al. (2022), Applied Sciences 12(22), 11537, DOI 10.3390/app122211537",
+  "table_3": {
+    "healthy": {
+      "V_total_ml": 5300.0,
+      "Ees_lv_mmHg_per_ml": 3.54,
+      "Ees_rv_mmHg_per_ml": 1.75,
+      "R_sa_mmHg_s_per_ml": 0.74
+    },
+    "heart_failure": {
+      "V_total_ml": 5800.0,
+      "Ees_lv_mmHg_per_ml": 0.71,
+      "Ees_rv_mmHg_per_ml": 0.53,
+      "R_sa_mmHg_s_per_ml": 1.11
+    }
+  },
+  "table_4": {
+    "healthy": {
+      "P_la_mmHg": 25.0,
+      "P_ao_mmHg": 120.0,
+      "P_lv_mmHg": 120.0,
+      "Qp_lpm": 5.5
+    },
+    "hf_rest": {
+      "P_la_mmHg": 15.0,
+      "P_ao_mmHg": 100.0,
+      "P_lv_mmHg": 95.0,
+      "Qp_lpm": 2.0
+    },
+    "hf_exercise": {
+      "P_la_mmHg": 10.0,
+      "P_ao_mmHg": 80.0,
+      "P_lv_mmHg": 80.0,
+      "Qp_lpm": 2.8
+    }
+  },
+  "exercise_derivation": {
+    "Ees_lv_multiplier": 1.2,
+    "Ees_rv_multiplier": 1.2,
+    "R_sa_multiplier": 0.5,
+    "source": "Section 2.5; explicit scenario changes relative to HF baseline"
+  },
+  "comparison_policy": {
+    "pressure_statistics": "UNRESOLVED: report cycle mean/min/max/peak and whether target lies in cycle range; do not silently assume Table 4 is a mean or peak.",
+    "Qp": "PRESCRIBED INPUT in current benchmark, not predicted; only flow balance Qs is independently computed by the circulatory plant.",
+    "initial_volumes": "Scaled engineering fixture; state-wise initial volumes are not published in the target paper.",
+    "pump": "Fixed prescribed flow in benchmark; motor/pump differential-pressure dynamics and controller are not connected."
+  }
+}

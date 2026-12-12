@@ -48,3 +48,16 @@ the exact target-paper estimator matrices are known.
 The repository's RLS routine is a generic optional identification tool. It is
 not claimed to be the exact coefficient-estimation method used in the target
 paper. See paper/RELATED_ESTIMATOR_REFERENCE.md for source separation.
+
+
+## Controller interpretation caveat
+
+The current controller applies Ki*error and Kp*delta-error as the two scaled
+FIS inputs, consistent with the gain blocks shown in Figure 2 and the Figure 3
+input universes. The text also writes the PI increment as a weighted sum in
+Eq. (8) and describes the FLC as adjusting PI scaling. The paper does not
+fully specify the algebraic relationship between the weighted PI expression
+and the FIS output. The implemented signal ordering is therefore a transparent
+Figure-2 interpretation, not yet proven to be the only faithful realization.
+Both the direct weighted-PI and gain-scaled-FIS interpretations should be
+compared against the published controller waveforms before final acceptance.
