@@ -91,9 +91,9 @@
     "kaggle_execution": "NOT_YET_EXECUTED",
     "scientific_validation": "NOT_ESTABLISHED",
     "latest_ci_run": {
-      "id": 49007583903,
-      "url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49007583903",
-      "commit": "be62f7052f37d7fcbe8b36b2b80b54f2856a4b32",
+      "id": 49010251599,
+      "url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599",
+      "commit": "4fdef7802ed26a7b25db8ed2ade4a6dbd87e3a84",
       "python": "3.11.18",
       "unit_tests": "104/104 PASS",
       "evidence_validation": "34 anchors PASS; 8 source conflicts retained",
@@ -102,14 +102,15 @@
         "hf_rest": "CONVERGED",
         "hf_exercise": "CONVERGED"
       },
+      "notebook_validation": "Both notebooks schema/syntax PASS; stable cell IDs verified",
       "notebook_execution": "32/32 cells executed successfully"
     },
     "result_artifact": {
-      "id": 16631196173,
-      "name": "mbs-end-to-end-notebook-be62f7052f37d7fcbe8b36b2b80b54f2856a4b32",
-      "size_bytes": 110040,
-      "url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49007583903/artifacts/16631196173",
-      "expires_at": "2027-03-12T18:03:50Z",
+      "id": 16632476335,
+      "name": "mbs-end-to-end-notebook-4fdef7802ed26a7b25db8ed2ade4a6dbd87e3a84",
+      "size_bytes": 110076,
+      "url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599/artifacts/16632476335",
+      "expires_at": "2027-03-12T18:29:35Z",
       "retention_days": 90
     }
   }

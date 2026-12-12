@@ -28,7 +28,7 @@ This is the primary interactive execution and analysis entry point. It pins a so
 7. Full 16-state HF/Rest and HF/Exercise periodic software smoke tests.
 8. Figures, machine-readable run manifest, report, and ZIP export.
 
-The Notebook has executed successfully in GitHub Actions (run [49007583903](https://github.com/MehdiGhouryani/MBS/actions/runs/49007583903)); the resulting artifact is retained for 90 days. This is a GitHub-hosted execution, **not** a Kaggle-hosted execution receipt.
+The Notebook has executed successfully in GitHub Actions (run [49010251599](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599)); the resulting artifact is retained for 90 days. This is a GitHub-hosted execution, **not** a Kaggle-hosted execution receipt.
 
 For Kaggle: open the Notebook, enable Internet for the initial source clone, select a CPU runtime, and run all cells. Outputs are written under `/kaggle/working/MBS_END_TO_END_OUTPUTS` and `/kaggle/working/MBS_END_TO_END_RESULTS.zip`.
 

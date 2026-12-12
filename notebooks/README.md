@@ -17,7 +17,7 @@
 4. Run all cells from top to bottom.
 5. Download `MBS_END_TO_END_RESULTS.zip` from the Kaggle working directory.
 
-The latest GitHub-hosted end-to-end execution passed in [Actions run 49007583903](https://github.com/MehdiGhouryani/MBS/actions/runs/49007583903). Its result bundle is [artifact 16631196173](https://github.com/MehdiGhouryani/MBS/actions/runs/49007583903/artifacts/16631196173). Kaggle execution is still a separate pending check.
+The latest GitHub-hosted end-to-end execution passed in [Actions run 49010251599](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599). Its result bundle is [artifact 16632476335](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599/artifacts/16632476335). Kaggle execution is still a separate pending check.
 
 ## Compact: GitHub Reproduction Runner
 

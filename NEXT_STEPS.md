@@ -10,7 +10,7 @@
 - [x] Design and commit the end-to-end Kaggle research Notebook with reproducibility bootstrap, source/evidence QA, Table 3/4, scenario and initial-state audits, V_total sensitivity, open-/closed-loop smoke tests, 16-state periodic smoke, plots and results export.
 - [x] Extend the compact runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; align its verified source pin with the main Notebook at e5529def7ef95af65eb409458bf616824fcc78d1.
 - [ ] (Deferred archival task; not a blocker for the modular Notebook) Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout.
-- [x] Execute the 32-cell end-to-end Notebook in GitHub Actions (run 49007583903); 104 unit tests, evidence validation, diagnostics and result-bundle upload passed. This does not replace a real Kaggle run.
+- [x] Execute the 32-cell end-to-end Notebook in GitHub Actions (run 49010251599); 104 unit tests, evidence validation, diagnostics and result-bundle upload passed. This does not replace a real Kaggle run.
 - [ ] Execute the new end-to-end research Notebook in a real Kaggle runtime and archive the resulting run manifest/ZIP; GitHub Actions execution is not a Kaggle-hosted execution receipt.
 
 - [x] Verify the user-supplied self-contained V1.0.21 Notebook: embedded 90-file Core manifest 90/90, payload SHA-256 valid, and local package QA 199/199 (reports/V1_0_21_UPLOADED_NOTEBOOK_VERIFICATION.md).
@@ -74,7 +74,7 @@
 
 ## Batch 4 — Final delivery
 - [x] Produce the first integrated end-to-end Kaggle Notebook and retain the compact CI runner plus original V1.0.21 baseline as separate artifacts.
-- [x] Execute the complete end-to-end Notebook in GitHub Actions and archive the result ZIP (run 49007583903; artifact 16631196173).
+- [x] Execute the complete end-to-end Notebook in GitHub Actions and archive the result ZIP (run 49010251599; artifact 16632476335).
 - [ ] Complete a real Kaggle execution and review the generated plots, diagnostics and ZIP before calling the Notebook release-ready.
 - [ ] Run end-to-end validation and archive logs, metrics and plots.
 - [ ] Deliver the final Notebook and a concise scientific validation report.
