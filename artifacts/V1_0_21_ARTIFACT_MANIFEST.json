@@ -36,7 +36,7 @@
     "path": "notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb",
     "committed": true,
     "code_cells": 4,
-    "pinned_code_commit": "fcab278defaeb6fb8b63d894da7273cefa8884c8",
+    "pinned_code_commit": "85283598b4ee73991a3a6e0a7db075a742d35d7e",
     "ci_validation": "PASS",
     "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/48929023462"
   }

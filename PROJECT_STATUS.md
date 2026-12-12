@@ -9,7 +9,7 @@ Last updated: 2026-12-12
 - Core archive: 90 source files; original package QA: 199/199 PASS.
 - Original self-contained Notebook: four cells; fresh local execution PASS without an external dataset.
 - Kaggle-hosted execution is not verified. The archived KAGGLE_RESULTS package contains QA/evidence reports, not a Kaggle execution receipt.
-- The original V1.0.21 Core ZIP and its self-contained Notebook are not committed to this GitHub repository. A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb, pinned to code commit fcab278defaeb6fb8b63d894da7273cefa8884c8. CI validates its Notebook JSON; Kaggle execution remains a separate check.
+- The original V1.0.21 Core ZIP and its self-contained Notebook are not committed to this GitHub repository. A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb, pinned to code commit 85283598b4ee73991a3a6e0a7db075a742d35d7e. CI validates its Notebook JSON; Kaggle execution remains a separate check.
 - The repository currently tracks the selected V1.0.15 CVS kernel in compressed SHA-verified form, plus the modular reconstruction. The original 90-file Core archive is not yet mirrored here.
 
 Artifact hashes and file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -17,8 +17,8 @@ Full audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 
 ## Latest GitHub validation
 
-- Main commit: 8969a7838324cb042ec2d317538e4c25f88ca338.
-- GitHub Actions: 76 tests PASS.
+- Main commit: 85283598b4ee73991a3a6e0a7db075a742d35d7e.
+- GitHub Actions: 77 tests PASS.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub reproduction runner Notebook: valid nbformat 4, four code cells, CI JSON validation PASS.
 
