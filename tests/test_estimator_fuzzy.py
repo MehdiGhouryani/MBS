@@ -10,7 +10,7 @@ from mbs.estimator import (
 from mbs.fuzzy import (
     LINGUISTIC_LABELS, TARGET_RULE_TABLE, TriangleMembership,
     MamdaniFIS, FuzzyDomainError, incremental_pi_output,
-    TrapezoidMembership, load_fis_vertex_config,
+    TrapezoidMembership, load_fis_vertex_config, FuzzyPIController,
 )
 
 
@@ -134,6 +134,22 @@ class FuzzyTests(unittest.TestCase):
         self.assertAlmostEqual(mf.value(0.0), 1.0)
         self.assertAlmostEqual(mf.value(1.5), 0.5)
         self.assertAlmostEqual(mf.value(3.0), 0.0)
+
+    def test_fuzzy_pi_uses_figure2_gain_scaling_and_pwm_accumulation(self):
+        cfg = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, _ = load_fis_vertex_config(cfg)
+        controller = FuzzyPIController(
+            fis, kp=0.66, ki=2.20, initial_pwm_command=0.4, initial_error_lpm=0.0
+        )
+        zero = controller.step(4.0, 4.0)
+        self.assertAlmostEqual(zero.scaled_error, 0.0)
+        self.assertAlmostEqual(zero.scaled_delta_error, 0.0)
+        self.assertAlmostEqual(zero.delta_pwm, 0.0, places=3)
+        positive = controller.step(4.02, 4.0)
+        self.assertAlmostEqual(positive.scaled_error, 0.044)
+        self.assertAlmostEqual(positive.scaled_delta_error, 0.0132)
+        self.assertGreater(positive.delta_pwm, 0.0)
+        self.assertAlmostEqual(positive.pwm_command, 0.4 + positive.delta_pwm)
 
     def test_incremental_pi_equation(self):
         self.assertAlmostEqual(incremental_pi_output(0.5, 0.1, 0.66, 2.20), 1.166)

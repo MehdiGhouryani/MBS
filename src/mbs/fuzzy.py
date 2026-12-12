@@ -188,6 +188,63 @@ def load_fis_vertex_config(path: str | Path) -> tuple[MamdaniFIS, dict]:
     return fis_from_vertex_config(config), config
 
 
+@dataclass(frozen=True)
+class FuzzyPIOutput:
+    error_lpm: float
+    delta_error_lpm: float
+    scaled_error: float
+    scaled_delta_error: float
+    delta_pwm: float
+    pwm_command: float
+
+
+class FuzzyPIController:
+    """Stateful Fuzzy-PI block following the Figure 2 signal ordering.
+
+    The published gains scale the two FIS inputs: Ki*error and Kp*delta_error.
+    The FIS produces delta_PWM, which is accumulated as in Eq. (12). Actuator
+    saturation and PWM-to-terminal-voltage conversion are explicit caller
+    responsibilities because the paper does not quantify them.
+    """
+
+    def __init__(
+        self,
+        fis: MamdaniFIS,
+        kp: float,
+        ki: float,
+        initial_pwm_command: float,
+        initial_error_lpm: float,
+    ) -> None:
+        vals = np.asarray([kp, ki, initial_pwm_command, initial_error_lpm], dtype=float)
+        if not np.all(np.isfinite(vals)) or kp < 0.0 or ki < 0.0:
+            raise FuzzyDomainError("controller gains and initial values must be finite; gains non-negative")
+        self.fis = fis
+        self.kp = float(kp)
+        self.ki = float(ki)
+        self.pwm_command = float(initial_pwm_command)
+        self.previous_error = float(initial_error_lpm)
+
+    def step(self, reference_flow_lpm: float, estimated_flow_lpm: float) -> FuzzyPIOutput:
+        values = np.asarray([reference_flow_lpm, estimated_flow_lpm], dtype=float)
+        if not np.all(np.isfinite(values)):
+            raise FuzzyDomainError("reference and estimated flow must be finite")
+        error = float(reference_flow_lpm - estimated_flow_lpm)
+        delta_error = float(error - self.previous_error)
+        scaled_error = self.ki * error
+        scaled_delta_error = self.kp * delta_error
+        delta_pwm = self.fis.infer(scaled_error, scaled_delta_error)
+        self.pwm_command += delta_pwm
+        self.previous_error = error
+        return FuzzyPIOutput(
+            error_lpm=error,
+            delta_error_lpm=delta_error,
+            scaled_error=scaled_error,
+            scaled_delta_error=scaled_delta_error,
+            delta_pwm=delta_pwm,
+            pwm_command=self.pwm_command,
+        )
+
+
 def incremental_pi_output(error: float, delta_error: float, kp: float, ki: float) -> float:
     """Target paper Eq. (8): delta_u_PWM = Kp*delta_error + Ki*error."""
     values = np.asarray([error, delta_error, kp, ki], dtype=float)

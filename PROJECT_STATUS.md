@@ -19,6 +19,7 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 - Explicit-parameter motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3) functions.
 - Generic SISO ARX/RLS, two-stage cascade, and fixed-gain state-observer components.
 - Seven-set Mamdani inference using the target Table 2 rule matrix and discrete COA.
+- Stateful Fuzzy-PI controller: Figure 2 gain-scaled inputs and Eq. (12) PWM accumulation.
 - Provisional visual approximation of Figure 3 membership vertices, explicitly labelled
   as approximate with unquantified uncertainty.
 - A 16-state CVS–motor–pump ODE interface and explicit L/min to mL/s boundary conversion.
@@ -32,7 +33,7 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 3. One-way valve active-set event handling and paper scenario schedules are not yet wired into the new coupled integrator.
 4. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
 5. Figure 3 vertices are visually approximated; uncertainty is not quantified and exact MATLAB FIS vertices are unavailable.
-6. The exact Figure 2 combination/scaling of the PI and FLC blocks still needs reconciliation.
+6. Figure 2 input scaling and PWM accumulation are implemented; PWM saturation and PWM-to-terminal-voltage mapping remain unspecified.
 7. The target article does not fully publish motor/pump coefficients, Kt, PWM-to-voltage mapping, or target-human cannula/suction coefficients.
 8. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
 9. Figures 5–7 require traceable digitization and uncertainty estimates.

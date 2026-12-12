@@ -14,10 +14,12 @@
 - [x] Two-stage ARX cascade interface and fixed-gain observer
 - [x] Mamdani min/max inference, Table 2 rule matrix and Center-of-Area output
 - [x] Provisional visual approximation of Figure 3 membership vertices
+- [x] Figure 2 Fuzzy-PI gain scaling and Eq. (12) PWM accumulation
 - [x] Explicit 16-state CVS–motor–pump ODE interface
 - [x] Synthetic unit tests for algorithms and coupling
 - [ ] Identify target ARX orders, delays, coefficients and Kalman matrices
-- [ ] Refine/quantify Figure 3 digitization and reconcile Figure 2 PI/FLC scaling
+- [ ] Refine/quantify Figure 3 digitization
+- [ ] Establish PWM saturation and PWM-to-terminal-voltage mapping
 - [ ] Identify motor, pump, torque and cannula parameters from traceable data
 
 ## Batch 2 — Baseline stabilization and integration

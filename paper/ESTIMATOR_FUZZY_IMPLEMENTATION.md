@@ -24,11 +24,10 @@ manual visual estimates from the plotted axes, not exact extracted MATLAB FIS
 parameters. Their uncertainty has not yet been quantified. They are useful for
 a provisional simulation only and must not be represented as exact reproduction.
 
-The article describes the PI increment in Eq. (8), the fuzzy rule base, and a
-fuzzy adjustment of the PI scaling factor. The exact signal scaling/combination
-between these blocks still needs to be reconciled with Figure 2 before claiming
-an exact controller reconstruction. Accordingly, the FIS output and Eq. (8)
-function are currently exposed separately.
+The publisher's Figure 2 shows Ki*error and Kp*delta-error entering the FIS,
+whose delta-PWM output is accumulated according to Eq. (12). This signal order
+is now implemented. The article still does not specify PWM saturation or the
+PWM-to-motor-terminal-voltage conversion, so those remain explicit caller inputs.
 
 ## Verification
 
