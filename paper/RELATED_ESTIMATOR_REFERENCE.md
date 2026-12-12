@@ -176,3 +176,10 @@ ARE form, while the state model is written as a discrete-time
 The target 2022 article does not provide numerical (Q/R/K_f) or resolve
 this distinction. MBS's discrete DARE solver remains a generic discrete-time
 option, not a claimed reproduction of the thesis's printed ARE.
+
+
+MBS also provides `BlockAverager(sample_period_s, window_duration_s)` to
+reproduce the thesis's non-overlapping 10-second signal averages. The input
+sample period is required explicitly; the utility is not wired into the
+real-time controller until the source's online sampling interpretation is
+resolved.

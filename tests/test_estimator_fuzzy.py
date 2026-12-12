@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from mbs.estimator import (
-    ARXStructure, RecursiveARX, TwoStageARXFlowEstimator,
+    ARXStructure, RecursiveARX, TwoStageARXFlowEstimator, BlockAverager,
     FixedGainStateEstimator, DiscreteKalmanFilter, steady_state_kalman_gain,
     TimeVaryingFixedGainStateEstimator, two_stage_arx_state_space_matrices,
     EstimatorDomainError,
@@ -114,6 +114,29 @@ class ARXTests(unittest.TestCase):
         self.assertAlmostEqual(yhat[0], x[0], places=10)
         self.assertAlmostEqual(estimator.P[0, 0], 0.1692307692, places=8)
         self.assertGreater(estimator.last_gain[0, 0], 0.0)
+
+    def test_block_averager_reproduces_ten_second_windows_at_50_hz(self):
+        averager = BlockAverager(sample_period_s=0.02, window_duration_s=10.0)
+        self.assertEqual(averager.window_samples, 500)
+        for value in range(499):
+            self.assertIsNone(averager.push(float(value)))
+        self.assertEqual(averager.pending_samples, 499)
+        self.assertAlmostEqual(averager.push(499.0), 249.5)
+        self.assertEqual(averager.pending_samples, 0)
+
+    def test_block_averager_emits_consecutive_nonoverlapping_means(self):
+        averager = BlockAverager(sample_period_s=0.5, window_duration_s=1.0)
+        self.assertIsNone(averager.push(2.0))
+        self.assertAlmostEqual(averager.push(4.0), 3.0)
+        self.assertIsNone(averager.push(6.0))
+        self.assertAlmostEqual(averager.push(8.0), 7.0)
+
+    def test_block_averager_rejects_incommensurate_timing_and_nonfinite_samples(self):
+        with self.assertRaises(EstimatorDomainError):
+            BlockAverager(sample_period_s=0.03, window_duration_s=0.1)
+        averager = BlockAverager(sample_period_s=1.0, window_duration_s=1.0)
+        with self.assertRaises(EstimatorDomainError):
+            averager.push(float("nan"))
 
     def test_two_stage_arx_live_coefficients_map_to_state_space(self):
         first = RecursiveARX(

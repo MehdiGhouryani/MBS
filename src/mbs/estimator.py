@@ -8,10 +8,62 @@ tests are for algorithm verification only, not article reproduction.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Sequence
 
 import numpy as np
 from scipy.linalg import solve_discrete_are
+
+
+class BlockAverager:
+    """Non-overlapping block mean with explicit sample/window timing.
+
+    The 2014 estimator thesis describes 10-second signal averages. This helper
+    is for identification/preprocessing; it is not automatically inserted into
+    the real-time controller because the thesis does not fully resolve the
+    online sample interval.
+    """
+
+    def __init__(self, sample_period_s: float, window_duration_s: float) -> None:
+        sample_period = float(sample_period_s)
+        window_duration = float(window_duration_s)
+        if not math.isfinite(sample_period) or sample_period <= 0.0:
+            raise EstimatorDomainError("sample_period_s must be finite and positive")
+        if not math.isfinite(window_duration) or window_duration <= 0.0:
+            raise EstimatorDomainError("window_duration_s must be finite and positive")
+        samples_float = window_duration / sample_period
+        samples = int(round(samples_float))
+        if samples < 1 or not math.isclose(
+            samples * sample_period, window_duration, rel_tol=1e-9, abs_tol=1e-9
+        ):
+            raise EstimatorDomainError(
+                "window_duration_s must be an integer multiple of sample_period_s"
+            )
+        self.sample_period_s = sample_period
+        self.window_duration_s = window_duration
+        self.window_samples = samples
+        self._sum = 0.0
+        self._count = 0
+
+    @property
+    def pending_samples(self) -> int:
+        return self._count
+
+    def reset(self) -> None:
+        self._sum = 0.0
+        self._count = 0
+
+    def push(self, value: float) -> float | None:
+        sample = float(value)
+        if not math.isfinite(sample):
+            raise EstimatorDomainError("block average samples must be finite")
+        self._sum += sample
+        self._count += 1
+        if self._count < self.window_samples:
+            return None
+        average = self._sum / self.window_samples
+        self.reset()
+        return average
 
 
 class EstimatorDomainError(ValueError):
