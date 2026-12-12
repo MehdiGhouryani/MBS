@@ -6,7 +6,7 @@
 - [x] Re-run the complete 90-file Core package QA (199/199).
 - [x] Freshly execute the original self-contained Notebook locally.
 - [x] Create and CI-validate the pinned GitHub reproduction runner Notebook.
-- [x] Extend the runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; pinned to validated code commit c360ebb471644a3405b4e1cde1ea593b0130c87f.
+- [x] Extend the runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; pinned to code commit d9e699e2e67a09af8ffc57572d514aa74d3042fb.
 - [ ] Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout; the GitHub runner is already committed.
 - [ ] Confirm the Notebook in a real Kaggle runtime; local execution is not Kaggle confirmation.
 
@@ -29,7 +29,8 @@
 - [x] Implement a reusable full 16-state coupled Poincare initializer with separate residuals for CVS volumes, valve flows, dynamic Qp, rotor speed and motor current; enforce expected initial V_total and both per-cycle and cumulative mass balance (src/mbs/periodic_coupled.py).
 - [x] Validate the 16-state solver contract and run a real-CVS HF/Rest integration smoke test with explicitly synthetic motor/pump coefficients; GitHub Actions run 48982153983 passes. This is software coupling evidence only, not physiological validation (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
 - [x] Regression-test that HF/Rest and HF/Exercise both begin from the HF baseline before t=60 s, and that exercise Ees/Rsa changes occur only during the 60–70 s ramp (tests/test_scenarios.py).
-- [x] Execute the reproducible full 16-state HF/Rest and HF/Exercise smoke runner in CI; both converge inside the 2.5–6.0 L/min configured flow interval and both JSON diagnostics are uploaded as a 14-day artifact (run 48986910517).
+- [x] Verify both saved pre-transition candidate records match the HF baseline scenario parameters and Qr-mean operating-point proxies (tests/test_periodic_coupled_real_cvs.py).
+- [x] Execute the reproducible full 16-state HF/Rest and HF/Exercise smoke runner in CI; both converge inside the 2.5–6.0 L/min configured flow interval and both JSON diagnostics are uploaded as a 90-day artifact (run 48987213102).
 - [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke tests use synthetic actuator coefficients and do not establish physiological accuracy.
 - [ ] Solve a separate Constant Speed HF-baseline coupled state with controller disabled and a source-grounded fixed rotor-speed operating point. Do not reuse the Healthy 5300 mL Table 3 reference.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not numerical coefficients. Use the related 2018 VentrAssist operating points only as plausibility envelopes, not as direct target calibration (paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md).
