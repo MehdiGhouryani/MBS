@@ -3,7 +3,9 @@
 ## Batch 0 — Baseline and repository
 - [x] Verify V1.0.21 portable manifest (10/10)
 - [x] Re-run package QA (199/199)
+- [x] Execute the original self-contained V1.0.21 Notebook locally end-to-end
 - [ ] Import the full V1.0.21 source snapshot and self-contained Notebook into MBS
+- [ ] Confirm the Notebook in a Kaggle runtime
 
 ## Batch 1 — Model and control foundations
 - [x] Motor, mechanical-load and pump-head equations

@@ -9,7 +9,8 @@ Last updated: 2026-12-12
 - Package QA: 199/199 PASS
 - Scientific status: PASS_WITH_PHYSIOLOGY_WARNINGS
 - Automatic calibration: BLOCKED_FOR_AUTOMATIC_FIT
-- Kaggle execution: not independently confirmed
+- Self-contained V1.0.21 Notebook: executed locally end-to-end (4 cells, 18.66 s, bootstrap PASS, 199/199 QA)
+- Kaggle account/runtime execution: not independently confirmed
 
 ## Implemented in this repository
 
