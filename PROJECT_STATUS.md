@@ -1,59 +1,48 @@
-# وضعیت پروژه MBS
+# MBS project status
 
-آخرین به‌روزرسانی: 2026-12-12  
-مبنای بررسی: فایل Portable نسخهٔ MBS V1.0.21 و سابقهٔ اجرای ارائه‌شده در گفتگو.
+Last updated: 2026-12-12
 
-## وضعیت پایهٔ موجود
+## Verified baseline (supplied portable snapshot)
 
-- نسخه: V1.0.21
-- QA محلی: **199/199 PASS**
-- وضعیت علمی: `PASS_WITH_PHYSIOLOGY_WARNINGS`
-- کالیبراسیون خودکار: `BLOCKED_FOR_AUTOMATIC_FIT`
-- اجرای Kaggle نسخهٔ 1.0.21: هنوز تأیید نشده است.
-- اجرای Kaggle نسخهٔ 1.0.20: طبق گزارش کاربر 165/165 موفق بوده است.
+- Baseline version: V1.0.21
+- Local package QA: 199/199 PASS (re-run in the supplied package)
+- Scientific status: PASS_WITH_PHYSIOLOGY_WARNINGS
+- Automatic calibration: BLOCKED_FOR_AUTOMATIC_FIT
+- Kaggle V1.0.21: not yet independently confirmed
+- Repository CI bootstrap: passing
 
-### اجزای موجود در Snapshot
+The V1.0.21 snapshot contains a 10-storage / 2-algebraic-node cardiovascular plant, 15 circuit branches, scenario and time-domain runners, Poincare initial-state tools, multi-scenario sensitivity analysis, 34 paper evidence anchors, and 8 source conflicts.
 
-- Plant قلبی‌عروقی با 10 حجم ذخیره‌ای، 2 فشار جبری و 15 شاخه
-- مدل زمان‌دامنه و ابزار تحلیل توپولوژی
-- ابزار حالت اولیهٔ تناوبی و ممیزی Poincaré
-- تحلیل حساسیت چندسناریویی 14 پارامتر با 84 perturbation
-- رجیستر 34 شاهد مقاله
-- رجیستر 8 تعارض/شکاف منبع
-- قرارداد اولیهٔ objective که در نبود مشاهدهٔ معتبر، loss ساختگی تولید نمی‌کند.
+## Current reconstruction gaps
 
-## نتایج شناسایی پارامترها
+1. Pump flow in the baseline plant is prescribed; the full motor/pump dynamics are not coupled to the CVS.
+2. ARX/RLS and Kalman estimator coefficients are not published in the target paper and the complete estimator is not reconstructed.
+3. The complete Mamdani Fuzzy-PI membership functions and rule base are not yet connected to the physical loop.
+4. Table 4 pressure statistics are not explicitly defined by the paper.
+5. Full compartment initial volumes and raw waveforms are not available in the paper materials reviewed.
+6. Several motor/pump coefficients and estimator matrices are not numerically published.
+7. Figures 5–7 still require traceable digitization and uncertainty estimates.
+8. Source conflicts (including Qr amplitude and exercise reference-flow transcription) must remain explicit until resolved by evidence.
 
-- Jacobian فشارهای میانگین: 9×14، رتبه 9
-- Condition number تقریبی: 79,380
-- هم‌بستگی حساسیت R_pa و R_pu: حدود 0.99999999999954
-- نتیجه: آزادسازی هم‌زمان تمام پارامترها برای fit معتبر نیست.
+## Work completed in the current repository
 
-این نتایج، تحلیل محلی حول orbitهای ذخیره‌شده هستند؛ نباید آن‌ها را شناسایی سراسری یا اثبات یکتایی تلقی کرد.
+- Repository bootstrap and evidence-register validation.
+- Explicit-parameter implementations of motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3) in src/mbs/pump_motor.py.
+- Six unit tests covering the equation forms, input domains, finite outputs, and the absence of guessed defaults.
+- CI now runs the unit-test suite.
 
-## شکاف‌های اصلی برای بازسازی کامل مقاله
+Important: the new motor/pump functions are component-level only. They are not yet connected to the cardiovascular ODE and do not constitute closed-loop reproduction.
 
-1. جریان پمپ در Plant فعلی تجویزشده است؛ دینامیک کامل موتور/پمپ به Plant حلقه‌بسته متصل نیست.
-2. ARX/RLS و تخمین‌گر Kalman به‌صورت کامل و قابل ردیابی بازسازی نشده‌اند.
-3. Fuzzy-PI کامل، شامل توابع عضویت و قواعد Mamdani، به حلقهٔ واقعی متصل نشده است.
-4. قرارداد آماری فشارهای Table 4 روشن نیست.
-5. شرایط اولیهٔ کامل و waveform خام مقاله منتشر نشده/در دسترس نیست.
-6. ضرایب تجربی موتور و پمپ و ماتریس‌های تخمین‌گر در مقالهٔ اصلی به‌طور کامل ارائه نشده‌اند.
-7. رقمی‌سازی دقیق و عدم‌قطعیت Figures 5–7 هنوز تکمیل نشده است.
-8. تعارض‌های منبع، از جمله دامنه و فرمول Qr، باید با شواهد حل شوند؛ نه با حدس.
+## Next steps
 
-## ترتیب کار
+1. Transfer the complete V1.0.21 source snapshot and re-run its 199 checks from the repository.
+2. Map and simplify the baseline module/API structure without changing validated behaviour.
+3. Establish a consistent SI/internal-unit boundary for the coupled pump/cannula model.
+4. Reconstruct the hydraulic flow state and couple it to the CVS.
+5. Reconstruct the estimator and Fuzzy-PI with traceable coefficient provenance.
+6. Reproduce the three paper scenarios and compare waveforms and reported metrics.
+7. Deliver a self-contained Kaggle notebook and validation report.
 
-1. انتقال و تثبیت Snapshot V1.0.21 بدون تغییر رفتار علمی.
-2. اجرای دوبارهٔ QA در مخزن جدید و ثبت baseline.
-3. ساده‌سازی ساختار کد بدون شکستن نتایج.
-4. تکمیل شواهد مقاله و رقمی‌سازی شکل‌ها.
-5. تثبیت Plant و اعتبارسنجی فیزیولوژیک.
-6. اتصال مدل دینامیکی موتور و پمپ.
-7. بازسازی estimator و Fuzzy-PI.
-8. حلقه‌بسته و سه سناریو.
-9. Notebook مستقل نهایی و گزارش تطابق.
+## Completion standard
 
-## تعریف «تکمیل»
-
-تکمیل نرم‌افزاری، اجرای موفق Notebook یا PASS شدن تست‌ها به‌تنهایی کافی نیست. تکمیل علمی زمانی اعلام می‌شود که تمام زیرسیستم‌ها متصل باشند، سه سناریو اجرا شوند، خروجی‌ها با شواهد مقاله مقایسه شوند و محدودیت‌های داده‌ای به‌صورت شفاف گزارش شوند.
+Passing software tests or executing a notebook is not sufficient. Completion requires an integrated closed-loop model, three scenario runs, comparison against paper evidence, and an explicit account of limitations caused by unpublished source data.

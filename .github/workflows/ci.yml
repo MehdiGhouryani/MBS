@@ -20,6 +20,8 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
       - name: Validate paper evidence register
         run: python tools/validate_evidence.py
+      - name: Run unit tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
       - name: Run package checks when core is present
         run: |
           if [ -f run_package_checks.py ]; then

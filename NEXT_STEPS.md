@@ -8,23 +8,26 @@
 - [ ] Transfer complete portable snapshot and preserve provenance
 - [ ] Re-run checks from repository checkout
 
-## Batch 1 — Simplify and stabilize baseline
+## Batch 1 — Motor/pump equation foundation
+- [x] Implement explicit-parameter motor electrical equation (Eq. 1)
+- [x] Implement explicit-parameter motor mechanical equation (Eq. 2)
+- [x] Implement explicit-parameter pump head equation (Eq. 3)
+- [x] Add domain and regression unit tests
+- [x] Add unit tests to GitHub Actions
+- [ ] Resolve parameter provenance / identification protocol
+- [ ] Couple pump flow dynamics to the CVS
+
+## Batch 2 — Baseline stabilization
 - [ ] Map modules, public APIs, configs and dependencies
-- [ ] Remove version-suffixed duplication only where safe
+- [ ] Simplify version-suffixed duplication only where safe
 - [ ] Establish fast smoke tests
-- [ ] Preserve regression behavior and baseline reports
+- [ ] Preserve regression behaviour and baseline reports
 
-## Batch 2 — Scientific reconstruction
-- [ ] Resolve source conflicts with traceable evidence
-- [ ] Digitize Figures 5–7 with uncertainty
-- [ ] Define pressure statistic conventions without arbitrary choices
-- [ ] Validate periodic states and physiology
-
-## Batch 3 — Closed-loop system
-- [ ] Motor/pump dynamic coupling
+## Batch 3 — Closed-loop reconstruction
+- [ ] Hydraulic pump/cannula state
 - [ ] Sensorless estimator
 - [ ] Fuzzy-PI membership functions and rule base
-- [ ] PWM/rotor/pump/CVS feedback loop
+- [ ] PWM / motor / pump / CVS feedback loop
 
 ## Batch 4 — Final deliverable
 - [ ] Reproduce Healthy, HF/Rest, HF/Exercise
