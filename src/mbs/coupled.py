@@ -147,7 +147,7 @@ def coupled_rhs(
     plant: CVSPlant,
     parameters: CoupledParameters,
     terminal_voltage_v: float | Callable[[float, np.ndarray], float],
-    scenario_parameters: Mapping[str, float] | None = None,
+    scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
 ) -> np.ndarray:
     """RHS for the 10-storage CVS + 3 valve + pump-flow + speed + current states."""
     if tuple(plant.storage_nodes) != STORAGE_NODES:
@@ -159,7 +159,12 @@ def coupled_rhs(
     if not np.isfinite(voltage):
         raise CoupledModelError("terminal voltage command must be finite")
 
-    pressures = plant.pressure_state(volumes, float(t_s), scenario_parameters)
+    active_scenario_parameters = (
+        scenario_parameters(float(t_s))
+        if callable(scenario_parameters)
+        else scenario_parameters
+    )
+    pressures = plant.pressure_state(volumes, float(t_s), active_scenario_parameters)
     valve_up_down = {
         "LA_TO_LV": ("P_la", "P_lv"),
         "RA_TO_RV": ("P_ra", "P_rv"),
@@ -174,7 +179,7 @@ def coupled_rhs(
         )))
 
     q_ml_s = q_lpm * (1000.0 / 60.0)
-    d_volumes = plant.volume_rhs(pressures, valve_flows, q_ml_s, scenario_parameters)
+    d_volumes = plant.volume_rhs(pressures, valve_flows, q_ml_s, active_scenario_parameters)
     d_q = hydraulic_flow_rhs_lpm_s(q_lpm, pressures["P_lv"], pressures["P_ao"], omega, parameters)
     d_current = motor_electrical_rhs(voltage, omega, current, parameters.motor_electrical)
     motor_torque = parameters.torque_constant_nm_per_a * current

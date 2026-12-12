@@ -1,0 +1,105 @@
+import unittest
+from pathlib import Path
+import numpy as np
+
+from mbs.closed_loop import simulate_sampled_closed_loop
+from mbs.coupled import STORAGE_NODES, VALVE_IDS, CoupledParameters, pack_state
+from mbs.estimator import ARXStructure, RecursiveARX, TwoStageARXFlowEstimator
+from mbs.fuzzy import FuzzyPIController, load_fis_vertex_config
+from mbs.pump_motor import (
+    MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters,
+)
+
+
+class FakeCVSPlant:
+    storage_nodes = STORAGE_NODES
+
+    def pressure_state(self, volumes_ml, t_s, scenario_parameters=None):
+        return {"P_lv": 0.0, "P_ao": 0.0, "P_la": 0.0, "P_ra": 0.0,
+                "P_rv": 0.0, "P_pa": 0.0}
+
+    def volume_rhs(self, pressures, valve_flows_ml_s, pump_flow_ml_s, scenario_parameters=None):
+        out = {key: 0.0 for key in STORAGE_NODES}
+        out["P_lv"] = -pump_flow_ml_s
+        out["P_ao"] = pump_flow_ml_s
+        return out
+
+    def valve_flow_rhs(self, valve_id, p_upstream, p_downstream, q_ml_s):
+        return 0.0
+
+
+def params():
+    return CoupledParameters(
+        MotorElectricalParameters(0.1, 1.0, 1.0),
+        MotorMechanicalParameters(1.0, 0.0, 0.0, 0.0, 0.0),
+        PumpHeadParameters(10.0, 0.0, 0.0),
+        torque_constant_nm_per_a=0.5,
+        cannula_resistance_coefficient=0.0,
+        cannula_inertance_mm_hg_s2_per_ml=1.0,
+        suction_resistance_mm_hg_s_per_ml=0.0,
+    )
+
+
+def state0():
+    volumes = {key: 1000.0 for key in STORAGE_NODES}
+    valves = {key: 0.0 for key in VALVE_IDS}
+    return pack_state(volumes, valves, 0.2, 0.0, 0.0)
+
+
+def make_estimator():
+    def model():
+        return RecursiveARX(
+            ARXStructure(na=0, nb=1, nk=1),
+            coefficients=[0.0],
+            initial_output_history=[],
+            initial_input_history=[0.0],
+            initial_covariance=[[1.0]],
+            forgetting_factor=1.0,
+        )
+    return TwoStageARXFlowEstimator(model(), model())
+
+
+class SampledClosedLoopTests(unittest.TestCase):
+    def test_sensorless_sampled_loop_runs_without_true_flow_feedback(self):
+        config = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, _ = load_fis_vertex_config(config)
+        controller = FuzzyPIController(
+            fis, kp=0.66, ki=2.20, initial_pwm_command=0.4, initial_error_lpm=4.0
+        )
+        result = simulate_sampled_closed_loop(
+            plant=FakeCVSPlant(),
+            physical_parameters=params(),
+            initial_state=state0(),
+            estimator=make_estimator(),
+            controller=controller,
+            reference_flow=lambda _t: 4.0,
+            pwm_to_terminal_voltage=lambda pwm: 1.0 + 0.1 * pwm,
+            t_span=(0.0, 0.1),
+            sample_period_s=0.05,
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertEqual(result.sample_times_s.size, 2)
+        self.assertEqual(result.states_at_sample.shape, (2, 16))
+        self.assertTrue(np.all(result.estimated_flow_lpm == 0.0))
+        self.assertTrue(np.all(np.isfinite(result.true_pump_flow_lpm)))
+        self.assertGreater(result.pwm_command[-1], 0.4)
+        self.assertTrue(np.all(np.isfinite(result.terminal_voltage_v)))
+
+    def test_time_varying_scenario_provider_is_accepted(self):
+        config = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, _ = load_fis_vertex_config(config)
+        controller = FuzzyPIController(
+            fis, kp=0.66, ki=2.20, initial_pwm_command=0.4, initial_error_lpm=4.0
+        )
+        result = simulate_sampled_closed_loop(
+            FakeCVSPlant(), params(), state0(), make_estimator(), controller,
+            reference_flow=lambda _t: 4.0,
+            pwm_to_terminal_voltage=lambda pwm: 1.0 + 0.1 * pwm,
+            t_span=(0.0, 0.05), sample_period_s=0.05,
+            scenario_parameters=lambda _t: {},
+        )
+        self.assertTrue(result.success, result.message)
+
+
+if __name__ == "__main__":
+    unittest.main()

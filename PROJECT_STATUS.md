@@ -23,6 +23,7 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 - Provisional visual approximation of Figure 3 membership vertices, explicitly labelled
   as approximate with unquantified uncertainty.
 - A 16-state CVS–motor–pump ODE interface and explicit L/min to mL/s boundary conversion.
+- A sampled-data closed-loop runner connecting the two-stage estimator, Fuzzy-PI, voltage map and coupled ODE.
 - Twenty-three local tests pass across motor/pump, estimator/FIS, and synthetic coupling tests.
 - GitHub Actions verifies repository tests and the paper-evidence register.
 
@@ -43,7 +44,7 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 
 The repository contains equation/algorithm building blocks and a 16-state coupling interface.
 The FIS can run using provisional Figure 3 vertices, but they are not exact published
-parameters. The new ODE has not yet been connected to the full CVS kernel. This is not
+parameters. The sampled closed-loop runner has only been tested with a synthetic CVS interface and synthetic estimator parameters. The new ODE has not yet been connected to the full CVS kernel. This is not
 yet an integrated reproduction. Synthetic tests validate software mechanics only.
 
 ## Next steps

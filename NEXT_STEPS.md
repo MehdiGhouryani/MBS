@@ -16,6 +16,7 @@
 - [x] Provisional visual approximation of Figure 3 membership vertices
 - [x] Figure 2 Fuzzy-PI gain scaling and Eq. (12) PWM accumulation
 - [x] Explicit 16-state CVS–motor–pump ODE interface
+- [x] Sampled-data loop joining estimator, Fuzzy-PI, voltage map and coupled ODE (synthetic validation only)
 - [x] Synthetic unit tests for algorithms and coupling
 - [ ] Identify target ARX orders, delays, coefficients and Kalman matrices
 - [ ] Refine/quantify Figure 3 digitization
@@ -25,6 +26,7 @@
 ## Batch 2 — Baseline stabilization and integration
 - [ ] Import and checksum the complete V1.0.21 package and Notebook
 - [ ] Connect the new ODE interface to the actual V1.0.21 CVS kernel
+- [ ] Validate sampled closed-loop runner against the real CVS kernel and identified estimator
 - [ ] Add one-way valve active-set event handling
 - [ ] Apply the 60–70 s paper scenario schedules
 - [ ] Re-run mass-balance, periodic-state and long-run diagnostics

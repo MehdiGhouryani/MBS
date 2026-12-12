@@ -1,0 +1,146 @@
+"""Sampled-data closed-loop runner for the MBS CVS–pump–estimator–controller chain.
+
+The estimator receives only the applied PWM command. The true pump-flow state
+is never passed to the estimator during inference. The PWM-to-terminal-voltage
+mapping is an explicit caller-supplied function because the target article does
+not publish its numerical conversion or actuator saturation.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Mapping, Sequence
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+from .coupled import (
+    CVSPlant,
+    CoupledParameters,
+    CoupledModelError,
+    STATE_SIZE,
+    _unpack_state,
+    coupled_rhs,
+)
+from .estimator import TwoStageARXFlowEstimator
+from .fuzzy import FuzzyPIController
+
+
+@dataclass(frozen=True)
+class ClosedLoopTrace:
+    sample_times_s: np.ndarray
+    states_at_sample: np.ndarray
+    reference_flow_lpm: np.ndarray
+    estimated_flow_lpm: np.ndarray
+    true_pump_flow_lpm: np.ndarray
+    error_lpm: np.ndarray
+    pwm_command: np.ndarray
+    terminal_voltage_v: np.ndarray
+    final_time_s: float
+    final_state: np.ndarray
+    success: bool
+    message: str
+    nfev: int
+
+
+def simulate_sampled_closed_loop(
+    plant: CVSPlant,
+    physical_parameters: CoupledParameters,
+    initial_state: Sequence[float],
+    estimator: TwoStageARXFlowEstimator,
+    controller: FuzzyPIController,
+    reference_flow: Callable[[float], float],
+    pwm_to_terminal_voltage: Callable[[float], float],
+    t_span: tuple[float, float],
+    sample_period_s: float,
+    scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
+    method: str = "RK45",
+    rtol: float = 1e-6,
+    atol: float = 1e-8,
+) -> ClosedLoopTrace:
+    """Run sampled feedback with zero-order-held terminal voltage.
+
+    Each sample estimates average flow from the previously applied PWM command,
+    computes the new Fuzzy-PI command, converts it to terminal voltage using the
+    supplied mapping, then integrates the coupled ODE to the next sample.
+    """
+    y = np.asarray(initial_state, dtype=float).reshape(-1)
+    _unpack_state(y)
+    t0, tf = map(float, t_span)
+    dt = float(sample_period_s)
+    if not np.isfinite(t0) or not np.isfinite(tf) or tf <= t0:
+        raise CoupledModelError("t_span must be finite and increasing")
+    if not np.isfinite(dt) or dt <= 0.0:
+        raise CoupledModelError("sample_period_s must be finite and positive")
+    if rtol <= 0.0 or atol <= 0.0:
+        raise CoupledModelError("solver tolerances must be positive")
+
+    times, states = [], []
+    q_refs, q_hats, q_true = [], [], []
+    errors, pwm_values, voltage_values = [], [], []
+    nfev = 0
+    t = t0
+    applied_pwm = float(controller.pwm_command)
+    success = True
+    message = "sampled closed-loop integration completed"
+
+    while t < tf - 1e-12:
+        q_ref = float(reference_flow(t))
+        if not np.isfinite(q_ref):
+            raise CoupledModelError("reference_flow returned a non-finite value")
+
+        # Sensorless inference: only PWM is provided. Qp is recorded separately
+        # for post-run validation and never passed to the estimator/controller.
+        _, q_hat = estimator.step(applied_pwm)
+        control = controller.step(q_ref, q_hat)
+        applied_pwm = float(control.pwm_command)
+        voltage = float(pwm_to_terminal_voltage(applied_pwm))
+        if not np.isfinite(voltage):
+            raise CoupledModelError("pwm_to_terminal_voltage returned a non-finite value")
+
+        times.append(t)
+        states.append(y.copy())
+        q_refs.append(q_ref)
+        q_hats.append(float(q_hat))
+        q_true.append(float(y[13]))
+        errors.append(float(q_ref - q_hat))
+        pwm_values.append(applied_pwm)
+        voltage_values.append(voltage)
+
+        t_next = min(tf, t + dt)
+        sol = solve_ivp(
+            lambda tau, state: coupled_rhs(
+                tau, state, plant, physical_parameters, voltage, scenario_parameters
+            ),
+            (t, t_next),
+            y,
+            method=method,
+            rtol=rtol,
+            atol=atol,
+        )
+        nfev += int(sol.nfev)
+        if not sol.success or sol.y.shape[1] == 0:
+            success = False
+            message = sol.message
+            break
+        y = sol.y[:, -1].copy()
+        t = float(sol.t[-1])
+        if t < t_next - 1e-10:
+            success = False
+            message = "solver stopped before the next controller sample"
+            break
+
+    return ClosedLoopTrace(
+        sample_times_s=np.asarray(times, dtype=float),
+        states_at_sample=np.asarray(states, dtype=float).reshape((-1, STATE_SIZE)),
+        reference_flow_lpm=np.asarray(q_refs, dtype=float),
+        estimated_flow_lpm=np.asarray(q_hats, dtype=float),
+        true_pump_flow_lpm=np.asarray(q_true, dtype=float),
+        error_lpm=np.asarray(errors, dtype=float),
+        pwm_command=np.asarray(pwm_values, dtype=float),
+        terminal_voltage_v=np.asarray(voltage_values, dtype=float),
+        final_time_s=t,
+        final_state=y,
+        success=success,
+        message=message,
+        nfev=nfev,
+    )

@@ -36,3 +36,15 @@ against a synthetic CVS protocol object, not yet against the complete V1.0.21 CV
 kernel. One-way valve active-set event handling, scenario schedules, and closed-loop
 estimator/controller integration remain to be completed. No synthetic test parameter
 may be used as a paper-reproduction parameter.
+
+
+## Sampled-data closed-loop interface
+
+A sampled-data runner now connects the two-stage ARX estimator, Figure-2-scaled
+Fuzzy-PI controller, an explicit PWM-to-terminal-voltage mapping, and the
+16-state coupled ODE. The estimator receives only the applied PWM command;
+true pump flow is retained in the trace solely for post-run validation.
+
+The PWM-to-voltage mapping and actuator saturation remain caller-supplied.
+The runner has been tested with synthetic CVS and estimator fixtures only; it
+is not yet a target-paper reproduction.
