@@ -17,11 +17,13 @@ from .coupled import (
     CoupledParameters,
     CoupledModelError,
     STATE_SIZE,
+    STATE_SIZE_WITH_DYNAMIC_SUCTION,
     _unpack_state,
     integrate_coupled,
 )
 from .estimator import TwoStageARXFlowEstimator
 from .fuzzy import FuzzyPIController
+from .related_pump_models import DynamicSuctionParameters
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,7 @@ def simulate_sampled_closed_loop(
     rtol: float = 1e-6,
     atol: float = 1e-8,
     pwm_saturation: Callable[[float], float] | None = None,
+    dynamic_suction_parameters: DynamicSuctionParameters | None = None,
 ) -> ClosedLoopTrace:
     """Run sampled feedback with zero-order-held terminal voltage.
 
@@ -69,6 +72,14 @@ def simulate_sampled_closed_loop(
     """
     y = np.asarray(initial_state, dtype=float).reshape(-1)
     _unpack_state(y)
+    expected_state_size = (
+        STATE_SIZE_WITH_DYNAMIC_SUCTION
+        if dynamic_suction_parameters is not None else STATE_SIZE
+    )
+    if y.size != expected_state_size:
+        raise CoupledModelError(
+            f"dynamic suction mode requires {expected_state_size} initial-state values; got {y.size}"
+        )
     t0, tf = map(float, t_span)
     dt = float(sample_period_s)
     if not np.isfinite(t0) or not np.isfinite(tf) or tf <= t0:
@@ -132,6 +143,7 @@ def simulate_sampled_closed_loop(
             scenario_parameters=scenario_parameters,
             total_volume_rate_ml_s=total_volume_rate_ml_s,
             method=method, rtol=rtol, atol=atol,
+            dynamic_suction_parameters=dynamic_suction_parameters,
         )
         nfev += int(sol.nfev)
         if not sol.success or sol.y.shape[1] == 0:
@@ -147,7 +159,7 @@ def simulate_sampled_closed_loop(
 
     return ClosedLoopTrace(
         sample_times_s=np.asarray(times, dtype=float),
-        states_at_sample=np.asarray(states, dtype=float).reshape((-1, STATE_SIZE)),
+        states_at_sample=np.asarray(states, dtype=float).reshape((-1, y.size)),
         reference_flow_lpm=np.asarray(q_refs, dtype=float),
         estimated_flow_lpm=np.asarray(q_hats, dtype=float),
         true_pump_flow_lpm=np.asarray(q_true, dtype=float),

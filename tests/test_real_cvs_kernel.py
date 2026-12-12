@@ -11,6 +11,7 @@ from mbs.legacy_plant import (
     PORTABLE_SNAPSHOT_VERSION, load_target_plant,
 )
 from mbs.scenarios import scenario_parameter_provider, total_volume_rate_provider
+from mbs.related_pump_models import DynamicSuctionParameters
 from mbs.pump_motor import (
     MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters,
 )
@@ -109,6 +110,39 @@ class RealCVSKernelTests(unittest.TestCase):
         self.assertGreater(len(result.t), 0)
         self.assertLess(float(result.t[-1]), result.failure_time_s)
         self.assertEqual(result.y.shape[1], len(result.t))
+
+    def test_dynamic_suction_is_an_opt_in_seventeenth_state(self):
+        plant = load_target_plant()
+        y0 = np.append(make_state("hf_rest", 2100.0, 2.0), 0.0)
+        suction = DynamicSuctionParameters(187.0, 0.5, -1.3, 0.05)
+        result = integrate_coupled(
+            plant, physical_parameters(2.0), y0,
+            (65.0, 65.01), terminal_voltage_v=4.0,
+            t_eval=np.linspace(65.0, 65.01, 6),
+            dynamic_suction_parameters=suction,
+            method="Radau", max_step_s=0.001,
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertEqual(result.y.shape[0], 17)
+        self.assertGreater(float(result.y[16, -1]), 0.0)
+        self.assertTrue(np.all(result.y[16] >= 0.0))
+
+    def test_dynamic_suction_mode_requires_matching_state_dimension(self):
+        plant = load_target_plant()
+        y0 = make_state("hf_rest", 2100.0, 2.0)
+        suction = DynamicSuctionParameters(187.0, 0.5, -1.3, 0.05)
+        with self.assertRaisesRegex(ValueError, "requires 17 initial-state values"):
+            integrate_coupled(plant, physical_parameters(2.0), y0, (0.0, 0.01),
+                              terminal_voltage_v=4.0, dynamic_suction_parameters=suction)
+        with self.assertRaisesRegex(ValueError, "requires 16 initial-state values"):
+            integrate_coupled(plant, physical_parameters(2.0), np.append(y0, 0.0),
+                              (0.0, 0.01), terminal_voltage_v=4.0)
+
+    def test_dynamic_suction_parameters_reject_invalid_values(self):
+        for args in ((0.0, 0.5, -1.3, 0.05), (120.0, -0.1, -1.3, 0.05),
+                     (120.0, 0.5, -1.3, 0.0), (120.0, 0.5, float("nan"), 0.05)):
+            with self.assertRaises(ValueError):
+                DynamicSuctionParameters(*args)
 
     def test_hf_rest_can_use_reported_2_lpm_lower_bound(self):
         plant = load_target_plant()

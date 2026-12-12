@@ -13,6 +13,7 @@ from typing import Callable, Mapping, Protocol, Sequence
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from .related_pump_models import DynamicSuctionParameters, suction_resistance_rhs
 from .pump_motor import (
     MotorElectricalParameters,
     MotorMechanicalParameters,
@@ -29,6 +30,7 @@ STORAGE_NODES = (
 )
 VALVE_IDS = ("LA_TO_LV", "RA_TO_RV", "RV_TO_PA")
 STATE_SIZE = len(STORAGE_NODES) + len(VALVE_IDS) + 3
+STATE_SIZE_WITH_DYNAMIC_SUCTION = STATE_SIZE + 1
 
 
 class CoupledModelError(ValueError):
@@ -88,8 +90,9 @@ def pack_state(
     pump_flow_lpm: float,
     rotor_speed_rad_s: float,
     motor_current_a: float,
+    suction_resistance_mm_hg_s_per_ml: float | None = None,
 ) -> np.ndarray:
-    """Pack 10 volumes, 3 valve flows, pump flow, rotor speed and motor current."""
+    """Pack the 16-state system, or append R_suc as an optional 17th state."""
     missing = [key for key in STORAGE_NODES if key not in volumes_ml]
     if missing:
         raise CoupledModelError(f"missing storage volumes: {missing}")
@@ -99,18 +102,26 @@ def pack_state(
     values = [float(volumes_ml[k]) for k in STORAGE_NODES]
     values += [float(valve_flows_ml_s[k]) for k in VALVE_IDS]
     values += [float(pump_flow_lpm), float(rotor_speed_rad_s), float(motor_current_a)]
+    if suction_resistance_mm_hg_s_per_ml is not None:
+        values.append(float(suction_resistance_mm_hg_s_per_ml))
     state = np.asarray(values, dtype=float)
     if not np.all(np.isfinite(state)):
         raise CoupledModelError("initial state must be finite")
     if np.any(state[:10] <= 0.0) or np.any(state[10:15] < 0.0):
         raise CoupledModelError("volumes must be positive; valve flow, pump flow and speed non-negative")
+    if state.size == STATE_SIZE_WITH_DYNAMIC_SUCTION and state[16] < 0.0:
+        raise CoupledModelError("dynamic suction resistance must be non-negative")
     return state
 
 
 def _unpack_state(y: Sequence[float]):
     state = np.asarray(y, dtype=float).reshape(-1)
-    if state.size != STATE_SIZE or not np.all(np.isfinite(state)):
-        raise CoupledModelError(f"state must contain {STATE_SIZE} finite values")
+    if state.size not in (STATE_SIZE, STATE_SIZE_WITH_DYNAMIC_SUCTION) or not np.all(np.isfinite(state)):
+        raise CoupledModelError(
+            f"state must contain {STATE_SIZE} or {STATE_SIZE_WITH_DYNAMIC_SUCTION} finite values"
+        )
+    if state.size == STATE_SIZE_WITH_DYNAMIC_SUCTION and state[16] < 0.0:
+        raise CoupledModelError("dynamic suction resistance must be non-negative")
     volumes = {key: float(state[i]) for i, key in enumerate(STORAGE_NODES)}
     valve_flows = {key: max(0.0, float(state[10 + j])) for j, key in enumerate(VALVE_IDS)}
     q_lpm, omega, current = map(float, state[13:16])
@@ -125,6 +136,7 @@ def hydraulic_flow_rhs_lpm_s(
     p_ao_mm_hg: float,
     rotor_speed_rad_s: float,
     parameters: CoupledParameters,
+    suction_resistance_override_mm_hg_s_per_ml: float | None = None,
 ) -> float:
     """Pump/cannula inertance balance; output dQ/dt in L/min/s.
 
@@ -139,9 +151,14 @@ def hydraulic_flow_rhs_lpm_s(
     q_ml_s = q * (1000.0 / 60.0)
     head = pump_head_mm_hg(q, omega, parameters.pump_head)
     r_cannula = parameters.cannula_resistance_coefficient * q_ml_s
-    resistance_drop = (
-        r_cannula + parameters.suction_resistance_mm_hg_s_per_ml
-    ) * q_ml_s
+    suction_resistance = (
+        parameters.suction_resistance_mm_hg_s_per_ml
+        if suction_resistance_override_mm_hg_s_per_ml is None
+        else float(suction_resistance_override_mm_hg_s_per_ml)
+    )
+    if not np.isfinite(suction_resistance) or suction_resistance < 0.0:
+        raise CoupledModelError("suction resistance must be finite and non-negative")
+    resistance_drop = (r_cannula + suction_resistance) * q_ml_s
     dp_drive = head - (p_ao - p_lv) - resistance_drop
     dq_ml_s2 = dp_drive / parameters.cannula_inertance_mm_hg_s2_per_ml
     return float(dq_ml_s2 * (60.0 / 1000.0))
@@ -155,12 +172,24 @@ def coupled_rhs(
     terminal_voltage_v: float | Callable[[float, np.ndarray], float],
     scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
     total_volume_rate_ml_s: float | Callable[[float], float] = 0.0,
+    dynamic_suction_parameters: DynamicSuctionParameters | None = None,
 ) -> np.ndarray:
-    """RHS for the 10-storage CVS + 3 valve + pump-flow + speed + current states."""
+    """RHS for the base 16-state model or optional 17-state dynamic-suction model."""
     if tuple(plant.storage_nodes) != STORAGE_NODES:
         raise CoupledModelError("CVS plant storage-node order does not match the coupled state contract")
     volumes, valve_flows, q_lpm, omega, current = _unpack_state(y)
     raw_state = np.asarray(y, dtype=float)
+    expected_size = (
+        STATE_SIZE_WITH_DYNAMIC_SUCTION
+        if dynamic_suction_parameters is not None else STATE_SIZE
+    )
+    if raw_state.size != expected_size:
+        raise CoupledModelError(
+            f"dynamic suction mode requires {expected_size} state values; got {raw_state.size}"
+        )
+    suction_resistance = (
+        float(raw_state[16]) if dynamic_suction_parameters is not None else None
+    )
     voltage = terminal_voltage_v(t_s, raw_state.copy()) if callable(terminal_voltage_v) else terminal_voltage_v
     voltage = float(voltage)
     if not np.isfinite(voltage):
@@ -206,7 +235,10 @@ def coupled_rhs(
         # by the V1.0.21 benchmark; it is not specified by the target paper.
         for key in STORAGE_NODES:
             d_volumes[key] += float(volumes[key]) / total_storage * external_rate
-    d_q = hydraulic_flow_rhs_lpm_s(q_lpm, pressures["P_lv"], pressures["P_ao"], omega, parameters)
+    d_q = hydraulic_flow_rhs_lpm_s(
+        q_lpm, pressures["P_lv"], pressures["P_ao"], omega, parameters,
+        suction_resistance_override_mm_hg_s_per_ml=suction_resistance,
+    )
     if q_lpm <= parameters.pump_flow_min_lpm + 1e-9 and d_q < 0.0:
         d_q = 0.0
     if q_lpm >= parameters.pump_flow_max_lpm - 1e-9 and d_q > 0.0:
@@ -217,8 +249,17 @@ def coupled_rhs(
 
     derivatives = [float(d_volumes[k]) for k in STORAGE_NODES]
     derivatives += d_valves + [d_q, d_omega, d_current]
+    if dynamic_suction_parameters is not None:
+        d_suction = suction_resistance_rhs(
+            suction_resistance, volumes["P_lv"],
+            dynamic_suction_parameters.threshold_volume_ml,
+            dynamic_suction_parameters.k_s1_mm_hg_s_per_ml,
+            dynamic_suction_parameters.k_s2_per_ml,
+            dynamic_suction_parameters.time_constant_s,
+        )
+        derivatives.append(float(d_suction))
     result = np.asarray(derivatives, dtype=float)
-    if result.size != STATE_SIZE or not np.all(np.isfinite(result)):
+    if result.size != expected_size or not np.all(np.isfinite(result)):
         raise CoupledModelError("coupled RHS returned invalid derivatives")
     return result
 
@@ -260,16 +301,25 @@ def integrate_coupled(
     rtol: float = 1e-6,
     atol: float = 1e-8,
     max_step_s: float | None = None,
+    dynamic_suction_parameters: DynamicSuctionParameters | None = None,
 ):
-    """Integrate with one-way valve and pump-flow active-set events.
+    """Integrate with one-way valve, pump-flow and optional dynamic suction states.
 
-    Pump flow is constrained to the paper's 2.5–6 L/min operating interval.
+    Pump flow is constrained to the explicitly configured operating interval.
     One-way valve flows are projected to zero when their forward flow closes.
     """
     from types import SimpleNamespace
 
     y0 = np.asarray(initial_state, dtype=float).reshape(-1)
     _unpack_state(y0)
+    expected_size = (
+        STATE_SIZE_WITH_DYNAMIC_SUCTION
+        if dynamic_suction_parameters is not None else STATE_SIZE
+    )
+    if y0.size != expected_size:
+        raise CoupledModelError(
+            f"dynamic suction mode requires {expected_size} initial-state values; got {y0.size}"
+        )
     t0, tf = map(float, t_span)
     if not np.isfinite(t0) or not np.isfinite(tf) or tf <= t0:
         raise CoupledModelError("t_span must be finite and increasing")
@@ -296,6 +346,7 @@ def integrate_coupled(
                 return coupled_rhs(
                     tau, state, plant, parameters, terminal_voltage_v,
                     scenario_parameters, total_volume_rate_ml_s,
+                    dynamic_suction_parameters,
                 )
             except Exception as exc:
                 failure_probe.clear()
@@ -363,7 +414,7 @@ def integrate_coupled(
             chosen = max(candidates, key=lambda seg: seg[0])
             values.append(chosen[2].sol(float(sample_t)))
             valid_times.append(float(sample_t))
-        out_y = np.asarray(values, dtype=float).T if values else np.empty((STATE_SIZE, 0))
+        out_y = np.asarray(values, dtype=float).T if values else np.empty((y0.size, 0))
         out_t = np.asarray(valid_times, dtype=float)
     else:
         out_t_values, out_y_values = [], []
@@ -378,7 +429,7 @@ def integrate_coupled(
             if seg_index < len(segments) - 1:
                 out_y_values[-1] = segments[seg_index + 1][2].y[:, 0]
         out_t = np.asarray(out_t_values, dtype=float)
-        out_y = np.asarray(out_y_values, dtype=float).T if out_y_values else np.empty((STATE_SIZE, 0))
+        out_y = np.asarray(out_y_values, dtype=float).T if out_y_values else np.empty((y0.size, 0))
 
     failure_state = failure_probe.get("state")
     failure_time_s = failure_probe.get("time_s")

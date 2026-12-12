@@ -6,11 +6,40 @@ patient-specific target values or LV suction threshold volume are guessed.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import math
 
 
 class RelatedPumpModelError(ValueError):
     """Invalid input for a related-source pump/cannula model."""
+
+
+@dataclass(frozen=True)
+class DynamicSuctionParameters:
+    """Explicit Lim et al. (2010) dynamic suction parameters; not target defaults."""
+    threshold_volume_ml: float
+    k_s1_mm_hg_s_per_ml: float
+    k_s2_per_ml: float
+    time_constant_s: float
+
+    def __post_init__(self) -> None:
+        values = {
+            "threshold_volume_ml": self.threshold_volume_ml,
+            "k_s1_mm_hg_s_per_ml": self.k_s1_mm_hg_s_per_ml,
+            "k_s2_per_ml": self.k_s2_per_ml,
+            "time_constant_s": self.time_constant_s,
+        }
+        for name, raw in values.items():
+            value = float(raw)
+            if not math.isfinite(value):
+                raise RelatedPumpModelError(f"{name} must be finite")
+            object.__setattr__(self, name, value)
+        if self.threshold_volume_ml <= 0.0:
+            raise RelatedPumpModelError("threshold_volume_ml must be positive")
+        if self.k_s1_mm_hg_s_per_ml < 0.0:
+            raise RelatedPumpModelError("k_s1 must be non-negative")
+        if self.time_constant_s <= 0.0:
+            raise RelatedPumpModelError("time_constant_s must be positive")
 
 
 def _finite(name: str, value: float) -> float:
