@@ -26,6 +26,17 @@ jobs:
         run: python tools/validate_evidence.py
       - name: Run unit tests
         run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Run full coupled periodic smoke scenarios
+        run: python scripts/run_full_coupled_poincare_smoke.py --scenario all --output-dir reports
+      - name: Upload full coupled periodic diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: mbs-full-coupled-poincare-${{ github.sha }}
+          path: |
+            reports/MBS_V1_0_21_FULL_COUPLED_SMOKE_hf_rest.json
+            reports/MBS_V1_0_21_FULL_COUPLED_SMOKE_hf_exercise.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Validate GitHub reproduction notebook
         run: |
           python - <<'PY'
