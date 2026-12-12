@@ -14,7 +14,7 @@ The original self-contained V1.0.21 Core archive was recovered from the embedded
 - Manifest SHA-256: `8d3b93644c3974fa6f9c16d35d90739e6ea7e09d65ec5a321b5d139d8d4bd585`
 - Every manifest entry was checked against both byte size and SHA-256; 0 mismatches.
 
-The archive itself remains embedded in the self-contained Notebook; this report records the exact recovery identity and validation.
+The archive itself remains embedded in the self-contained Notebook; this report records the exact recovery identity and validation. The recovered inventory contains Python, Markdown, JSON, CSV and text assets (plus bytecode); it contains no MATLAB `.m`, Simulink `.slx` or `.mdl` source file. A separate original Simulink implementation was therefore not recovered from this archive.
 
 ## Re-executed package QA
 
