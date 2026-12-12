@@ -22,29 +22,32 @@ Last updated: 2026-12-12
 - Figure 2 Fuzzy-PI signal scaling (Ki*error, Kp*delta-error) and Eq. (12) PWM accumulation.
 - 16-state CVS–motor–pump ODE interface with L/min to mL/s conversion.
 - Event-based one-way valve closure and configurable pump-flow limits (default 2.5–6 L/min from methods).
-- Source-backed Healthy / Constant-Speed / HF-Rest / HF-Exercise schedules and sinusoidal Qr reference.
+- Scenario schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot; sinusoidal Qr reference exposed explicitly.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
 - 45 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 
-The 16-state RHS and 0.1-second ODE integration were run against the actual
-V1.0.21 CVS kernel, using a model-derived Poincare candidate and synthetic
-motor/pump parameters. The run preserved total blood volume to numerical
+The 16-state RHS and 0.1-second ODE integration were run against the archived
+V1.0.15 CVS kernel selected from the supplied V1.0.21 portable snapshot, using
+a model-derived Poincare candidate and synthetic motor/pump parameters. The run preserved total blood volume to numerical
 precision, enforced 2.5–6 L/min pump-flow bounds, and projected closing valve
 flows to zero.
 
-A sampled closed-loop smoke test also ran against the real CVS kernel. Its
+A sampled closed-loop smoke test also ran against that archived V1.0.15 CVS
+kernel. Its
 estimator coefficients and PWM-to-voltage map were deliberately synthetic;
 therefore this is a wiring test, not physiological validation.
 
 ## Remaining scientific gaps
 
-A 0.1-second HF/Rest schedule integration against the real CVS kernel applied the expected -29 mL volume change. A 10-second run using synthetic pump/motor parameters failed near 69.5 s as right-atrial storage approached zero; this is a warning that the synthetic actuator parameters are not suitable for a full physiological run, not a paper-reproduction result.
+A 0.1-second HF/Rest schedule integration against the archived V1.0.15 CVS
+kernel applied the expected -29 mL volume change. A 10-second run using synthetic pump/motor parameters failed near 69.5 s as right-atrial storage approached zero; this is a warning that the synthetic actuator parameters are not suitable for a full physiological run, not a paper-reproduction result.
 
 
-1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported; the standalone CVS plant kernel is now archived in compressed, SHA-verified form.
+1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported; the selected V1.0.15 CVS plant kernel from that snapshot is archived in compressed,
+SHA-verified form.
 2. Motor, pump, torque, cannula and suction parameters still need traceable identification.
 3. The target ARX orders, delays, coefficients, sampling interval, and A/B/C/Kf matrices are unpublished.
 4. Figure 3 membership vertices are visually approximated; uncertainty is not quantified.

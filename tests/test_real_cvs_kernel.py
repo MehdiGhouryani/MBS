@@ -6,7 +6,10 @@ from pathlib import Path
 import numpy as np
 
 from mbs.coupled import CoupledParameters, integrate_coupled, pack_state
-from mbs.legacy_plant import load_target_plant
+from mbs.legacy_plant import (
+    ARCHIVED_CVS_KERNEL_ARCHIVE, ARCHIVED_CVS_KERNEL_VERSION,
+    PORTABLE_SNAPSHOT_VERSION, load_target_plant,
+)
 from mbs.scenarios import scenario_parameter_provider, total_volume_rate_provider
 from mbs.pump_motor import (
     MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters,
@@ -46,6 +49,12 @@ def make_state(scenario, speed_rpm, q_lpm):
 
 
 class RealCVSKernelTests(unittest.TestCase):
+    def test_selected_kernel_version_is_distinct_from_portable_snapshot(self):
+        self.assertEqual(PORTABLE_SNAPSHOT_VERSION, "1.0.21")
+        self.assertEqual(ARCHIVED_CVS_KERNEL_VERSION, "1.0.15")
+        self.assertEqual(ARCHIVED_CVS_KERNEL_ARCHIVE, "MBS_TARGET_PLANT_V1_0_15.py.gz")
+        self.assertTrue((ROOT / "legacy" / ARCHIVED_CVS_KERNEL_ARCHIVE).is_file())
+
     def test_healthy_coupled_integration_conserves_volume_and_respects_limits(self):
         plant = load_target_plant()
         y0 = make_state("healthy", 3000.0, 5.5)

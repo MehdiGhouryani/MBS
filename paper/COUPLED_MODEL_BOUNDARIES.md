@@ -39,8 +39,8 @@ required explicit inputs. The torque relation T=Kt*I and cannula inertance/
 resistance closure are additional relations, not fully specified by the paper.
 
 The 16-state interface and event handling have been smoke-tested against the
-actual V1.0.21 CVS kernel using a model-derived periodic initial state and
-synthetic motor/pump parameters. The sampled closed-loop runner has also been
+archived V1.0.15 CVS kernel carried in the supplied V1.0.21 portable snapshot,
+using a model-derived periodic initial state and synthetic motor/pump parameters. The sampled closed-loop runner has also been
 executed against that kernel, but its estimator coefficients and voltage map
 were synthetic. This is software integration evidence, not physiological
 validation or a reproduction of the paper's results.

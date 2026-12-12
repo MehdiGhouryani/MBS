@@ -50,7 +50,8 @@ These values are software fixtures only, not identified VentrAssist or target-pa
 
 ## Interpretation
 
-This is an integration smoke test against the actual V1.0.21 CVS kernel. It
+This is an integration smoke test against the archived V1.0.15 CVS kernel
+carried in the supplied V1.0.21 portable snapshot. It
 confirms the state interface, mass-conserving pump-flow coupling, one-way valve
 closure events, 2.5–6 L/min pump-flow limits, and sampled-data software loop.
 

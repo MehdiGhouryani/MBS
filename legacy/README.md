@@ -1,4 +1,4 @@
-# Archived V1.0.21 CVS kernel
+# Selected V1.0.15 CVS kernel carried in the V1.0.21 snapshot
 
 The original standalone CVS plant module is stored as gzip to keep the repository
 compact. The loader in src/mbs/legacy_plant.py decompresses it and verifies the
@@ -10,7 +10,7 @@ uncompressed SHA-256 before importing.
 - Gzip size: 16,561 bytes
 - Gzip SHA-256: b328539ae04098566fcaf1cf8e3a06ff9f8ada00c98ca0b1ea30937e4a7afe21
 
-This is a selected kernel import, not the complete 92-file V1.0.21 Core package.
+This is a selected V1.0.15 kernel import carried forward from the supplied V1.0.21 portable snapshot, not a V1.0.21 kernel and not the complete 92-file V1.0.21 Core package.
 The initial-state JSON is a smoke-test fixture derived from the V1.0.19 Poincare
 candidate report; it is not a paper-published initial state. All motor/pump
 parameters in the real-kernel tests are synthetic software fixtures.

@@ -1,4 +1,4 @@
-"""Source-backed scenario schedules from the archived target CVS kernel."""
+"""Schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot."""
 from __future__ import annotations
 
 import math
