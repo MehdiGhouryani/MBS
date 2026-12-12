@@ -268,6 +268,6 @@ The coupled integrator now carries an internal signed transfer ledger without ch
 - Negative value: volume supplied to the CVS.
 - The extended mass check is `sum(CVS storage volumes) + signed external transfer - initial CVS total`.
 
-This is bookkeeping only. It is not a new physical pressure compartment and does not assert which anatomical compartment or external device exchanges the blood. The existing proportional distribution remains explicitly labelled as an assumption.
+This is bookkeeping only. It is not a new physical pressure compartment and does not assert which anatomical compartment or external device exchanges the blood. The existing proportional distribution remains explicitly labelled as an assumption. The sampled closed-loop runner accumulates this transfer across controller samples, reports the extended mass-balance error and preserves the last valid state if a later active-set segment fails.
 
 For piecewise volume schedules, callers can pass exact transition breakpoints to `integrate_coupled`; the solver restarts at those times while preserving the full state and transfer ledger. This avoids numerically stepping across a discontinuous source/sink rate.
