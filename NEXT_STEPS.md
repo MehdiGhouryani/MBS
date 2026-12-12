@@ -20,6 +20,7 @@
 - [ ] Compare proportional external volume sink with a source-grounded Vtotal/unstressed-volume parameterization; do not choose one without evidence.
 
 ## Batch 2 — Estimator and controller
+- [x] Read the directly cited 2015 predecessor and verify PWM→PIω→Qest ARX structure and alpha>beta reference condition
 - [x] Implement the two-stage ARX/RLS architecture and state-space coefficient mapping.
 - [x] Implement standalone fixed-gain and discrete Kalman utilities.
 - [ ] Recover the actual ARX coefficients, forgetting factor, sample interval and measurement definition.

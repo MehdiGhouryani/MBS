@@ -34,3 +34,20 @@ infeasible over part of each cycle.
 
 The audit function and tests are in `src/mbs/scenarios.py` and
 `tests/test_scenarios.py`.
+
+
+## Cross-check against the directly cited 2015 predecessor
+
+Bakouri et al. (2015), which is reference [20] in the target 2022 paper,
+uses the same sinusoidal form Q_pr=alpha+beta*sin(2*pi*t/T+phi), but
+explicitly requires alpha>beta. Its examples use beta=2.7 L/min with
+alpha=4.0 L/min at rest and alpha=5.5 L/min during exercise. This keeps the
+reference nonnegative.
+
+By contrast, the target 2022 paper prints an amplitude of 4 L/min while
+reporting final reference means of 2.0 L/min (HF/Rest) and 3.0 L/min
+(HF/Exercise). Those values violate the predecessor's alpha>beta condition
+and yield negative mathematical reference values. The 2015 values are
+evidence of a methodological inconsistency, not proof of the intended 2022
+amplitude. The 2022 value remains unchanged in the implementation pending
+the original MATLAB model or author data.

@@ -73,3 +73,14 @@ and k_t=0.02544 N*m/A. These are opt-in related-device references only.
 At 3500 rpm the ideal no-current back-EMF is 6.216 V, before resistive
 voltage drop. The target PWM-to-voltage map, rotor inertia and pump load/head
 coefficients remain unidentified.
+
+
+## Direct estimator predecessor cross-check
+
+The target paper's reference [20] is Bakouri, Savkin and Alomari (2015),
+DOI 10.1049/el.2014.4330. It directly confirms the PWM -> PI_omega ->
+Q_est two-stage ARX structure and explicitly requires alpha>beta in its
+sinusoidal reference. Its examples use beta=2.7 L/min. The target 2022
+paper's printed amplitude of 4 L/min violates that condition at final means
+2.0 and 3.0 L/min. This strengthens the source-conflict finding but does not
+identify the intended target-paper amplitude.

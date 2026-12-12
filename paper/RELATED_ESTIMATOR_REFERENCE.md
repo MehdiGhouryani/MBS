@@ -183,3 +183,48 @@ reproduce the thesis's non-overlapping 10-second signal averages. The input
 sample period is required explicitly; the utility is not wired into the
 real-time controller until the source's online sampling interpretation is
 resolved.
+
+
+## Directly cited 2015 predecessor: two-stage PWM estimator
+
+Bakouri, Savkin and Alomari, *Nonlinear Modelling and Control of Left
+Ventricular Assist Device*, Electronics Letters 51(8), 613–615 (2015),
+DOI: 10.1049/el.2014.4330. This is reference [20] in the target 2022 paper.
+
+The 2015 article explicitly describes the estimator structure:
+- Input: PWM voltage signal.
+- ARX stage 1: PWM -> pump-speed pulsatility index PI_omega.
+- ARX stage 2: PI_omega -> estimated average pump flow Q_est.
+- State vector: q=[PI_omega, Q_est]^T.
+- State model: q(k+1)=Aq(k)+deltaA*q(k)+B*u(k)+zeta(k), y(k)=Cq(k).
+- The time-varying term deltaA represents parameter variation. The article says the detailed ARX equations are in its reference [3]; it does not publish the numeric RLS/ARX coefficients in the three-page Letter.
+
+The 2015 study reports a linear-regression fit Q_est = Q_meas + 0.38 L/min,
+R-squared 0.9955 and MAE 0.3896 L/min. Its control algorithm is a pole-
+placement sliding-mode controller (PPSMC), not the Fuzzy-PI controller used
+in the 2022 target paper.
+
+The 2015 reference-flow equation is Q_pr = alpha + beta*sin(2*pi*t/T + phi)
+with the explicit condition alpha > beta. Its examples use:
+- Rest: alpha=4.0, beta=2.7 L/min.
+- Exercise: alpha=5.5, beta=2.7 L/min.
+The exercise transition changes R_sa by -50%, E_es,lv and E_es,rv by +20%,
+and V_0,sv by +500 mL. The pump speed rises from about 2900 to 3400 rpm.
+
+This is a direct methodological predecessor, not a replacement for the 2022
+target's scenario values or Fuzzy-PI control law. However, its alpha>beta
+condition is inconsistent with the target 2022 paper's printed amplitude
+4 L/min when the final means are 2.0 L/min (HF/Rest) or 3.0 L/min
+(HF/Exercise). That cross-paper inconsistency strengthens the need to resolve
+the target equation from the authors' original model or data; it does not
+prove that beta should be 2.7, 0.4, or any other value in the 2022 study.
+
+## Kalman extension is not in the 2015 Letter
+
+The directly cited 2015 paper gives the time-varying two-stage ARX state
+model but does not specify a Kalman correction, Q/R covariances or K_f.
+The target 2022 paper adds a Kalman-gain observer equation but does not
+publish those numerical values or a precise online measurement definition.
+MBS therefore keeps the Kalman observer as a separate tested utility; it
+does not invent a measurement signal or silently wire a flow-sensor correction
+into the sensorless loop.

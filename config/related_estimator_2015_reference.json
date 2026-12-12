@@ -1,0 +1,52 @@
+{
+  "source": {
+    "title": "Nonlinear Modelling and Control of Left Ventricular Assist Device",
+    "authors": "Bakouri, Savkin, Alomari",
+    "year": 2015,
+    "doi": "10.1049/el.2014.4330",
+    "target_paper_reference": 20,
+    "role": "DIRECTLY_CITED_PREDECESSOR_FOR_TWO_STAGE_PWM_ARX_ESTIMATOR"
+  },
+  "estimator": {
+    "input": "PWM voltage signal",
+    "stage_1": "PWM -> pump-speed pulsatility index PI_omega",
+    "stage_2": "PI_omega -> estimated average pump flow Q_est",
+    "state": [
+      "PI_omega",
+      "Q_est"
+    ],
+    "state_equation": "q(k+1) = A*q(k) + deltaA*q(k) + B*u(k) + zeta(k)",
+    "output_equation": "y(k) = C*q(k)",
+    "parameter_variation": "deltaA captures time-varying estimator parameters",
+    "numeric_ARX_RLS_coefficients": "not published in the Letter"
+  },
+  "reference_flow_examples": {
+    "equation": "Qpr = alpha + beta*sin(2*pi*t/T + phi)",
+    "constraint": "alpha > beta",
+    "rest": {
+      "alpha_lpm": 4,
+      "beta_lpm": 2.7
+    },
+    "exercise": {
+      "alpha_lpm": 5.5,
+      "beta_lpm": 2.7
+    }
+  },
+  "exercise_changes": {
+    "R_sa_percent": -50,
+    "Ees_lv_percent": 20,
+    "Ees_rv_percent": 20,
+    "V0_sv_increase_ml": 500,
+    "rotor_speed_transition_rpm": [
+      2900,
+      3400
+    ]
+  },
+  "validation": {
+    "regression": "Q_est = Q_meas + 0.38 L/min",
+    "r2": 0.9955,
+    "mae_lpm": 0.3896
+  },
+  "controller": "Pole-placement sliding-mode controller; not the 2022 Fuzzy-PI",
+  "transfer_policy": "Direct methodological predecessor only. Do not replace 2022 scenario parameters with 2015 examples."
+}
