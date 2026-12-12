@@ -6,6 +6,7 @@
 - [x] Re-run the complete 90-file Core package QA (199/199).
 - [x] Freshly execute the original self-contained Notebook locally.
 - [x] Create and CI-validate the pinned GitHub reproduction runner Notebook.
+- [x] Extend the runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; pinned to commit 1a842e8f6bef20beea405ab407a72c1ae70f4f37.
 - [ ] Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout; the GitHub runner is already committed.
 - [ ] Confirm the Notebook in a real Kaggle runtime; local execution is not Kaggle confirmation.
 
@@ -24,10 +25,10 @@
 - [ ] Map target-paper Table 3 parameters to the selected legacy CVS parameter names with provenance.
 - [ ] Replace the proportional external sink as the scientific default only after the V_total parameter mapping is source-verified; retain it as a labelled diagnostic comparison.
 - [x] Re-run the V1.0.21 Poincare fixed-point computation for Healthy, HF/Rest and HF/Exercise; all three converged and reproduced the archived candidate volumes within 8.50e-6 mL (reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md). This is a prescribed-flow numerical fixed point, not a physiological initial state or a stability proof.
-- [x] Generate CVS-only HF-baseline Poincare candidates for HF/Rest (5800 mL, prescribed-flow proxy 4.5 L/min) and HF/Exercise (5800 mL, prescribed-flow proxy 2.5 L/min); both converge. See config/transition_initial_state_candidates_v1_0_21.json and reports/V1_0_21_HF_PRETRANSITION_POINCARE_CANDIDATES.md.
-- [x] Implement a reusable full 16-state coupled Poincare initializer with separate residuals for CVS volumes, valve flows, dynamic Qp, rotor speed and motor current (src/mbs/periodic_coupled.py).
+- [x] Generate CVS-only HF-baseline Poincare candidates for HF/Rest (5800 mL, prescribed-flow proxy 4.5 L/min; 39 cycles) and HF/Exercise (5800 mL, prescribed-flow proxy 2.5 L/min; 72 cycles). Correct the HF/Exercise state to use the HF baseline parameterization, not post-transition exercise Ees/Rsa. See config/transition_initial_state_candidates_v1_0_21.json and reports/V1_0_21_HF_PRETRANSITION_POINCARE_CANDIDATES.md.
+- [x] Implement a reusable full 16-state coupled Poincare initializer with separate residuals for CVS volumes, valve flows, dynamic Qp, rotor speed and motor current; enforce expected initial V_total and both per-cycle and cumulative mass balance (src/mbs/periodic_coupled.py).
 - [x] Validate the 16-state solver contract and run a real-CVS HF/Rest integration smoke test with explicitly synthetic motor/pump coefficients; GitHub Actions run 48982153983 passes. This is software coupling evidence only, not physiological validation (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
-- [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke test uses synthetic actuator coefficients.
+- [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke tests use synthetic actuator coefficients; the HF/Exercise coupled test is being revalidated against the corrected HF-baseline CVS candidate.
 - [ ] Solve a separate Constant Speed HF-baseline coupled state with controller disabled and a source-grounded fixed rotor-speed operating point. Do not reuse the Healthy 5300 mL Table 3 reference.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not the numerical coefficients.
 - [ ] Test full coupled solver convergence and state positivity under source-backed/identified parameter sets.
