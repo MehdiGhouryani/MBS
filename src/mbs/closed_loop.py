@@ -163,6 +163,11 @@ def simulate_sampled_closed_loop(
         nfev += int(sol.nfev)
         external_reservoir_transfer += float(sol.external_reservoir_transfer_final_ml)
         if not sol.success or sol.y.shape[1] == 0:
+            # If an earlier active-set segment completed before a later segment
+            # failed, preserve its last valid state and accumulated volume ledger.
+            if sol.y.shape[1] > 0:
+                y = sol.y[:, -1].copy()
+                t = float(sol.last_valid_time_s)
             success = False
             message = sol.message
             break
