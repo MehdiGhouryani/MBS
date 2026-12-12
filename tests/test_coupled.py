@@ -193,12 +193,23 @@ class CoupledSystemTests(unittest.TestCase):
             FakeCVSPlant(), synthetic_parameters(), initial_state(),
             (0.0, 2.0), terminal_voltage_v=0.0,
             total_volume_rate_ml_s=rate,
+            total_volume_rate_breakpoints_s=[1.0],
             t_eval=np.asarray([0.0, 1.0, 2.0]),
         )
         self.assertTrue(result.success, result.message)
         self.assertAlmostEqual(result.final_total_volume_ml, 9999.0, places=7)
         self.assertAlmostEqual(result.external_reservoir_transfer_final_ml, 1.0, places=7)
         self.assertAlmostEqual(result.extended_mass_balance_error_ml, 0.0, places=7)
+
+
+    def test_external_volume_breakpoints_must_be_ordered_inside_span(self):
+        with self.assertRaisesRegex(ValueError, "strictly increasing and inside"):
+            integrate_coupled(
+                FakeCVSPlant(), synthetic_parameters(), initial_state(),
+                (0.0, 2.0), terminal_voltage_v=0.0,
+                total_volume_rate_ml_s=-1.0,
+                total_volume_rate_breakpoints_s=[1.0, 1.0],
+            )
 
 
 if __name__ == "__main__":
