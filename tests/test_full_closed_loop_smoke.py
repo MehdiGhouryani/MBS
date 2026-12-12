@@ -61,6 +61,8 @@ class RealCVSSampledLoopSmokeTests(unittest.TestCase):
         self.assertEqual(result.states_at_sample.shape[1], 17)
         self.assertEqual(result.final_state.size, 17)
         self.assertGreater(float(result.final_state[16]), 0.0)
+        self.assertAlmostEqual(result.external_reservoir_transfer_ml, 5.8, places=4)
+        self.assertAlmostEqual(result.extended_mass_balance_error_ml, 0.0, places=3)
 
     def test_synthetic_full_loop_runs_with_applied_pwm_saturation(self):
         root = Path(__file__).resolve().parents[1]
@@ -139,6 +141,8 @@ class RealCVSSampledLoopSmokeTests(unittest.TestCase):
         np.testing.assert_allclose(result.terminal_voltage_v, 12.0 * result.pwm_command)
         self.assertTrue(np.all(result.true_pump_flow_lpm >= 2.0))
         self.assertTrue(np.all(result.true_pump_flow_lpm <= 6.0))
+        self.assertAlmostEqual(result.external_reservoir_transfer_ml, 29.0, places=4)
+        self.assertAlmostEqual(result.extended_mass_balance_error_ml, 0.0, places=3)
 
 
 if __name__ == "__main__":
