@@ -78,3 +78,21 @@ kernel and exercise the coupled ODE for Healthy and HF/Rest candidate states.
 The tests use synthetic motor/pump coefficients and verify mass conservation,
 finite states, active-set constraints, and the scenario-specific lower flow
 limit. They are integration regression tests, not paper-result validation.
+
+
+## Source-backed HF/Rest schedule check
+
+A 0.1-second integration from 65.0 to 65.1 s used the real CVS kernel,
+HF/Rest candidate state, the source-backed HF/Rest parameter schedule, and the
+-290 mL/s total-volume sink:
+
+- Solver success: yes.
+- Total volume: 5800.0 -> 5771.0 mL (expected change -29.0 mL).
+- Pump flow stayed within the configured 2.0–6.0 L/min range.
+- Synthetic pump parameters drove the flow to the 6 L/min upper event.
+
+A separate 10-second attempt from 60 to 70 s with the same synthetic pump/motor
+parameters failed near 69.5 s when the right-atrial storage state approached
+zero (about 2.77 mL). This is not a valid physiological run. It shows that
+source-backed scenario schedules are now wired, but actual motor/pump
+parameter identification is required before long scenario runs.

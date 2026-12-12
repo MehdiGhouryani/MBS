@@ -19,9 +19,11 @@
 - [x] Enforce 2.5–6 L/min pump-flow operating limits
 - [x] Sampled-data closed-loop runner
 - [x] Smoke-test coupling and sampled loop against actual V1.0.21 CVS kernel
+- [x] Port source-backed scenario schedules and total-volume ramp functions
+- [x] Add proportional external volume source/sink input to coupled ODE
 
 ## Batch 2 — Scientific parameterization
-- [ ] Identify motor, pump, torque, cannula and suction coefficients from traceable data
+- [ ] Identify motor, pump, torque, cannula and suction coefficients from traceable data; synthetic 10-second HF/Rest run currently collapses P_ra
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [ ] Recover ARX orders, delays, coefficients and Kalman matrices
 - [ ] Refine/quantify Figure 3 membership vertices

@@ -154,6 +154,7 @@ def coupled_rhs(
     parameters: CoupledParameters,
     terminal_voltage_v: float | Callable[[float, np.ndarray], float],
     scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
+    total_volume_rate_ml_s: float | Callable[[float], float] = 0.0,
 ) -> np.ndarray:
     """RHS for the 10-storage CVS + 3 valve + pump-flow + speed + current states."""
     if tuple(plant.storage_nodes) != STORAGE_NODES:
@@ -189,7 +190,22 @@ def coupled_rhs(
         d_valves.append(dq_valve)
 
     q_ml_s = q_lpm * (1000.0 / 60.0)
-    d_volumes = plant.volume_rhs(pressures, valve_flows, q_ml_s, active_scenario_parameters)
+    d_volumes = dict(plant.volume_rhs(pressures, valve_flows, q_ml_s, active_scenario_parameters))
+    external_rate = (
+        float(total_volume_rate_ml_s(float(t_s)))
+        if callable(total_volume_rate_ml_s)
+        else float(total_volume_rate_ml_s)
+    )
+    if not np.isfinite(external_rate):
+        raise CoupledModelError("total volume source/sink rate must be finite")
+    if external_rate != 0.0:
+        total_storage = float(sum(volumes.values()))
+        if not np.isfinite(total_storage) or total_storage <= 0.0:
+            raise CoupledModelError("total storage volume must be finite and positive")
+        # Proportional allocation is the explicit initialization assumption used
+        # by the V1.0.21 benchmark; it is not specified by the target paper.
+        for key in STORAGE_NODES:
+            d_volumes[key] += float(volumes[key]) / total_storage * external_rate
     d_q = hydraulic_flow_rhs_lpm_s(q_lpm, pressures["P_lv"], pressures["P_ao"], omega, parameters)
     if q_lpm <= parameters.pump_flow_min_lpm + 1e-9 and d_q < 0.0:
         d_q = 0.0
@@ -239,6 +255,7 @@ def integrate_coupled(
     terminal_voltage_v: float | Callable[[float, np.ndarray], float],
     t_eval: Sequence[float] | None = None,
     scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
+    total_volume_rate_ml_s: float | Callable[[float], float] = 0.0,
     method: str = "RK45",
     rtol: float = 1e-6,
     atol: float = 1e-8,
@@ -272,7 +289,7 @@ def integrate_coupled(
     while t < tf - 1e-12:
         sol = solve_ivp(
             lambda tau, state: coupled_rhs(
-                tau, state, plant, parameters, terminal_voltage_v, scenario_parameters
+                tau, state, plant, parameters, terminal_voltage_v, scenario_parameters, total_volume_rate_ml_s
             ),
             (t, tf), y, method=method,
             events=[spec[1] for spec in event_specs],

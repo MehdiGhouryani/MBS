@@ -1,0 +1,46 @@
+import unittest
+
+from mbs.scenarios import (
+    reference_flow_lpm, scenario_protocol, scenario_total_volume_rate_ml_s,
+)
+
+
+class TargetScenarioScheduleTests(unittest.TestCase):
+    def test_rest_protocol_ramps_volume_and_reference(self):
+        before = scenario_protocol(59.0, "rest")
+        middle = scenario_protocol(65.0, "rest")
+        after = scenario_protocol(71.0, "rest")
+        self.assertEqual(before["ramp_fraction"], 0.0)
+        self.assertAlmostEqual(middle["ramp_fraction"], 0.5)
+        self.assertEqual(after["ramp_fraction"], 1.0)
+        self.assertAlmostEqual(middle["V_total_ml"], 4350.0)
+        self.assertAlmostEqual(middle["reference_mean_lpm"], 3.25)
+        self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "rest"), -290.0)
+
+    def test_constant_speed_scenario_disables_controller_and_removes_30_ml_s(self):
+        protocol = scenario_protocol(65.0, "constant_speed")
+        self.assertFalse(protocol["control_enabled"])
+        self.assertAlmostEqual(protocol["V_total_ml"], 5650.0)
+        self.assertIsNone(reference_flow_lpm(65.0, "constant_speed"))
+        self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "constant_speed"), -30.0)
+
+    def test_exercise_contractility_resistance_and_reference_ramp(self):
+        protocol = scenario_protocol(65.0, "exercise")
+        self.assertAlmostEqual(protocol["Ees_lv"], 0.781)
+        self.assertAlmostEqual(protocol["Ees_rv"], 0.583)
+        self.assertAlmostEqual(protocol["R_sa"], 0.8325)
+        self.assertAlmostEqual(protocol["reference_mean_lpm"], 2.75)
+        methods_qr = reference_flow_lpm(65.0, "exercise", "methods")
+        results_qr = reference_flow_lpm(65.0, "exercise", "results_text")
+        self.assertNotAlmostEqual(methods_qr, results_qr)
+
+    def test_healthy_reference_uses_published_baseline_mean_and_period(self):
+        self.assertAlmostEqual(reference_flow_lpm(0.0, "healthy"), 4.5)
+
+    def test_hf_scenario_aliases_are_supported(self):
+        self.assertAlmostEqual(scenario_protocol(65.0, "hf_rest")["reference_mean_lpm"], 3.25)
+        self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "hf_rest"), -290.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

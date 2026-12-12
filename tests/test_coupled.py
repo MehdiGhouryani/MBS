@@ -150,6 +150,23 @@ class CoupledSystemTests(unittest.TestCase):
         self.assertGreaterEqual(float(np.min(result.y[10])), -1e-12)
         self.assertTrue(any(event[1] == "valve:LA_TO_LV" for event in result.events))
 
+    def test_external_volume_sink_is_distributed_proportionally(self):
+        y0 = initial_state()
+        derivative = coupled_rhs(
+            65.0, y0, FakeCVSPlant(), synthetic_parameters(),
+            terminal_voltage_v=1.0, total_volume_rate_ml_s=-30.0,
+        )
+        self.assertAlmostEqual(float(np.sum(derivative[:10])), -30.0, places=8)
+
+    def test_time_varying_external_volume_sink_uses_current_time(self):
+        y0 = initial_state()
+        derivative = coupled_rhs(
+            65.0, y0, FakeCVSPlant(), synthetic_parameters(),
+            terminal_voltage_v=1.0,
+            total_volume_rate_ml_s=lambda t: -290.0 if 60.0 <= t <= 70.0 else 0.0,
+        )
+        self.assertAlmostEqual(float(np.sum(derivative[:10])), -290.0, places=8)
+
     def test_unidentified_physical_parameters_are_required(self):
         with self.assertRaises(TypeError):
             CoupledParameters()  # type: ignore[call-arg]

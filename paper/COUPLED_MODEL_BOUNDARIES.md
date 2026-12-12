@@ -44,3 +44,18 @@ synthetic motor/pump parameters. The sampled closed-loop runner has also been
 executed against that kernel, but its estimator coefficients and voltage map
 were synthetic. This is software integration evidence, not physiological
 validation or a reproduction of the paper's results.
+
+
+## Scenario volume source/sink
+
+The coupled RHS accepts an explicit total-volume rate in mL/s. The archived
+V1.0.21 scenario schedule supplies -30 mL/s for the 300 mL constant-speed
+volume reduction and -290 mL/s for the 5800 -> 2900 mL HF/Rest reduction
+during 60–70 s. The rate is distributed proportionally across the ten storage
+volumes, matching the documented V1.0.21 benchmark assumption. The target paper
+does not specify how removed volume is allocated among compartments; this
+remains a modelling assumption, not a physiological mechanism.
+
+Scenario parameter and Qr providers are exposed in src/mbs/scenarios.py. The
+exercise reference mean supports both the Section 2.5 interpretation (2.5 ->
+3.0 L/min) and the results-text alternative (3.0 -> 3.0 L/min).

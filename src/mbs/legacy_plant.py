@@ -12,7 +12,7 @@ EXPECTED_SOURCE_SHA256 = "1ce938e851034e12d08427e36c3c1c4b3fa89de41e5e73ae5fa89f
 
 
 @lru_cache(maxsize=1)
-def load_target_plant_class():
+def load_target_plant_module():
     root = Path(__file__).resolve().parents[2]
     archive = root / "legacy" / "MBS_TARGET_PLANT_V1_0_15.py.gz"
     source = gzip.decompress(archive.read_bytes())
@@ -24,7 +24,11 @@ def load_target_plant_class():
     module.__file__ = str(archive)
     sys.modules[name] = module
     exec(compile(source.decode("utf-8"), module.__file__, "exec"), module.__dict__)
-    return module.TargetPlant10Storage2Algebraic
+    return module
+
+
+def load_target_plant_class():
+    return load_target_plant_module().TargetPlant10Storage2Algebraic
 
 
 def load_target_plant():

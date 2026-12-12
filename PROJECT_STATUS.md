@@ -21,7 +21,9 @@ Last updated: 2026-12-12
 - Figure 2 Fuzzy-PI signal scaling (Ki*error, Kp*delta-error) and Eq. (12) PWM accumulation.
 - 16-state CVS–motor–pump ODE interface with L/min to mL/s conversion.
 - Event-based one-way valve closure and configurable pump-flow limits (default 2.5–6 L/min from methods).
-- Sampled-data loop joining estimator, controller, voltage map, and coupled ODE.
+- Source-backed Healthy / Constant-Speed / HF-Rest / HF-Exercise schedules and sinusoidal Qr reference.
+- External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
+- Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
 - 30 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
@@ -37,6 +39,9 @@ estimator coefficients and PWM-to-voltage map were deliberately synthetic;
 therefore this is a wiring test, not physiological validation.
 
 ## Remaining scientific gaps
+
+A 0.1-second HF/Rest schedule integration against the real CVS kernel applied the expected -29 mL volume change. A 10-second run using synthetic pump/motor parameters failed near 69.5 s as right-atrial storage approached zero; this is a warning that the synthetic actuator parameters are not suitable for a full physiological run, not a paper-reproduction result.
+
 
 1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported; the standalone CVS plant kernel is now archived in compressed, SHA-verified form.
 2. Motor, pump, torque, cannula and suction parameters still need traceable identification.

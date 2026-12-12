@@ -52,6 +52,7 @@ def simulate_sampled_closed_loop(
     t_span: tuple[float, float],
     sample_period_s: float,
     scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
+    total_volume_rate_ml_s: float | Callable[[float], float] = 0.0,
     method: str = "RK45",
     rtol: float = 1e-6,
     atol: float = 1e-8,
@@ -110,6 +111,7 @@ def simulate_sampled_closed_loop(
             plant, physical_parameters, y, (t, t_next),
             terminal_voltage_v=voltage,
             scenario_parameters=scenario_parameters,
+            total_volume_rate_ml_s=total_volume_rate_ml_s,
             method=method, rtol=rtol, atol=atol,
         )
         nfev += int(sol.nfev)
