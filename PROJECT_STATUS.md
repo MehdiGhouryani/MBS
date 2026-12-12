@@ -14,6 +14,7 @@ Last updated: 2026-12-12
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
 Full source and transition audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
+Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
 
 ## Latest validated code and CI
 
@@ -70,7 +71,8 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 - V1.0.18 retained a Healthy LV peak warning (~420 mmHg) and a nearly flat aortic pressure waveform.
 - V1.0.20's Table 4 mean/peak sensitivity Jacobians had rank 9/14, with at least five unresolved directions. Its expanded 39-feature Jacobian was formally full rank but very ill-conditioned (condition number ~2.58e8). R_pa and R_pu were not separately identifiable from the available outputs.
 - V1.0.21's 199/199 QA validates packaging, evidence and objective contracts; it does not rerun all 84 finite-difference integrations or all three 60-second simulations.
-- The original model's total blood volume Vtotal is treated as a parameter in related CVS work. A unique dynamic allocation of the target 50% volume reduction across storage compartments is not specified. MBS's proportional sink is an explicit engineering assumption.
+- Lim et al. (2010/2012) treat Vtotal as a CVS model parameter and document dependencies with unstressed-volume parameters. The target 2022 paper does not specify compartment-wise allocation of its Vtotal changes. MBS's proportional external sink is therefore an engineering approximation, not a confirmed reproduction of the source model. See paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
+- Existing Healthy and HF/Rest periodic-state fixtures are not certified transition initial states. The HF/Rest fixture is at 2.0 L/min while the paper's transition begins from a 4.5 L/min reference mean; no HF/Exercise candidate is currently stored.
 
 ## Current transition and loop diagnostics
 
@@ -87,7 +89,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 5. Kalman Q/R/Kf and the continuous/discrete Riccati formulation mismatch.
 6. Exact FIS membership vertices and Kp/Ki placement relative to fuzzification.
 7. Target Qr signal semantics, clipping, phase precision and minimum-flow inconsistencies.
-8. Source-grounded implementation of the time-varying total-blood-volume reduction.
+8. Source-grounded implementation of the time-varying total-blood-volume reduction, including the Vtotal/unstressed-volume mapping and a mass-consistent parameter transition.
 9. Quantitative Figure 6/7 waveform extraction with uncertainty and a defined Table 4 statistic convention.
 10. Identify or justify target-human suction threshold and dynamic suction coefficients before enabling the related-source 17-state extension in target-paper comparisons.
 
