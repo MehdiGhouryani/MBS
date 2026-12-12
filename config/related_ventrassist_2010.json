@@ -1,0 +1,34 @@
+{
+  "source": {
+    "title": "Parameter-Optimized Model of Cardiovascular-Rotary Blood Pump Interactions",
+    "authors": "Lim, Dokos, Cloherty, Salamonsen, Mason, Reizes, Lovell",
+    "year": 2010,
+    "doi": "10.1109/TBME.2009.2031629",
+    "role": "RELATED_VENTRASSIST_PIG_MODEL_NOT_TARGET_2022_PATIENT_PARAMETERS"
+  },
+  "healthy_cvs_values_matching_target_table_3": {
+    "heart_period_s": 0.8,
+    "total_blood_volume_ml": 5300,
+    "Ees_lv_mmHg_per_ml": 3.54,
+    "Ees_rv_mmHg_per_ml": 1.75,
+    "R_sa_mmHg_s_per_ml": 0.740
+  },
+  "pig_cannula_parameters": {
+    "k_R_mmHg_s2_per_ml2": 0.006,
+    "total_cannula_inertance_mmHg_s2_per_ml": 0.054,
+    "pig_1_and_pig_2": true
+  },
+  "suction_parameters": {
+    "k_s1_as_table_unit_s_per_ml": 0.5,
+    "k_s1_pressure_unit_note": "Equation (9) requires R_suc units of mmHg*s/mL; table image unit is low-resolution and must be checked against the publisher PDF.",
+    "k_s2_per_ml": -1.3,
+    "time_constant_s": 0.05,
+    "threshold_volume": "V_th is LV volume at which end-systolic LV pressure equals 5 mmHg; numeric V_th is not reported in Table I."
+  },
+  "equations": {
+    "cannula": "R_in + R_out = k_R * Q_p; pressure drop = k_R * Q_p^2 for forward flow",
+    "suction_steady_state": "R_suc_inf = k_s1 * exp(k_s2 * (V_lv - V_th)) when V_lv < V_th, else 0",
+    "suction_dynamics": "dR_suc/dt = (R_suc_inf - R_suc) / tau_Rsuc"
+  },
+  "transfer_policy": "Related-source baseline only. Do not silently apply pig-specific coefficients or unknown V_th as target 2022 human parameters."
+}

@@ -25,7 +25,11 @@ Last updated: 2026-12-12
 - Scenario schedules ported from the selected V1.0.15 CVS kernel in the V1.0.21 snapshot; sinusoidal Qr reference exposed explicitly.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 54 local tests are now included, with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
+- 54 local tests are currently passing in CI;  with the digitization transform assertions using numerical tolerances appropriate for floating-point least-squares calibration. GitHub Actions checks evidence validation and unit tests.
+
+## Related VentrAssist pump evidence recovered
+
+Lim et al. (2010) Table I reports VentrAssist cannula and suction-model parameters for two pig experiments: k_R=0.006 mmHg·s²/mL², total cannula inertance L_f=0.054 mmHg·s²/mL, k_s1=0.5, k_s2=-1.3 mL⁻¹, and suction time constant 0.05 s. The same table's healthy baseline values (V_total=5300 mL, Ees,LV=3.54, Ees,RV=1.75, R_sa=0.740) match the 2022 target paper's Table 3. These are stored as a related-source baseline, not silently promoted to target-patient parameters. The suction equation and its first-order dynamics are implemented as standalone, opt-in functions; the unknown threshold volume remains explicit.
 
 ## Verified integration evidence
 
@@ -59,6 +63,7 @@ SHA-verified form.
 10. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
 11. The literal Qr amplitude of 4 L/min yields mathematical envelopes of -2 to 6 L/min for final HF/Rest and -1 to 7 L/min for final HF/Exercise, extending below zero and beyond the stated 2.5–6 L/min pump range. This is flagged, not clipped or silently changed.
 12. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
+13. The 2010 VentrAssist suction/cannula parameter set is a pig-model reference. The target paper's exact patient-specific cannula and suction parameter transfer remains unverified.
 
 ## Figure digitization tooling
 

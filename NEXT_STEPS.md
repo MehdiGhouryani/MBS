@@ -23,7 +23,8 @@
 - [x] Add proportional external volume source/sink input to coupled ODE
 
 ## Batch 2 — Scientific parameterization
-- [ ] Identify motor, pump, torque, cannula and suction coefficients from traceable data; synthetic 10-second HF/Rest run currently collapses P_ra
+- [x] Recover related 2010 VentrAssist cannula/suction equations and pig parameter values as an opt-in reference profile
+- [ ] Identify target 2022 motor, pump, torque, cannula and suction coefficients; synthetic 10-second HF/Rest run currently collapses P_ra
 - [ ] Resolve literal Qr amplitude 4 L/min versus the resulting infeasible reference envelope and Figure 6/7 waveform evidence
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [ ] Recover ARX orders, delays, coefficients, state matrices and Kalman noise covariances from the 2013/2015 estimator sources; then derive target Kf with the steady-state Riccati solver

@@ -1,0 +1,87 @@
+"""Related VentrAssist cannula and suction equations from Lim et al. (2010).
+
+These functions are deliberately separate from the target 2022 pump equations.
+Published pig-model coefficients are accepted as explicit arguments; no
+patient-specific target values or LV suction threshold volume are guessed.
+"""
+from __future__ import annotations
+
+import math
+
+
+class RelatedPumpModelError(ValueError):
+    """Invalid input for a related-source pump/cannula model."""
+
+
+def _finite(name: str, value: float) -> float:
+    value = float(value)
+    if not math.isfinite(value):
+        raise RelatedPumpModelError(f"{name} must be finite")
+    return value
+
+
+def cannula_pressure_drop_mm_hg(
+    flow_ml_s: float,
+    k_r_mm_hg_s2_per_ml2: float,
+) -> float:
+    """Return the flow-dependent cannula drop k_R * Q * |Q| (mmHg).
+
+    For forward flow this is exactly Eq. (7) in Lim et al. (2010), where
+    R_in + R_out = k_R * Q_p and the pressure drop is R_total * Q_p.
+    """
+    flow = _finite("flow_ml_s", flow_ml_s)
+    coefficient = _finite("k_r_mm_hg_s2_per_ml2", k_r_mm_hg_s2_per_ml2)
+    if coefficient < 0.0:
+        raise RelatedPumpModelError("k_R must be non-negative")
+    return coefficient * flow * abs(flow)
+
+
+def suction_resistance_steady_state_mm_hg_s_per_ml(
+    lv_volume_ml: float,
+    threshold_volume_ml: float,
+    k_s1_mm_hg_s_per_ml: float,
+    k_s2_per_ml: float,
+) -> float:
+    """Return Eq. (9): exponential suction resistance below V_th, else zero."""
+    volume = _finite("lv_volume_ml", lv_volume_ml)
+    threshold = _finite("threshold_volume_ml", threshold_volume_ml)
+    k_s1 = _finite("k_s1_mm_hg_s_per_ml", k_s1_mm_hg_s_per_ml)
+    k_s2 = _finite("k_s2_per_ml", k_s2_per_ml)
+    if volume <= 0.0 or threshold <= 0.0:
+        raise RelatedPumpModelError("LV and threshold volumes must be positive")
+    if k_s1 < 0.0:
+        raise RelatedPumpModelError("k_s1 must be non-negative")
+    if volume >= threshold or k_s1 == 0.0:
+        return 0.0
+    exponent = k_s2 * (volume - threshold)
+    try:
+        result = k_s1 * math.exp(exponent)
+    except OverflowError as exc:
+        raise RelatedPumpModelError("suction resistance overflowed") from exc
+    if not math.isfinite(result):
+        raise RelatedPumpModelError("suction resistance must be finite")
+    return result
+
+
+def suction_resistance_rhs(
+    suction_resistance_mm_hg_s_per_ml: float,
+    lv_volume_ml: float,
+    threshold_volume_ml: float,
+    k_s1_mm_hg_s_per_ml: float,
+    k_s2_per_ml: float,
+    time_constant_s: float,
+) -> float:
+    """Return Eq. (10): dR_suc/dt = (R_suc,infinity - R_suc)/tau."""
+    current = _finite(
+        "suction_resistance_mm_hg_s_per_ml",
+        suction_resistance_mm_hg_s_per_ml,
+    )
+    tau = _finite("time_constant_s", time_constant_s)
+    if current < 0.0:
+        raise RelatedPumpModelError("suction resistance must be non-negative")
+    if tau <= 0.0:
+        raise RelatedPumpModelError("time constant must be positive")
+    target = suction_resistance_steady_state_mm_hg_s_per_ml(
+        lv_volume_ml, threshold_volume_ml, k_s1_mm_hg_s_per_ml, k_s2_per_ml
+    )
+    return (target - current) / tau

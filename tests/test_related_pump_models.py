@@ -1,0 +1,62 @@
+import math
+import unittest
+
+from mbs.related_pump_models import (
+    RelatedPumpModelError,
+    cannula_pressure_drop_mm_hg,
+    suction_resistance_rhs,
+    suction_resistance_steady_state_mm_hg_s_per_ml,
+)
+
+
+class RelatedVentrAssistPumpModelTests(unittest.TestCase):
+    # Lim et al. (2010) pig-model parameters; not target 2022 defaults.
+    K_R = 0.006
+    K_S1 = 0.5
+    K_S2 = -1.3
+    TAU = 0.05
+
+    def test_cannula_pressure_drop_uses_published_flow_dependent_resistance(self):
+        self.assertAlmostEqual(cannula_pressure_drop_mm_hg(50.0, self.K_R), 15.0)
+        self.assertAlmostEqual(cannula_pressure_drop_mm_hg(0.0, self.K_R), 0.0)
+        self.assertAlmostEqual(cannula_pressure_drop_mm_hg(-50.0, self.K_R), -15.0)
+
+    def test_suction_resistance_is_zero_at_and_above_threshold(self):
+        self.assertEqual(
+            suction_resistance_steady_state_mm_hg_s_per_ml(
+                100.0, 100.0, self.K_S1, self.K_S2
+            ),
+            0.0,
+        )
+        self.assertEqual(
+            suction_resistance_steady_state_mm_hg_s_per_ml(
+                110.0, 100.0, self.K_S1, self.K_S2
+            ),
+            0.0,
+        )
+
+    def test_suction_resistance_increases_exponentially_below_threshold(self):
+        value = suction_resistance_steady_state_mm_hg_s_per_ml(
+            99.0, 100.0, self.K_S1, self.K_S2
+        )
+        self.assertAlmostEqual(value, 0.5 * math.exp(1.3), places=10)
+
+    def test_first_order_suction_resistance_dynamics(self):
+        derivative = suction_resistance_rhs(
+            0.0, 99.0, 100.0, self.K_S1, self.K_S2, self.TAU
+        )
+        self.assertAlmostEqual(derivative, 10.0 * math.exp(1.3), places=8)
+
+    def test_invalid_threshold_and_time_constant_are_rejected(self):
+        with self.assertRaises(RelatedPumpModelError):
+            suction_resistance_steady_state_mm_hg_s_per_ml(
+                99.0, 0.0, self.K_S1, self.K_S2
+            )
+        with self.assertRaises(RelatedPumpModelError):
+            suction_resistance_rhs(
+                0.0, 99.0, 100.0, self.K_S1, self.K_S2, 0.0
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
