@@ -174,6 +174,7 @@ class SampledClosedLoopTests(unittest.TestCase):
             t_span=(0.0, 0.1),
             sample_period_s=0.1,
             total_volume_rate_ml_s=-3.0,
+            max_step_s=0.005,
         )
         self.assertFalse(result.success)
         self.assertGreater(result.final_time_s, 0.0)
