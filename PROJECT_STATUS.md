@@ -38,7 +38,7 @@ therefore this is a wiring test, not physiological validation.
 
 ## Remaining scientific gaps
 
-1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported into this repository.
+1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported; the standalone CVS plant kernel is now archived in compressed, SHA-verified form.
 2. Motor, pump, torque, cannula and suction parameters still need traceable identification.
 3. The target ARX orders, delays, coefficients, sampling interval, and A/B/C/Kf matrices are unpublished.
 4. Figure 3 membership vertices are visually approximated; uncertainty is not quantified.

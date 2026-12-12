@@ -67,3 +67,14 @@ However, Section 3.2 and Table 4 report 2.0 L/min for HF/Rest. MBS therefore
 keeps the lower limit configurable: use 2.0 L/min when reproducing the
 reported HF/Rest result, while preserving the 2.5 L/min methods setting as a
 separate protocol interpretation. This discrepancy is unresolved in the paper.
+
+
+
+## CI regression coverage
+
+The standalone V1.0.15 CVS kernel is now included in the repository as a
+compressed, SHA-verified legacy source file. Two CI tests instantiate this real
+kernel and exercise the coupled ODE for Healthy and HF/Rest candidate states.
+The tests use synthetic motor/pump coefficients and verify mass conservation,
+finite states, active-set constraints, and the scenario-specific lower flow
+limit. They are integration regression tests, not paper-result validation.

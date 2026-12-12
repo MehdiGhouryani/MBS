@@ -1,0 +1,79 @@
+import json
+import math
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from mbs.coupled import CoupledParameters, integrate_coupled, pack_state
+from mbs.legacy_plant import load_target_plant
+from mbs.pump_motor import (
+    MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def physical_parameters(min_flow=2.5):
+    return CoupledParameters(
+        motor_electrical=MotorElectricalParameters(0.01, 1.0, 0.1),
+        motor_mechanical=MotorMechanicalParameters(0.01, 0.0, 0.0, 0.0, 0.0),
+        pump_head=PumpHeadParameters(1.0, -0.001, 0.001),
+        torque_constant_nm_per_a=0.01,
+        cannula_resistance_coefficient=0.0005,
+        cannula_inertance_mm_hg_s2_per_ml=0.1,
+        suction_resistance_mm_hg_s_per_ml=0.0,
+        pump_flow_min_lpm=min_flow,
+        pump_flow_max_lpm=6.0,
+    )
+
+
+def candidate(name):
+    data = json.loads((ROOT / "config/poincare_candidates_v1_0_19_smoke.json").read_text())
+    return next(s for s in data["scenarios"] if s["scenario"] == name)
+
+
+def make_state(scenario, speed_rpm, q_lpm):
+    item = candidate(scenario)
+    return pack_state(
+        item["periodic_state_candidate_volumes_ml"],
+        item["periodic_state_candidate_valve_flows_ml_s"],
+        q_lpm,
+        speed_rpm * 2.0 * math.pi / 60.0,
+        0.1,
+    )
+
+
+class RealCVSKernelTests(unittest.TestCase):
+    def test_healthy_coupled_integration_conserves_volume_and_respects_limits(self):
+        plant = load_target_plant()
+        y0 = make_state("healthy", 3000.0, 5.5)
+        result = integrate_coupled(
+            plant, physical_parameters(2.5), y0,
+            (0.0, 0.1), terminal_voltage_v=4.0,
+            t_eval=np.linspace(0.0, 0.1, 21),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertTrue(np.all(np.isfinite(result.y)))
+        self.assertAlmostEqual(float(np.sum(result.y[:10, -1])), float(np.sum(y0[:10])), places=7)
+        self.assertGreaterEqual(float(np.min(result.y[13])), 2.5 - 1e-8)
+        self.assertLessEqual(float(np.max(result.y[13])), 6.0 + 1e-8)
+        self.assertGreaterEqual(float(np.min(result.y[10:13])), -1e-12)
+
+    def test_hf_rest_can_use_reported_2_lpm_lower_bound(self):
+        plant = load_target_plant()
+        y0 = make_state("hf_rest", 2100.0, 2.0)
+        result = integrate_coupled(
+            plant, physical_parameters(2.0), y0,
+            (0.0, 0.1), terminal_voltage_v=4.0,
+            t_eval=np.linspace(0.0, 0.1, 21),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertTrue(np.all(np.isfinite(result.y)))
+        self.assertAlmostEqual(float(np.sum(result.y[:10, -1])), float(np.sum(y0[:10])), places=7)
+        self.assertGreaterEqual(float(np.min(result.y[13])), 2.0 - 1e-8)
+        self.assertLessEqual(float(np.max(result.y[13])), 6.0 + 1e-8)
+
+
+if __name__ == "__main__":
+    unittest.main()

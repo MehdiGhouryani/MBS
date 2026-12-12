@@ -1,24 +1,16 @@
-# Snapshot provenance — MBS V1.0.21
+# Archived V1.0.21 CVS kernel
 
-The original portable archive supplied for this project contained 12 top-level entries:
+The original standalone CVS plant module is stored as gzip to keep the repository
+compact. The loader in src/mbs/legacy_plant.py decompresses it and verifies the
+uncompressed SHA-256 before importing.
 
-- `MBS_V1_0_21_CORE.zip` (92 files)
-- `MBS_V1_0_21_KAGGLE_SELF_CONTAINED.ipynb`
-- `MBS_V1_0_21_EVIDENCE_QA.json`
-- `MBS_V1_0_21_OBJECTIVE_READINESS.json`
-- `MBS_V1_0_21_PACKAGE_QA.json`
-- `MBS_V1_0_21_PAPER_EVIDENCE.csv`
-- `MBS_V1_0_21_SOURCE_CONFLICTS.csv`
-- `MBS_V1_0_21_TECHNICAL_REPORT_FA.md`
-- `MBS_V1_0_21_EXECUTION_REPORT_FA.md`
-- `PORTABLE_MANIFEST.json`
-- `README_FA.md`
-- `SHA256SUMS.txt`
+- Original file: MBS_TARGET_PLANT_V1_0_15.py
+- Original size: 58,352 bytes
+- Original SHA-256: 1ce938e851034e12d08427e36c3c1c4b3fa89de41e5e73ae5fa89f9d245c90b3
+- Gzip size: 16,561 bytes
+- Gzip SHA-256: b328539ae04098566fcaf1cf8e3a06ff9f8ada00c98ca0b1ea30937e4a7afe21
 
-The source Core includes Plant, time-domain integration, topology audits, periodic initial-state analysis, multi-scenario identifiability, paper-evidence objective utilities, scripts, tests, configuration, and archived reports.
-
-## Transfer state
-
-The archive has been inspected and its package QA has been executed locally in this session (199/199 PASS). The source snapshot has **not yet been committed byte-for-byte into this repository**. Do not treat the repository bootstrap as a complete code migration.
-
-The next migration action is to add the source modules, configs, tests, reports and the self-contained Kaggle notebook while preserving their original checksums. Then rerun the package tests from the repository checkout.
+This is a selected kernel import, not the complete 92-file V1.0.21 Core package.
+The initial-state JSON is a smoke-test fixture derived from the V1.0.19 Poincare
+candidate report; it is not a paper-published initial state. All motor/pump
+parameters in the real-kernel tests are synthetic software fixtures.

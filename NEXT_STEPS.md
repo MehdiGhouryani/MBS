@@ -4,7 +4,8 @@
 - [x] Verify V1.0.21 portable manifest (10/10)
 - [x] Re-run package QA (199/199)
 - [x] Execute the original self-contained V1.0.21 Notebook locally end-to-end
-- [ ] Import the full V1.0.21 source snapshot and self-contained Notebook into MBS
+- [x] Import the standalone V1.0.21 CVS plant kernel in compressed, SHA-verified form
+- [ ] Import the remaining V1.0.21 source files and self-contained Notebook into MBS
 - [ ] Confirm the Notebook in a Kaggle runtime
 
 ## Batch 1 — Model and control foundations

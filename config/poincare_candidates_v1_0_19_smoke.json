@@ -1,0 +1,38 @@
+{
+  "scenarios": [
+    {
+      "scenario": "healthy",
+      "total_volume_target_ml": 5300.0,
+      "pump_flow_lpm": 5.5,
+      "periodic_state_candidate_volumes_ml": {
+        "P_pu": 709.3567265458022, "P_pa": 300.95071259390903,
+        "P_la": 173.33248412718274, "P_lv": 181.54393304403274,
+        "P_rv": 89.83573339936414, "P_ra": 121.52175555652987,
+        "P_ao": 328.5092404801359, "P_sa": 457.4576455894686,
+        "P_sv": 2582.42611407815, "P_vc": 355.06565459323303
+      },
+      "periodic_state_candidate_valve_flows_ml_s": {
+        "LA_TO_LV": 74.37282525462518,
+        "RA_TO_RV": 32.85331772092698,
+        "RV_TO_PA": 0.0
+      }
+    },
+    {
+      "scenario": "hf_rest",
+      "total_volume_target_ml": 5800.0,
+      "pump_flow_lpm": 2.0,
+      "periodic_state_candidate_volumes_ml": {
+        "P_pu": 799.0798797407163, "P_pa": 290.16190437266147,
+        "P_la": 179.57429746903006, "P_lv": 186.69052399633986,
+        "P_rv": 114.11734800103638, "P_ra": 147.57658563720457,
+        "P_ao": 273.59346215914627, "P_sa": 369.27177055756897,
+        "P_sv": 2912.668447419069, "P_vc": 527.2657806431699
+      },
+      "periodic_state_candidate_valve_flows_ml_s": {
+        "LA_TO_LV": 27.03998687875974,
+        "RA_TO_RV": 1.8918493294570458,
+        "RV_TO_PA": 0.0
+      }
+    }
+  ]
+}
