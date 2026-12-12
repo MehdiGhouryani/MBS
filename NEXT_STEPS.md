@@ -9,6 +9,8 @@
 - [ ] Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout; the GitHub runner is already committed.
 - [ ] Confirm the Notebook in a real Kaggle runtime; local execution is not Kaggle confirmation.
 
+- [x] Verify the user-supplied self-contained V1.0.21 Notebook: embedded 90-file Core manifest 90/90, payload SHA-256 valid, and local package QA 199/199 (reports/V1_0_21_UPLOADED_NOTEBOOK_VERIFICATION.md).
+
 ## Batch 1 — Coupled integration and numerical diagnostics
 - [x] Implement the 16-state CVS–motor–pump interface.
 - [x] Add valve and pump-flow active-set handling.
