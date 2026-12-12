@@ -99,6 +99,7 @@ class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
             initial_state,
             period_s=0.8,
             terminal_voltage_v=3.0,
+            expected_total_volume_ml=5800.0,
             scenario_parameters=scenario_parameter_provider("hf_exercise"),
             max_cycles=120,
             max_step_s=0.005,
