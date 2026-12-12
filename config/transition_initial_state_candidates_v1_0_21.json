@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "source_release": "MBS_V1_0_21_KAGGLE_SELF_CONTAINED",
+  "date": "2026-12-12",
+  "status": "PROVISIONAL_CVS_ONLY_PRETRANSITION_CANDIDATES",
+  "method": "Poincare fixed-point iteration of the selected V1.0.15 CVS kernel with constant prescribed pump flow; scenario HF parameters and V_total=5800 mL.",
+  "important_limitations": [
+    "These are CVS-only periodic states: the pump flow is prescribed and rotor speed, motor current, pump/cannula dynamics, estimator and controller are not part of the Poincare state.",
+    "Qp is set equal to the Section 2.5 pre-transition Qr mean (HF/Rest 4.5 L/min; HF/Exercise 2.5 L/min) as an explicit operating-point proxy. The paper does not establish that actual Qp equals Qr mean.",
+    "The printed Qr amplitude of 4 L/min produces waveforms outside the stated 2.5-6 L/min pump range. The paper does not specify clipping; no clipping has been invented here.",
+    "These states are not paper-published initial compartment volumes and are not full coupled-system initial states.",
+    "The Constant Speed protocol still requires a separate coupled baseline with a source-grounded fixed rotor-speed operating point."
+  ],
+  "scenarios": {
+    "hf_rest_pretransition_proxy": {
+      "status": "CONVERGED",
+      "V_total_ml": 5800.0,
+      "Ees_lv_mmHg_per_ml": 0.71,
+      "Ees_rv_mmHg_per_ml": 0.53,
+      "R_sa_mmHg_s_per_ml": 1.11,
+      "prescribed_Qp_lpm_proxy": 4.5,
+      "poincare_cycles": 39,
+      "period_s": 0.8,
+      "max_volume_delta_per_cycle_ml": 0.04339477694344396,
+      "max_valve_flow_delta_per_cycle_ml_s": 0.02477192254605498,
+      "total_volume_final_ml": 5800.00000011838,
+      "mass_error_ml": 1.1837983038276434e-7,
+      "minimum_final_compartment_volume_ml": 132.70352529677996,
+      "phase_zero_pressures_mmHg": {
+        "P_la": 13.764734800664456,
+        "P_ao": 116.02870527950381,
+        "P_lv": 13.381490590323235,
+        "P_ra": 12.66465848696843,
+        "P_rv": 12.712998141802247,
+        "P_pa": 21.1462286104383,
+        "P_pu": 14.145150823883355,
+        "P_sa": 101.79023946122003,
+        "P_sv": 14.174742784803318,
+        "P_vc": 13.18992539766169
+      },
+      "compartment_volumes_ml": {
+        "P_pu": 486.01877059708386,
+        "P_pa": 232.64485740292199,
+        "P_la": 154.0375029656915,
+        "P_lv": 148.53437614603774,
+        "P_rv": 132.70352529677996,
+        "P_ra": 150.82732128757903,
+        "P_ao": 346.78588159937976,
+        "P_sa": 506.14875530059464,
+        "P_sv": 3066.464829600255,
+        "P_vc": 575.8341799220564
+      },
+      "valve_flows_ml_s": {
+        "LA_TO_LV": 56.95753692728039,
+        "RA_TO_RV": 19.23550907412714,
+        "RV_TO_PA": 0.0
+      }
+    },
+    "hf_exercise_pretransition_proxy": {
+      "status": "CONVERGED",
+      "V_total_ml": 5800.0,
+      "Ees_lv_mmHg_per_ml": 0.71,
+      "Ees_rv_mmHg_per_ml": 0.53,
+      "R_sa_mmHg_s_per_ml": 1.11,
+      "prescribed_Qp_lpm_proxy": 2.5,
+      "poincare_cycles": 83,
+      "period_s": 0.8,
+      "max_volume_delta_per_cycle_ml": 0.046508363094176275,
+      "max_valve_flow_delta_per_cycle_ml_s": 0.00024843131680785113,
+      "total_volume_final_ml": 5799.999999996613,
+      "mass_error_ml": -3.3869582694023848e-9,
+      "minimum_final_compartment_volume_ml": 112.46651951601065,
+      "phase_zero_pressures_mmHg": {
+        "P_la": 28.310555444457236,
+        "P_ao": 47.37117083189192,
+        "P_lv": 27.85820792779188,
+        "P_ra": 11.332858790147334,
+        "P_rv": 11.287944169737994,
+        "P_pa": 32.33813377850143,
+        "P_pu": 28.487357031177922,
+        "P_sa": 39.30180867472625,
+        "P_sv": 12.021258683462888,
+        "P_vc": 11.464989115689512
+      },
+      "compartment_volumes_ml": {
+        "P_pu": 844.573925779448,
+        "P_pa": 307.2575585233429,
+        "P_la": 182.15556036168456,
+        "P_lv": 189.6117580603149,
+        "P_rv": 112.46651951601065,
+        "P_ra": 146.56109941312076,
+        "P_ao": 260.9639635398649,
+        "P_sa": 337.26110452628717,
+        "P_sv": 2900.812206420222,
+        "P_vc": 518.336303856317
+      },
+      "valve_flows_ml_s": {
+        "LA_TO_LV": 30.654430003186825,
+        "RA_TO_RV": 1.832207731740991,
+        "RV_TO_PA": 0.0
+      }
+    }
+  }
+}
