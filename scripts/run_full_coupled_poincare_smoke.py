@@ -20,13 +20,16 @@ from mbs.pump_motor import (
 from mbs.scenarios import scenario_parameter_provider
 
 
-def synthetic_smoke_parameters() -> CoupledParameters:
+def synthetic_smoke_parameters(scenario: str) -> CoupledParameters:
+    # The HF/Exercise fixture uses higher synthetic cannula loss to keep the
+    # lower-bound 2.5 L/min proxy stationary during this numerical smoke test.
+    exercise = scenario == "hf_exercise"
     return CoupledParameters(
         MotorElectricalParameters(0.01, 1.0, 0.01),
         MotorMechanicalParameters(0.01, 0.0, 0.0, 0.001, 0.0),
-        PumpHeadParameters(60.0, -0.001, 0.001),
+        PumpHeadParameters(20.0, -0.001, 0.0005) if exercise else PumpHeadParameters(60.0, -0.001, 0.001),
         torque_constant_nm_per_a=0.2,
-        cannula_resistance_coefficient=0.0005,
+        cannula_resistance_coefficient=0.02 if exercise else 0.0005,
         cannula_inertance_mm_hg_s2_per_ml=10000.0,
         suction_resistance_mm_hg_s_per_ml=0.0,
         pump_flow_min_lpm=2.5,
@@ -60,7 +63,7 @@ def main() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     plant = load_target_plant()
-    parameters = synthetic_smoke_parameters()
+    parameters_by_scenario = {scenario: synthetic_smoke_parameters(scenario) for scenario, _ in selected}
     failed = False
     for scenario, candidate_key in selected:
         candidate = data["scenarios"][candidate_key]
@@ -73,10 +76,11 @@ def main() -> int:
         )
         result = solve_periodic_coupled_state(
             plant,
-            parameters,
+            parameters_by_scenario[scenario],
             initial_state,
             period_s=float(candidate["period_s"]),
             terminal_voltage_v=3.0,
+            expected_total_volume_ml=5800.0,
             scenario_parameters=scenario_parameter_provider(scenario),
             max_cycles=args.max_cycles,
             max_step_s=0.005,
@@ -90,8 +94,8 @@ def main() -> int:
             "motor_electrical": {"k_emf_v_s_per_rad": 0.01, "resistance_ohm": 1.0, "inductance_h": 0.01},
             "motor_mechanical": {"inertia_kg_m2": 0.01, "a": 0.0, "b": 0.0, "c": 0.001, "d": 0.0},
             "torque_constant_nm_per_a": 0.2,
-            "pump_head": {"e": 60.0, "f": -0.001, "g": 0.001},
-            "cannula_resistance_coefficient": 0.0005,
+            "pump_head": ({"e": 20.0, "f": -0.001, "g": 0.0005} if scenario == "hf_exercise" else {"e": 60.0, "f": -0.001, "g": 0.001}),
+            "cannula_resistance_coefficient": (0.02 if scenario == "hf_exercise" else 0.0005),
             "cannula_inertance_mm_hg_s2_per_ml": 10000.0,
             "suction_resistance_mm_hg_s_per_ml": 0.0,
             "terminal_voltage_v": 3.0,
