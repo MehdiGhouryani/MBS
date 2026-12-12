@@ -14,10 +14,12 @@
 - [x] Implement explicit-parameter pump head equation (Eq. 3)
 - [x] Add domain and regression unit tests
 - [x] Add unit tests to GitHub Actions
+- [x] Record estimator architecture and Fuzzy-PI source evidence
 - [ ] Resolve parameter provenance / identification protocol
 - [ ] Couple pump flow dynamics to the CVS
 
 ## Batch 2 — Baseline stabilization
+- [ ] Import and checksum the complete V1.0.21 package and Notebook
 - [ ] Map modules, public APIs, configs and dependencies
 - [ ] Simplify version-suffixed duplication only where safe
 - [ ] Establish fast smoke tests
@@ -25,8 +27,9 @@
 
 ## Batch 3 — Closed-loop reconstruction
 - [ ] Hydraulic pump/cannula state
-- [ ] Sensorless estimator
-- [ ] Fuzzy-PI membership functions and rule base
+- [ ] Two-stage ARX/RLS estimator and Kalman realization
+- [ ] Digitize Figure 3 membership functions
+- [ ] Implement Mamdani inference and target Fuzzy-PI
 - [ ] PWM / motor / pump / CVS feedback loop
 
 ## Batch 4 — Final deliverable

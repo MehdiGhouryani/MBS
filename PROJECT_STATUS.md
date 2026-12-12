@@ -13,35 +13,41 @@ Last updated: 2026-12-12
 
 The V1.0.21 snapshot contains a 10-storage / 2-algebraic-node cardiovascular plant, 15 circuit branches, scenario and time-domain runners, Poincare initial-state tools, multi-scenario sensitivity analysis, 34 paper evidence anchors, and 8 source conflicts.
 
-## Current reconstruction gaps
-
-1. Pump flow in the baseline plant is prescribed; the full motor/pump dynamics are not coupled to the CVS.
-2. ARX/RLS and Kalman estimator coefficients are not published in the target paper and the complete estimator is not reconstructed.
-3. The complete Mamdani Fuzzy-PI membership functions and rule base are not yet connected to the physical loop.
-4. Table 4 pressure statistics are not explicitly defined by the paper.
-5. Full compartment initial volumes and raw waveforms are not available in the paper materials reviewed.
-6. Several motor/pump coefficients and estimator matrices are not numerically published.
-7. Figures 5–7 still require traceable digitization and uncertainty estimates.
-8. Source conflicts (including Qr amplitude and exercise reference-flow transcription) must remain explicit until resolved by evidence.
-
-## Work completed in the current repository
+## Repository implementation completed
 
 - Repository bootstrap and evidence-register validation.
 - Explicit-parameter implementations of motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3) in src/mbs/pump_motor.py.
-- Six unit tests covering the equation forms, input domains, finite outputs, and the absence of guessed defaults.
-- CI now runs the unit-test suite.
+- Six unit tests covering equation forms, input domains, finite outputs, and the absence of guessed defaults.
+- GitHub Actions runs evidence validation and the unit tests; latest run #9 succeeded.
+- Related estimator and Fuzzy-PI evidence recorded in paper/ESTIMATOR_AND_FUZZY_EVIDENCE.md.
 
-Important: the new motor/pump functions are component-level only. They are not yet connected to the cardiovascular ODE and do not constitute closed-loop reproduction.
+## Current reconstruction gaps
+
+1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported into this repository.
+2. Pump flow in the baseline plant is prescribed; motor/pump dynamics are not yet coupled to the CVS.
+3. The target paper says its estimator uses two ARX models and a Kalman state-estimator form, but numerical ARX coefficients and A/B/C/Kf matrices are not published.
+4. A related paper details a two-stage PWM -> rotor-speed pulsatility -> pump-flow ARX architecture with RLS; this is architectural cross-reference only, not the target Fuzzy-PI controller.
+5. The target Fuzzy-PI rule table is available, but exact membership-function vertices are not tabulated and require digitization from Figure 3.
+6. Table 4 pressure statistics are not explicitly defined by the paper.
+7. Full compartment initial volumes and raw waveforms are not available in the paper materials reviewed.
+8. Several motor/pump coefficients are not numerically published.
+9. Figures 5–7 still require traceable digitization and uncertainty estimates.
+10. Source conflicts (including Qr amplitude and exercise reference-flow transcription) must remain explicit until resolved by evidence.
+
+## Scientific interpretation
+
+The component-level motor/pump functions are tested but are not yet coupled to the cardiovascular ODE. The ARX/Fuzzy-PI evidence is clearer than before, but the estimator's numeric identification data and exact FLC membership vertices remain missing. Software test success is not scientific validation.
 
 ## Next steps
 
-1. Transfer the complete V1.0.21 source snapshot and re-run its 199 checks from the repository.
+1. Import the complete V1.0.21 source snapshot and Notebook; verify checksums and re-run all 199 package checks from the repository.
 2. Map and simplify the baseline module/API structure without changing validated behaviour.
-3. Establish a consistent SI/internal-unit boundary for the coupled pump/cannula model.
-4. Reconstruct the hydraulic flow state and couple it to the CVS.
-5. Reconstruct the estimator and Fuzzy-PI with traceable coefficient provenance.
-6. Reproduce the three paper scenarios and compare waveforms and reported metrics.
-7. Deliver a self-contained Kaggle notebook and validation report.
+3. Establish a consistent unit boundary for the coupled pump/cannula model.
+4. Couple the pump-flow state and motor dynamics to the CVS.
+5. Implement the two-stage ARX/RLS estimator as a generic explicit-parameter component; do not claim fitted target coefficients without data.
+6. Digitize Figure 3 membership functions with documented uncertainty and implement the target Mamdani rule table.
+7. Reproduce the three paper scenarios and compare waveforms and reported metrics.
+8. Deliver a self-contained Kaggle notebook and validation report.
 
 ## Completion standard
 
