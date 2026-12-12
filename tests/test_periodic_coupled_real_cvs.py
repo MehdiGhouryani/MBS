@@ -85,9 +85,9 @@ class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
         parameters = CoupledParameters(
             MotorElectricalParameters(0.01, 1.0, 0.01),
             MotorMechanicalParameters(0.01, 0.0, 0.0, 0.001, 0.0),
-            PumpHeadParameters(60.0, -0.001, 0.001),
+            PumpHeadParameters(20.0, -0.001, 0.0005),
             torque_constant_nm_per_a=0.2,
-            cannula_resistance_coefficient=0.0005,
+            cannula_resistance_coefficient=0.02,
             cannula_inertance_mm_hg_s2_per_ml=10000.0,
             suction_resistance_mm_hg_s_per_ml=0.0,
             pump_flow_min_lpm=2.5,
