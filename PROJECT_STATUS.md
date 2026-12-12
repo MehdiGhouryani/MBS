@@ -17,7 +17,7 @@ Full audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 
 ## Latest GitHub validation
 
-- Current main commit: 940b88a448de4de4fbd88e87c45c8341b898acf5.
+- Current main commit: ff50ad1871dc7e9d7b06f75f713bd4b759def0f1.
 - GitHub Actions: 77 tests PASS.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub reproduction runner Notebook: valid nbformat 4, four code cells, CI JSON validation PASS.
