@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from typing import Callable, Mapping, Sequence
 
 import numpy as np
-from scipy.integrate import solve_ivp
 
 from .coupled import (
     CVSPlant,
@@ -19,7 +18,7 @@ from .coupled import (
     CoupledModelError,
     STATE_SIZE,
     _unpack_state,
-    coupled_rhs,
+    integrate_coupled,
 )
 from .estimator import TwoStageARXFlowEstimator
 from .fuzzy import FuzzyPIController
@@ -107,15 +106,11 @@ def simulate_sampled_closed_loop(
         voltage_values.append(voltage)
 
         t_next = min(tf, t + dt)
-        sol = solve_ivp(
-            lambda tau, state: coupled_rhs(
-                tau, state, plant, physical_parameters, voltage, scenario_parameters
-            ),
-            (t, t_next),
-            y,
-            method=method,
-            rtol=rtol,
-            atol=atol,
+        sol = integrate_coupled(
+            plant, physical_parameters, y, (t, t_next),
+            terminal_voltage_v=voltage,
+            scenario_parameters=scenario_parameters,
+            method=method, rtol=rtol, atol=atol,
         )
         nfev += int(sol.nfev)
         if not sol.success or sol.y.shape[1] == 0:

@@ -1,48 +1,37 @@
 # Next steps
 
-## Batch 0 — Repository bootstrap
-- [x] Confirm repository and write access
-- [x] Initialize main with project scope
-- [x] Record V1.0.21 scientific status
-- [x] Execute supplied package QA locally (199/199)
-- [ ] Transfer complete portable snapshot and preserve provenance
-- [ ] Re-run checks from repository checkout
+## Batch 0 — Baseline and repository
+- [x] Verify V1.0.21 portable manifest (10/10)
+- [x] Re-run package QA (199/199)
+- [ ] Import the full V1.0.21 source snapshot and self-contained Notebook into MBS
 
-## Batch 1 — Equation and algorithm foundations
-- [x] Explicit-parameter motor electrical, mechanical and pump-head equations
-- [x] Generic SISO ARX predictor and RLS update
-- [x] Two-stage ARX cascade interface and fixed-gain observer
-- [x] Mamdani min/max inference, Table 2 rule matrix and Center-of-Area output
-- [x] Provisional visual approximation of Figure 3 membership vertices
-- [x] Figure 2 Fuzzy-PI gain scaling and Eq. (12) PWM accumulation
-- [x] Explicit 16-state CVS–motor–pump ODE interface
-- [x] Sampled-data loop joining estimator, Fuzzy-PI, voltage map and coupled ODE (synthetic validation only)
-- [x] Synthetic unit tests for algorithms and coupling
-- [ ] Identify target ARX orders, delays, coefficients and Kalman matrices
-- [ ] Refine/quantify Figure 3 digitization
-- [ ] Establish PWM saturation and PWM-to-terminal-voltage mapping
-- [ ] Identify motor, pump, torque and cannula parameters from traceable data
+## Batch 1 — Model and control foundations
+- [x] Motor, mechanical-load and pump-head equations
+- [x] ARX/RLS, two-stage estimator interface and fixed-gain observer
+- [x] Mamdani FIS and target Table 2 rule matrix
+- [x] Provisional visual digitization of Figure 3
+- [x] Figure 2 Fuzzy-PI gain scaling and PWM accumulation
+- [x] 16-state CVS–motor–pump ODE interface
+- [x] Event-based one-way valve closure
+- [x] Enforce 2.5–6 L/min pump-flow operating limits
+- [x] Sampled-data closed-loop runner
+- [x] Smoke-test coupling and sampled loop against actual V1.0.21 CVS kernel
 
-## Batch 2 — Baseline stabilization and integration
-- [ ] Import and checksum the complete V1.0.21 package and Notebook
-- [x] Smoke-test the 16-state ODE against the actual V1.0.21 CVS kernel (synthetic motor/pump parameters only)
-- [ ] Validate the sampled closed-loop runner against identified estimator and pump parameters
-- [ ] Validate sampled closed-loop runner against the real CVS kernel and identified estimator
-- [ ] Add one-way valve active-set event handling
-- [ ] Enforce the paper's 2.5–6 L/min pump-flow operating bounds
-- [ ] Apply the 60–70 s paper scenario schedules
-- [ ] Re-run mass-balance, periodic-state and long-run diagnostics
-- [ ] Simplify version-suffixed duplication only where safe
+## Batch 2 — Scientific parameterization
+- [ ] Identify motor, pump, torque, cannula and suction coefficients from traceable data
+- [ ] Recover ARX orders, delays, coefficients and Kalman matrices
+- [ ] Refine/quantify Figure 3 membership vertices
+- [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation
+- [ ] Validate estimator against pump-flow truth in offline training only, then sensorless inference
 
-## Batch 3 — Closed-loop reconstruction
-- [ ] Parameterize the two-stage estimator from traceable identification data
-- [ ] Complete target Fuzzy-PI scaling from Figures 2 and 3
-- [ ] Connect PWM, motor, pump, estimator, controller and CVS
-- [ ] Reproduce Healthy, HF/Rest and HF/Exercise
-- [ ] Compare pressure, flow, speed, stroke volume and pressure-volume loops
+## Batch 3 — Paper scenario reconstruction
+- [ ] Implement the exact Healthy / HF-Rest / HF-Exercise schedules
+- [ ] Run constant-speed, HF/Rest and HF/Exercise with the integrated loop
+- [ ] Compare pressure, flow, speed, stroke volume and PV loops
+- [ ] Reconcile source conflicts without silently changing the paper protocol
 
 ## Batch 4 — Final deliverable
-- [ ] Generate comparison plots and metrics
+- [ ] Produce paper-comparison figures and quantitative metrics
 - [ ] Build self-contained Kaggle notebook
 - [ ] Run end-to-end validation
 - [ ] Deliver notebook, source package and validation report

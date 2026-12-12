@@ -44,13 +44,13 @@ def synthetic_parameters():
 def initial_state():
     volumes = {key: 1000.0 for key in STORAGE_NODES}
     valves = {key: 0.0 for key in VALVE_IDS}
-    return pack_state(volumes, valves, 0.2, 0.0, 0.0)
+    return pack_state(volumes, valves, 3.0, 0.0, 0.0)
 
 
 class CoupledSystemTests(unittest.TestCase):
     def test_pump_flow_is_injected_into_cvs_in_internal_units(self):
         dy = coupled_rhs(0.0, initial_state(), FakeCVSPlant(), synthetic_parameters(), 10.0)
-        q_ml_s = 0.2 * 1000.0 / 60.0
+        q_ml_s = 3.0 * 1000.0 / 60.0
         self.assertAlmostEqual(dy[3], -q_ml_s)
         self.assertAlmostEqual(dy[6], q_ml_s)
 
@@ -71,6 +71,53 @@ class CoupledSystemTests(unittest.TestCase):
         self.assertTrue(result.success, result.message)
         self.assertEqual(result.y.shape, (16, 6))
         self.assertTrue(np.all(np.isfinite(result.y)))
+
+    def test_pump_flow_upper_limit_is_enforced_by_event(self):
+        y0 = initial_state()
+        y0[13] = 5.99
+        result = integrate_coupled(
+            FakeCVSPlant(), synthetic_parameters(), y0,
+            (0.0, 0.1), terminal_voltage_v=10.0,
+            t_eval=np.linspace(0.0, 0.1, 11),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertLessEqual(float(np.max(result.y[13])), 6.0 + 1e-8)
+        self.assertTrue(any(event[1] == "pump:max" for event in result.events))
+
+    def test_pump_flow_lower_limit_is_enforced_by_event(self):
+        class HighAfterloadPlant(FakeCVSPlant):
+            def pressure_state(self, volumes_ml, t_s, scenario_parameters=None):
+                return {
+                    "P_lv": 0.0, "P_ao": 100.0, "P_la": 0.0, "P_ra": 0.0,
+                    "P_rv": 0.0, "P_pa": 0.0,
+                }
+
+        y0 = initial_state()
+        y0[13] = 2.51
+        result = integrate_coupled(
+            HighAfterloadPlant(), synthetic_parameters(), y0,
+            (0.0, 0.1), terminal_voltage_v=1.0,
+            t_eval=np.linspace(0.0, 0.1, 11),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertGreaterEqual(float(np.min(result.y[13])), 2.5 - 1e-8)
+        self.assertTrue(any(event[1] == "pump:min" for event in result.events))
+
+    def test_one_way_valve_flow_is_projected_to_zero(self):
+        class ClosingValvePlant(FakeCVSPlant):
+            def valve_flow_rhs(self, valve_id, p_upstream, p_downstream, q_ml_s):
+                return -1.0 if valve_id == "LA_TO_LV" and q_ml_s > 0.0 else 0.0
+
+        y0 = initial_state()
+        y0[10] = 0.01
+        result = integrate_coupled(
+            ClosingValvePlant(), synthetic_parameters(), y0,
+            (0.0, 0.05), terminal_voltage_v=1.0,
+            t_eval=np.linspace(0.0, 0.05, 11),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertGreaterEqual(float(np.min(result.y[10])), -1e-12)
+        self.assertTrue(any(event[1] == "valve:LA_TO_LV" for event in result.events))
 
     def test_unidentified_physical_parameters_are_required(self):
         with self.assertRaises(TypeError):

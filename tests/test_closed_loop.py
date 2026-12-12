@@ -43,7 +43,7 @@ def params():
 def state0():
     volumes = {key: 1000.0 for key in STORAGE_NODES}
     valves = {key: 0.0 for key in VALVE_IDS}
-    return pack_state(volumes, valves, 0.2, 0.0, 0.0)
+    return pack_state(volumes, valves, 5.5, 0.0, 0.0)
 
 
 def make_estimator():
