@@ -9,9 +9,11 @@ The V1.0.21 periodic-state solver was rerun with the HF Table 3 baseline and exp
 | Candidate | Prescribed-flow proxy | Cycles | Max volume delta/cycle | Max valve-flow delta/cycle | Mass error |
 |---|---:|---:|---:|---:|---:|
 | HF/Rest pre-transition | 4.5 L/min | 39 | 0.043395 mL | 0.024772 mL/s | 1.18e-7 mL |
-| HF/Exercise pre-transition | 2.5 L/min | 83 | 0.046508 mL | 0.000248 mL/s | -3.39e-9 mL |
+| HF/Exercise pre-transition (corrected) | 2.5 L/min | 72 | 0.048664 mL | 0.000852 mL/s | 3.56e-10 mL |
 
 Both use V_total=5800 mL and the HF Table 3 baseline Ees_lv=0.71, Ees_rv=0.53 and R_sa=1.11. All final compartment volumes are positive.
+
+The HF/Exercise state is now computed by reusing the HF-baseline CVS parameterization and overriding only the prescribed-flow proxy to 2.5 L/min. It is not computed from the post-transition exercise parameter set.
 
 Machine-readable compartment volumes, valve flows, phase-zero pressures and validation metrics are stored in:
 `config/transition_initial_state_candidates_v1_0_21.json`.
@@ -20,7 +22,7 @@ Machine-readable compartment volumes, valve flows, phase-zero pressures and vali
 
 The previous HF/Rest periodic candidate was generated at the Table 4 prescribed Qp=2.0 L/min, which is not the Section 2.5 pre-transition reference mean (4.5 L/min). The new HF/Rest candidate addresses that operating-point mismatch.
 
-The previous HF/Exercise candidate used the Table 4 prescribed Qp=2.8 L/min. The new candidate uses the Section 2.5 pre-transition reference mean of 2.5 L/min.
+The previous HF/Exercise candidate was invalid for pre-transition use: the scenario factory applied post-transition exercise values (Ees_lv=0.852, Ees_rv=0.636, R_sa=0.555). It is replaced by a new HF-baseline fixed point with only the Qp proxy set to 2.5 L/min. The corrected solve converged in 72 cycles.
 
 ## Critical interpretation boundary
 
@@ -35,8 +37,8 @@ The Constant Speed transition still needs a distinct coupled baseline with a sou
 ## Next implementation gate
 
 1. Recover or identify source-grounded target pump/motor coefficients and PWM-to-voltage mapping.
-2. Add the pump and motor states to the periodic fixed-point solve (full 16-state or 17-state model).
-3. Establish rotor-speed/current periodic conditions for HF/Rest and HF/Exercise; use the two CVS states only as initial guesses.
+2. Use the corrected HF-baseline CVS states as initial guesses for the full 16-state periodic solver.
+3. Establish rotor-speed/current periodic conditions for HF/Rest and HF/Exercise with source-backed actuator coefficients.
 4. Solve the Constant Speed HF-baseline state with the controller disabled and a fixed rotor speed.
 5. Run the 60–70 s transitions while preserving state continuity and recording all failure diagnostics.
 6. Compare the resulting waveforms with Figures 5–7 only after the full coupled states and signal semantics are validated.
