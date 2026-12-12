@@ -71,5 +71,33 @@ class TargetScenarioScheduleTests(unittest.TestCase):
         self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "hf_rest"), -290.0)
 
 
+    def test_hf_rest_and_exercise_start_from_same_hf_baseline(self):
+        # Both protocols start from the HF baseline before the 60–70 s ramp.
+        # Exercise-specific Ees/Rsa changes must not leak into its pre-transition state.
+        for scenario in ("hf_rest", "hf_exercise"):
+            with self.subTest(scenario=scenario):
+                protocol = scenario_protocol(0.0, scenario)
+                self.assertAlmostEqual(protocol["V_total_ml"], 5800.0)
+                self.assertAlmostEqual(protocol["Ees_lv"], 0.71)
+                self.assertAlmostEqual(protocol["Ees_rv"], 0.53)
+                self.assertAlmostEqual(protocol["R_sa"], 1.11)
+
+    def test_exercise_parameters_change_only_during_published_transition_ramp(self):
+        before = scenario_protocol(59.999, "hf_exercise")
+        at_start = scenario_protocol(60.0, "hf_exercise")
+        midpoint = scenario_protocol(65.0, "hf_exercise")
+        after = scenario_protocol(70.0, "hf_exercise")
+        for protocol in (before, at_start):
+            self.assertAlmostEqual(protocol["Ees_lv"], 0.71)
+            self.assertAlmostEqual(protocol["Ees_rv"], 0.53)
+            self.assertAlmostEqual(protocol["R_sa"], 1.11)
+        self.assertAlmostEqual(midpoint["Ees_lv"], 0.781)
+        self.assertAlmostEqual(midpoint["Ees_rv"], 0.583)
+        self.assertAlmostEqual(midpoint["R_sa"], 0.8325)
+        self.assertAlmostEqual(after["Ees_lv"], 0.852)
+        self.assertAlmostEqual(after["Ees_rv"], 0.636)
+        self.assertAlmostEqual(after["R_sa"], 0.555)
+
+
 if __name__ == "__main__":
     unittest.main()
