@@ -9,12 +9,13 @@
     "Qp is set equal to the Section 2.5 pre-transition Qr mean (HF/Rest 4.5 L/min; HF/Exercise 2.5 L/min) as an explicit operating-point proxy. The paper does not establish that actual Qp equals Qr mean.",
     "The printed Qr amplitude of 4 L/min produces waveforms outside the stated 2.5-6 L/min pump range. The paper does not specify clipping; no clipping has been invented here.",
     "These states are not paper-published initial compartment volumes and are not full coupled-system initial states.",
-    "The Constant Speed protocol still requires a separate coupled baseline with a source-grounded fixed rotor-speed operating point."
+    "The Constant Speed protocol still requires a separate coupled baseline with a source-grounded fixed rotor-speed operating point.",
+    "The HF/Exercise pre-transition CVS state is computed from the HF baseline parameterization (same CVS parameter set as HF/Rest) with Qp=2.5 L/min. Do not generate it from the post-transition exercise Ees/Rsa values."
   ],
   "scenarios": {
     "hf_rest_pretransition_proxy": {
       "status": "CONVERGED",
-      "V_total_ml": 5800.0,
+      "V_total_ml": 5800,
       "Ees_lv_mmHg_per_ml": 0.71,
       "Ees_rv_mmHg_per_ml": 0.53,
       "R_sa_mmHg_s_per_ml": 1.11,
@@ -53,52 +54,61 @@
       "valve_flows_ml_s": {
         "LA_TO_LV": 56.95753692728039,
         "RA_TO_RV": 19.23550907412714,
-        "RV_TO_PA": 0.0
+        "RV_TO_PA": 0
       }
     },
     "hf_exercise_pretransition_proxy": {
       "status": "CONVERGED",
-      "V_total_ml": 5800.0,
+      "baseline_source_scenario": "hf_rest",
+      "parameter_state": "HF_BASELINE_BEFORE_EXERCISE_TRANSITION",
+      "V_total_ml": 5800,
       "Ees_lv_mmHg_per_ml": 0.71,
       "Ees_rv_mmHg_per_ml": 0.53,
       "R_sa_mmHg_s_per_ml": 1.11,
       "prescribed_Qp_lpm_proxy": 2.5,
-      "poincare_cycles": 83,
+      "poincare_cycles": 72,
       "period_s": 0.8,
-      "max_volume_delta_per_cycle_ml": 0.046508363094176275,
-      "max_valve_flow_delta_per_cycle_ml_s": 0.00024843131680785113,
-      "total_volume_final_ml": 5799.999999996613,
-      "mass_error_ml": -3.3869582694023848e-9,
-      "minimum_final_compartment_volume_ml": 112.46651951601065,
+      "max_volume_delta_per_cycle_ml": 0.048664328895597464,
+      "max_valve_flow_delta_per_cycle_ml_s": 0.0008520220888144081,
+      "total_volume_final_ml": 5800.000000000356,
+      "mass_error_ml": 3.5561242839321494e-10,
+      "minimum_final_compartment_volume_ml": 116.86093105905216,
       "phase_zero_pressures_mmHg": {
-        "P_la": 28.310555444457236,
-        "P_ao": 47.37117083189192,
-        "P_lv": 27.85820792779188,
-        "P_ra": 11.332858790147334,
-        "P_rv": 11.287944169737994,
-        "P_pa": 32.33813377850143,
-        "P_pu": 28.487357031177922,
-        "P_sa": 39.30180867472625,
-        "P_sv": 12.021258683462888,
-        "P_vc": 11.464989115689512
+        "P_la": 23.460814231092886,
+        "P_ao": 69.31381061543966,
+        "P_lv": 23.08237020856839,
+        "P_ra": 12.039333881113144,
+        "P_rv": 11.992027929139606,
+        "P_pa": 27.546140342109883,
+        "P_pu": 23.658310264581814,
+        "P_sa": 61.40265673524916,
+        "P_sv": 12.697254122170301,
+        "P_vc": 12.15431022357954
       },
       "compartment_volumes_ml": {
-        "P_pu": 844.573925779448,
-        "P_pa": 307.2575585233429,
-        "P_la": 182.15556036168456,
-        "P_lv": 189.6117580603149,
-        "P_rv": 112.46651951601065,
-        "P_ra": 146.56109941312076,
-        "P_ao": 260.9639635398649,
-        "P_sa": 337.26110452628717,
-        "P_sv": 2900.812206420222,
-        "P_vc": 518.336303856317
+        "P_pu": 723.8477566145453,
+        "P_pa": 275.3109356140659,
+        "P_la": 174.78267744654187,
+        "P_lv": 180.80607622147213,
+        "P_rv": 116.86093105905216,
+        "P_ra": 148.88070379301482,
+        "P_ao": 288.3922632692996,
+        "P_sa": 396.9931263114842,
+        "P_sv": 2952.8118555515616,
+        "P_vc": 541.313674119318
       },
       "valve_flows_ml_s": {
-        "LA_TO_LV": 30.654430003186825,
-        "RA_TO_RV": 1.832207731740991,
-        "RV_TO_PA": 0.0
-      }
+        "LA_TO_LV": 32.970957037732354,
+        "RA_TO_RV": 1.4006030594013916,
+        "RV_TO_PA": 0
+      },
+      "provenance": "MODEL_DERIVED_POINCARE_FIXED_POINT_FROM_HF_BASELINE_CVS_WITH_PRESCRIBED_QP_PROXY_NOT_PAPER_PUBLISHED",
+      "limitations": [
+        "Uses HF baseline CVS parameters, not post-transition HF/Exercise Ees_lv, Ees_rv and R_sa.",
+        "Pump flow is prescribed and constant; rotor speed, motor current, pump/cannula dynamics, suction feedback, estimator and controller are not part of this CVS-only state.",
+        "Qp=2.5 L/min is an explicit proxy for the Section 2.5 pre-transition Qr mean, not a paper-reported actual pump flow.",
+        "This is not a paper-published state and is not a full coupled-system initial state."
+      ]
     }
   }
 }
