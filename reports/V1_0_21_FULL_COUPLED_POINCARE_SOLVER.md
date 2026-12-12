@@ -41,7 +41,7 @@ A deterministic synthetic equilibrium plant verifies the full 16-state return-ma
 
 The integration tests use the SHA-verified V1.0.15 CVS kernel, corrected HF-baseline CVS-only candidates and the complete 16-state coupled solver. Both HF/Rest and HF/Exercise full coupled smoke tests pass. Before accepting this result, two baseline regression tests were added: both protocols must start from the same HF baseline at t<60 s, and the Exercise Ees/Rsa changes must occur only over the 60–70 s ramp. The HF/Exercise CVS-only candidate is the corrected 72-cycle HF-baseline state (V_total=5800 mL, Qp proxy=2.5 L/min, minimum compartment volume 116.861 mL, mass error 3.56e-10 mL).
 
-GitHub Actions run 48987213102 on commit 6cf4d84ddfe99ec134a4e052236740b25969d0b1 passed all 93 unit tests, ran both full coupled smoke scenarios, validated the reproduction Notebook and package checks, and uploaded the two JSON diagnostics as artifact 16622027495. HF/Rest converged in 15 cycles at Qp=4.500566605 L/min, rotor speed=200 rad/s, current=1 A and cumulative mass error=-3.11e-10 mL. HF/Exercise converged in 3 cycles at Qp=2.500615594 L/min, rotor speed=200 rad/s, current=1 A and cumulative mass error=1.46e-11 mL. Both runs kept pump flow inside the configured target 2.5–6.0 L/min interval. These are software smoke results using synthetic actuator coefficients, not physiological calibration.
+GitHub Actions run 48989199309 on commit 922521e82d63a5d7ce49c97a1a9256f3518a64f4 passed all 97 unit tests, ran both full coupled smoke scenarios, validated the reproduction Notebook and package checks, and uploaded the two JSON diagnostics as artifact 16622853512. HF/Rest converged in 15 cycles at Qp=4.500566605 L/min, rotor speed=200 rad/s, current=1 A and cumulative mass error=-1.82e-10 mL. HF/Exercise converged in 3 cycles at Qp=2.500615594 L/min, rotor speed=200 rad/s, current=1 A and cumulative mass error=3.64e-12 mL. Both runs kept pump flow inside the configured target 2.5–6.0 L/min interval. These are software smoke results using synthetic actuator coefficients, not physiological calibration.
 
 The motor/pump coefficients in this smoke test are explicitly synthetic numerical fixtures:
 
@@ -60,7 +60,7 @@ These values were chosen only to exercise stable numerical coupling paths. HF/Ex
 
 ## Reproducible runner
 
-The command-line runner `scripts/run_full_coupled_poincare_smoke.py` reproduces the two CVS-based HF smoke initializations and writes full 16-state JSON diagnostics under `reports/`. It marks all actuator values as synthetic and fails if either return map does not converge. CI executes this runner on every main/PR validation and uploads both JSON files as a 90-day GitHub Actions artifact. Latest completed artifact: [run 48987213102](https://github.com/MehdiGhouryani/MBS/actions/runs/48987213102/artifacts/16622027495).
+The command-line runner `scripts/run_full_coupled_poincare_smoke.py` reproduces the two CVS-based HF smoke initializations and writes full 16-state JSON diagnostics under `reports/`. It marks all actuator values as synthetic and fails if either return map does not converge. CI executes this runner on every main/PR validation and uploads both JSON files as a 90-day GitHub Actions artifact. Latest completed artifact: [run 48989199309](https://github.com/MehdiGhouryani/MBS/actions/runs/48989199309/artifacts/16622853512).
 
 ## Current boundary
 
