@@ -84,3 +84,19 @@ Likewise, the 2018 paper's speed/current/flow points do not by themselves provid
 - Related-device motor constants: Alonazi et al. (2014) as represented in the existing MBS source crosswalk; they are not target-human calibration values.
 
 No target pump coefficients have been inferred or changed by this audit.
+
+
+## 6. Electrical polarity/sign convention — do not silently merge
+
+A direct comparison of the two papers exposes a sign-convention difference that must remain explicit:
+
+- The target 2022 paper writes Eq. (1) as `v = k*omega + R*I + L*dI/dt`. The current target RHS implements this convention as `dI/dt = (v - k*omega - R*I)/L`.
+- Ahmad Bakir et al. (2018), Eq. (25), prints `V_pump = -2*k_e*omega + R_pump*I + L*dI/dt`; its Eq. (27) prints `T_e = 3*k_e*I`.
+
+The magnitude conversion `2*0.00848 = 0.01696 V*s/rad` is supported by the electrical-speed relation, but it is not by itself a signed, drop-in coefficient for the target 2022 RHS. The 2018 voltage/current polarity convention must be reconciled before using its electrical constants in a target-convention simulation. The existing related profile is opt-in and must not be treated as a target default.
+
+No sign was silently flipped and no target simulation coefficient was changed by this audit.
+
+Sources:
+- Target 2022, Section 2.2, Eq. (1): https://doi.org/10.3390/app122211537
+- Ahmad Bakir et al. (2018), Section 2.2.2, Eqs. (25) and (27): https://doi.org/10.3389/fphys.2018.01259
