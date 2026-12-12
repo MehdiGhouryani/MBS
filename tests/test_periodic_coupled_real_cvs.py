@@ -15,7 +15,7 @@ from mbs.pump_motor import (
     MotorMechanicalParameters,
     PumpHeadParameters,
 )
-from mbs.scenarios import scenario_parameter_provider
+from mbs.scenarios import scenario_parameter_provider, scenario_protocol
 
 
 class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
@@ -113,6 +113,36 @@ class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
         self.assertLess(abs(result["rotor_speed_rad_s"] - 200.0), 0.1)
         self.assertLess(abs(result["motor_current_a"] - 1.0), 0.01)
         self.assertLess(abs(result["mass_balance_error_ml"]), 1e-3)
+
+
+    def test_pretransition_candidates_match_hf_baseline_protocol(self):
+        root = Path(__file__).resolve().parents[1]
+        candidates = json.loads(
+            (root / "config/transition_initial_state_candidates_v1_0_21.json").read_text(
+                encoding="utf-8"
+            )
+        )["scenarios"]
+        for scenario, candidate_key in (
+            ("hf_rest", "hf_rest_pretransition_proxy"),
+            ("hf_exercise", "hf_exercise_pretransition_proxy"),
+        ):
+            with self.subTest(scenario=scenario):
+                candidate = candidates[candidate_key]
+                baseline = scenario_protocol(0.0, scenario)
+                self.assertAlmostEqual(candidate["V_total_ml"], baseline["V_total_ml"])
+                self.assertAlmostEqual(
+                    candidate["Ees_lv_mmHg_per_ml"], baseline["Ees_lv"]
+                )
+                self.assertAlmostEqual(
+                    candidate["Ees_rv_mmHg_per_ml"], baseline["Ees_rv"]
+                )
+                self.assertAlmostEqual(
+                    candidate["R_sa_mmHg_s_per_ml"], baseline["R_sa"]
+                )
+                self.assertAlmostEqual(
+                    candidate["prescribed_Qp_lpm_proxy"],
+                    baseline["reference_mean_lpm"],
+                )
 
 
 if __name__ == "__main__":
