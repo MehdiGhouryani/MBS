@@ -38,7 +38,7 @@
     "code_cells": 5,
     "pinned_code_commit": "ddc959ee16c0c75852e3697228dcab9a4ea14d4c",
     "ci_validation": "PASS",
-    "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/48931527168",
-    "ci_result": "80 tests PASS; notebook JSON validation PASS; full closed-loop smoke test included in unit tests"
+    "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/48931783104",
+    "ci_result": "80 tests PASS; evidence validation PASS; all five Python notebook cells compile in CI"
   }
 }
