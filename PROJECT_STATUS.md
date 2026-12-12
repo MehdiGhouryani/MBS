@@ -17,6 +17,8 @@ Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
 Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
 V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
 
+Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. These are not the 60–70 s transition runs.
+
 ## Latest validated code and CI
 
 - Validated code commit: 0a8a04bf1f7ae66a2f4a2ca984cae799e837f2cf.
@@ -71,13 +73,14 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 - Its V1.0.17–V1.0.18 60-second scenarios prescribed pump flow (5.5, 2.0 and 2.8 L/min) and used scaled engineering initial-state fixtures; they did not run a pump/motor/Fuzzy-PI closed loop.
 - V1.0.18 retained a Healthy LV peak warning (~420 mmHg) and a nearly flat aortic pressure waveform.
 - V1.0.20's Table 4 mean/peak sensitivity Jacobians had rank 9/14, with at least five unresolved directions. Its expanded 39-feature Jacobian was formally full rank but very ill-conditioned (condition number ~2.58e8). R_pa and R_pu were not separately identifiable from the available outputs.
-- V1.0.21's 199/199 QA validates packaging, evidence and objective contracts; it does not rerun all 84 finite-difference integrations or all three 60-second simulations.
+- V1.0.21's 199/199 QA validates packaging, evidence and objective contracts; a fresh re-execution is now recorded in reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. All three Poincare candidate computations were recomputed (75/78/80 cycles) and matched archived compartment volumes within 8.50e-6 mL. All three 60-second prescribed-flow reference benchmarks returned SUCCESS, with mass-balance errors below 5.1e-5 mL. The pressure residuals remain material and the healthy LV peak warning (~420 mmHg) remains.
 - Lim et al. (2010/2012) treat Vtotal as a CVS model parameter and document dependencies with unstressed-volume parameters. The target 2022 paper does not specify compartment-wise allocation of its Vtotal changes. MBS's proportional external sink is therefore an engineering approximation, not a confirmed reproduction of the source model. See paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
 - Existing Healthy and HF/Rest periodic-state fixtures are not certified transition initial states. The HF/Rest fixture is at 2.0 L/min while the paper's transition begins from a 4.5 L/min reference mean; no HF/Exercise candidate is currently stored.
 
 ## Current transition and loop diagnostics
 
 - A full synthetic HF/Rest transition with the selected CVS kernel reaches a right-atrial domain failure at approximately 69.5683 s. The solver now returns structured failure time/state and a partial trajectory.
+- Fresh 60-second prescribed-flow reference replays for Healthy, HF/Rest and HF/Exercise all return SUCCESS. These runs use scaled engineering initial fixtures and fixed prescribed pump flow; they are not the paper's 60–70 s transitions. The cycle-statistic residuals remain substantial and Table 4's pressure-statistic convention is unresolved.
 - The stored Healthy 5300 mL and HF/Rest 2.0 L/min candidates are not certified pre-transition states. The target protocols require HF-baseline states: Constant Speed at 5800 mL, HF/Rest at 5800 mL with initial reference mean 4.5 L/min, and HF/Exercise at 5800 mL with initial reference mean 2.5 L/min. No HF/Exercise candidate is stored.
 - The synthetic HF/Exercise run completes but reaches the pump upper-flow bound and does not reproduce the reported rotor speed.
 - A 0.1-second sampled closed-loop smoke test with the real CVS kernel passes using explicitly synthetic ARX, motor/pump, 0–1 PWM and 12 V mapping fixtures. This verifies software connectivity only; it is not a paper result.
