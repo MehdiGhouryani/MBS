@@ -39,7 +39,7 @@ A deterministic synthetic equilibrium plant verifies the full 16-state return-ma
 
 ### Real CVS integration smoke test
 
-The integration test uses the SHA-verified V1.0.15 CVS kernel, the HF/Rest CVS-only candidate as the initial guess, and the complete 16-state coupled solver. HF/Rest converges in GitHub Actions run 48982153983. An HF/Exercise test was also added; its first attempt correctly failed the return-map convergence gate because the synthetic pump operating point drifted. The test fixture was then separated by scenario (higher synthetic cannula loss at the 2.5 L/min lower-bound case) and is being revalidated. The fixture adjustment is solely numerical test conditioning, not a target-device parameter claim.
+The integration test uses the SHA-verified V1.0.15 CVS kernel, the HF/Rest CVS-only candidate as the initial guess, and the complete 16-state coupled solver. HF/Rest converges in GitHub Actions run 48982153983. An HF/Exercise test was added. Its first attempt failed at cycle 15; source review traced the failure to an invalid initial candidate generated with post-transition exercise Ees/Rsa values instead of the required HF baseline. The candidate has now been recomputed with HF baseline parameters and Qp=2.5 L/min, and the machine-readable config has been corrected. The HF/Exercise coupled test is being rerun against this corrected candidate. Its actuator coefficients remain synthetic software-test fixtures only.
 
 The motor/pump coefficients in this smoke test are explicitly synthetic numerical fixtures:
 
@@ -53,7 +53,7 @@ The motor/pump coefficients in this smoke test are explicitly synthetic numerica
 - Terminal voltage: 3 V.
 - Initial rotor speed/current: 200 rad/s and 1 A.
 
-These values were chosen only to exercise stable numerical coupling paths. HF/Exercise uses a separate synthetic pump-head/cannula-loss pair to keep the lower-bound operating-point proxy stationary. None of these are identified target-paper or target-device parameters; they must not be used to claim physiological accuracy or to generate final paper-comparison results.
+These values were chosen only to exercise stable numerical coupling paths. HF/Exercise uses a separate synthetic pump-head/cannula-loss pair and the separately documented 2.0 L/min lower-bound alternative while initializing at the 2.5 L/min proxy. None of these are identified target-paper or target-device parameters; they must not be used to claim physiological accuracy or to generate final paper-comparison results.
 
 ## Reproducible runner
 
