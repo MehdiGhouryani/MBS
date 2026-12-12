@@ -57,7 +57,7 @@ kernel applied the expected -29 mL volume change. A 10-second run using syntheti
 SHA-verified form.
 2. Motor, pump, torque, cannula and suction parameters still need traceable identification.
 3. The target ARX orders, delays, coefficients, sampling interval, and A/B/C/Kf matrices are unpublished.
-4. Figure 3 membership vertices are visually approximated; uncertainty is not quantified.
+4. Figure 3 has a second-pass manual raster digitization with conservative uncertainty metadata; the original MATLAB FIS export is unavailable, so the vertices remain provisional.
 5. Figure 2 explicitly shows Ki*error and Kp*delta-error entering the FIS, whose output is delta-PWM; the implementation follows that block diagram. Membership vertices remain approximate.
 6. The PWM-to-terminal-voltage map and actuator saturation are not published.
 7. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.

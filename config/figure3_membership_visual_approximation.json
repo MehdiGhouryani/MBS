@@ -4,9 +4,9 @@
     "article": "Bakouri et al. (2022), Applied Sciences 12(22), 11537",
     "figure": "Figure 3",
     "url": "https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g003-550.jpg",
-    "method": "manual visual digitization from the published raster figure using axis ticks",
-    "status": "PROVISIONAL_VISUAL_APPROXIMATION",
-    "uncertainty": "Not quantified; vertices must be refined from the original high-resolution figure/FIS source before claiming exact reproduction."
+    "method": "second-pass manual digitization from the publisher's 550px raster using labelled axis ticks; vertices remain approximate",
+    "status": "PROVISIONAL_VISUAL_DIGITIZATION_WITH_ESTIMATED_UNCERTAINTY",
+    "uncertainty": "Estimated from raster line thickness and tick calibration; not a statistical confidence interval and not a substitute for the original MATLAB FIS export."
   },
   "input_error": {
     "NG3": [
@@ -28,10 +28,10 @@
       0
     ],
     "Z": [
-      -1.25,
+      -0.5,
       0,
       0,
-      1.25
+      0.5
     ],
     "PO1": [
       0,
@@ -116,10 +116,10 @@
       0
     ],
     "Z": [
-      -0.25,
+      -0.3,
       0,
       0,
-      0.25
+      0.3
     ],
     "PO1": [
       0,
@@ -144,5 +144,11 @@
     "minimum": -1,
     "maximum": 1,
     "samples": 1001
+  },
+  "digitization_uncertainty": {
+    "input_error_abs": 0.1,
+    "input_delta_error_abs": 0.002,
+    "output_delta_pwm_abs": 0.05,
+    "basis": "Conservative manual reading uncertainty from the 550px publisher raster, including line thickness and tick calibration."
   }
 }

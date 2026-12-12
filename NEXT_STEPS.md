@@ -30,7 +30,8 @@
 - [ ] Resolve literal Qr amplitude 4 L/min versus the resulting infeasible reference envelope and Figure 6/7 waveform evidence
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [ ] Recover ARX orders, delays, coefficients, state matrices and Kalman noise covariances from the 2013/2015 estimator sources; then derive target Kf with the steady-state Riccati solver
-- [ ] Refine/quantify Figure 3 membership vertices
+- [x] Refine Figure 3 central Z membership widths and record conservative raster digitization uncertainty
+- [ ] Sensitivity-test controller response against Figure 3 vertex uncertainty and original MATLAB FIS export if recovered
 - [ ] Digitize Figure 4 phase alignment and identify the cardiac period used in the target simulations
 - [x] Add reusable pixel-axis calibration and uncertainty propagation for figure digitization
 - [ ] Obtain higher-resolution Figure 6/7 artwork/PDF; then digitize each panel independently with uncertainty

@@ -120,3 +120,20 @@ DiscreteKalmanFilter implementation.
 This gives a principled way to derive Kf once A, C and the noise covariances
 are known. The target paper does not publish Q/R, so no target Kf is generated
 or hard-coded. The scalar unit test validates the mathematics only.
+
+
+## Second-pass Figure 3 digitization
+
+The publisher raster is 550 pixels wide. A second visual pass calibrated the
+three x-axes against the printed ticks (-10 to 10, -0.05 to 0.05, and -1 to 1).
+The central Z set appears visibly narrower than the adjacent NG1/PO1 sets in
+the first input, and slightly wider in the output. The provisional Z vertices
+were therefore refined to:
+
+- Error input: [-0.5, 0, 0, 0.5], estimated absolute vertex uncertainty ±0.1.
+- Delta-error input: [-0.01, 0, 0, 0.01], estimated absolute uncertainty ±0.002.
+- Delta-PWM output: [-0.3, 0, 0, 0.3], estimated absolute uncertainty ±0.05.
+
+These are manual raster-reading uncertainties, not statistical confidence
+intervals. The original MATLAB Fuzzy Logic Toolbox project or high-resolution
+figure artwork is still needed for exact membership vertices.

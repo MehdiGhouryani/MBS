@@ -170,8 +170,12 @@ class FuzzyTests(unittest.TestCase):
     def test_figure3_visual_approximation_loads_and_is_symmetric_at_zero(self):
         cfg = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
         fis, metadata = load_fis_vertex_config(cfg)
-        self.assertEqual(metadata["source"]["status"], "PROVISIONAL_VISUAL_APPROXIMATION")
+        self.assertEqual(metadata["source"]["status"], "PROVISIONAL_VISUAL_DIGITIZATION_WITH_ESTIMATED_UNCERTAINTY")
         self.assertAlmostEqual(fis.infer(0.0, 0.0), 0.0, places=3)
+        self.assertAlmostEqual(fis.error_sets["Z"].value(0.0), 1.0)
+        self.assertAlmostEqual(fis.error_sets["Z"].value(0.75), 0.0)
+        self.assertAlmostEqual(fis.output_sets["Z"].value(0.35), 0.0)
+        self.assertEqual(metadata["digitization_uncertainty"]["input_error_abs"], 0.1)
 
     def test_trapezoid_membership_plateau_and_slopes(self):
         mf = TrapezoidMembership(-2.0, -1.0, 1.0, 2.0)
