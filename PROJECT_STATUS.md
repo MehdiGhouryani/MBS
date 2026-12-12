@@ -27,7 +27,7 @@ Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. Th
 - GitHub Actions run: 48987213102 — 93/93 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16622027495.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
-- GitHub runner Notebook: nbformat 4, six Python code cells; the new full-coupled smoke cell is pinned to the corrected HF-baseline candidate commit.
+- GitHub runner Notebook: nbformat 4, six Python code cells; it pins repository code commit d9e699e2e67a09af8ffc57572d514aa74d3042fb and runs the corrected HF-baseline coupled smoke scenarios.
 
 The HF/Exercise baseline is explicitly regression-tested to remain identical to the HF baseline until the 60–70 s exercise ramp. A further integration test verifies that both machine-readable pre-transition candidates match the HF baseline schedule and their documented Qr-mean proxies. The full smoke script is executed by CI and both JSON diagnostics are retained for 90 days.
 
