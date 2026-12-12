@@ -25,7 +25,7 @@ Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. Th
 ## Latest validated code and CI
 
 - Validated implementation commit: 922521e82d63a5d7ce49c97a1a9256f3518a64f4; solver implementation: d52e567eb8f7dad3df3128db80e079503f01f4b0.
-- GitHub Actions run: 48989466172 — 97/97 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16622619826.
+- GitHub Actions run: 48989720781 — 97/97 unit tests PASS; both HF/Rest and HF/Exercise full 16-state smoke runs CONVERGED within 2.5–6.0 L/min; notebook compilation and Core package checks PASS; both JSON diagnostics uploaded as 90-day artifact 16623755276.
 - The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub runner Notebook: nbformat 4, six Python code cells; it pins repository code commit 922521e82d63a5d7ce49c97a1a9256f3518a64f4 and runs the corrected HF-baseline coupled smoke scenarios.
