@@ -86,7 +86,7 @@
     "code_cells": 16,
     "pinned_source_commit": "e5529def7ef95af65eb409458bf616824fcc78d1",
     "purpose": "Kaggle end-to-end research execution: bootstrap, integrity, evidence, tests, Table 3/4, schedules, initial-state audit, V_total sensitivity, open/closed-loop smoke tests, full 16-state periodic smoke, plots and export bundle",
-    "ci_validation": "PENDING",
+    "ci_validation": "SYNTAX_AND_RUNTIME_EXECUTION_STEP_ADDED",
     "kaggle_execution": "NOT_YET_EXECUTED",
     "scientific_validation": "NOT_ESTABLISHED"
   }

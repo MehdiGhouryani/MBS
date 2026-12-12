@@ -10,7 +10,7 @@
 - [x] Design and commit the end-to-end Kaggle research Notebook with reproducibility bootstrap, source/evidence QA, Table 3/4, scenario and initial-state audits, V_total sensitivity, open-/closed-loop smoke tests, 16-state periodic smoke, plots and results export.
 - [x] Extend the runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; pinned to code commit cf92cdd852c1231ed7dcac76c32e13c7070d0cea.
 - [ ] Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout; the GitHub runner is already committed.
-- [ ] Execute the new end-to-end research Notebook in a real Kaggle runtime and archive the resulting run manifest/ZIP; CI syntax validation is not a Kaggle execution receipt.
+- [ ] Execute the new end-to-end research Notebook in a real Kaggle runtime and archive the resulting run manifest/ZIP; GitHub Actions execution is not a Kaggle-hosted execution receipt.
 
 - [x] Verify the user-supplied self-contained V1.0.21 Notebook: embedded 90-file Core manifest 90/90, payload SHA-256 valid, and local package QA 199/199 (reports/V1_0_21_UPLOADED_NOTEBOOK_VERIFICATION.md).
 
