@@ -27,6 +27,7 @@ for a fixed cardiac period and phase. Unlike the existing V1.0.19 CVS-only initi
 - Keeps the pre-transition baseline free of an external total-volume source/sink.
 - Does not renormalize or rescale the state between cycles.
 - Checks convergence separately for volume, valve flow, pump flow, rotor speed and motor current.
+- Checks the initial total volume against an optional expected V_total, then checks both per-cycle and cumulative mass drift.
 - Checks compartment positivity, pump-flow bounds, rotor-speed non-negativity and cycle mass conservation.
 - Returns the full state, residual history, solver diagnostics and structured failure reasons.
 
@@ -38,7 +39,7 @@ A deterministic synthetic equilibrium plant verifies the full 16-state return-ma
 
 ### Real CVS integration smoke test
 
-The new integration test uses the SHA-verified V1.0.15 CVS kernel, the HF/Rest CVS-only candidate as the initial guess, and the complete 16-state coupled solver. It converges in GitHub Actions run 48982153983.
+The integration test uses the SHA-verified V1.0.15 CVS kernel, the HF/Rest CVS-only candidate as the initial guess, and the complete 16-state coupled solver. HF/Rest converges in GitHub Actions run 48982153983. An HF/Exercise test was also added; its first attempt correctly failed the return-map convergence gate because the synthetic pump operating point drifted. The test fixture was then separated by scenario (higher synthetic cannula loss at the 2.5 L/min lower-bound case) and is being revalidated. The fixture adjustment is solely numerical test conditioning, not a target-device parameter claim.
 
 The motor/pump coefficients in this smoke test are explicitly synthetic numerical fixtures:
 
@@ -52,7 +53,11 @@ The motor/pump coefficients in this smoke test are explicitly synthetic numerica
 - Terminal voltage: 3 V.
 - Initial rotor speed/current: 200 rad/s and 1 A.
 
-These values were chosen only to exercise a stable numerical coupling path. They are not identified target-paper or target-device parameters and must not be used to claim physiological accuracy or to generate final paper-comparison results.
+These values were chosen only to exercise stable numerical coupling paths. HF/Exercise uses a separate synthetic pump-head/cannula-loss pair to keep the lower-bound operating-point proxy stationary. None of these are identified target-paper or target-device parameters; they must not be used to claim physiological accuracy or to generate final paper-comparison results.
+
+## Reproducible runner
+
+The command-line runner `scripts/run_full_coupled_poincare_smoke.py` reproduces the two CVS-based HF smoke initializations and writes full 16-state JSON diagnostics under `reports/`. It marks all actuator values as synthetic and fails if either return map does not converge.
 
 ## Current boundary
 
