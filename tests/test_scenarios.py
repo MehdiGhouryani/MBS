@@ -40,6 +40,12 @@ class TargetScenarioScheduleTests(unittest.TestCase):
         self.assertIsNone(reference_flow_lpm(65.0, "healthy"))
         self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "healthy"), -30.0)
 
+    def test_reference_flow_period_and_phase_are_explicit(self):
+        phase_shifted = reference_flow_lpm(0.0, "hf_rest", phase_rad=3.141592653589793 / 2.0)
+        period_overridden = reference_flow_lpm(0.4, "hf_rest", period_s=1.6)
+        self.assertAlmostEqual(phase_shifted, 8.5)
+        self.assertAlmostEqual(period_overridden, 8.5)
+
     def test_hf_scenario_aliases_are_supported(self):
         self.assertAlmostEqual(scenario_protocol(65.0, "hf_rest")["reference_mean_lpm"], 3.25)
         self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "hf_rest"), -290.0)

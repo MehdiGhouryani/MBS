@@ -36,6 +36,8 @@ def reference_flow_lpm(
     t_s: float,
     scenario: str,
     exercise_interpretation: str = "methods",
+    period_s: float | None = None,
+    phase_rad: float = 0.0,
 ) -> float | None:
     """Return Qr(t); None when the controller is disabled.
 
@@ -48,10 +50,14 @@ def reference_flow_lpm(
         return None
     mean = float(protocol["reference_mean_lpm"])
     amplitude = float(protocol["reference_amplitude_lpm"])
-    period = float(protocol["period_s"])
+    period = float(protocol["period_s"]) if period_s is None else float(period_s)
+    if not math.isfinite(period) or period <= 0.0:
+        raise ValueError("period_s must be finite and positive")
+    if not math.isfinite(phase_rad):
+        raise ValueError("phase_rad must be finite")
     if key in {"exercise", "transition_to_exercise"}:
         if exercise_interpretation == "results_text":
             mean = 3.0
         elif exercise_interpretation != "methods":
             raise ValueError("exercise_interpretation must be 'methods' or 'results_text'")
-    return mean + amplitude * math.sin(2.0 * math.pi * float(t_s) / period)
+    return mean + amplitude * math.sin(2.0 * math.pi * float(t_s) / period + float(phase_rad))

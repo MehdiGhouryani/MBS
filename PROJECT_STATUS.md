@@ -25,7 +25,7 @@ Last updated: 2026-12-12
 - Source-backed Healthy / Constant-Speed / HF-Rest / HF-Exercise schedules and sinusoidal Qr reference.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 43 local tests pass. GitHub Actions checks evidence validation and unit tests.
+- 44 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 
@@ -52,8 +52,9 @@ A 0.1-second HF/Rest schedule integration against the real CVS kernel applied th
 6. The PWM-to-terminal-voltage map and actuator saturation are not published.
 7. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
 8. Figures 5–7 require traceable digitization and uncertainty estimates.
-9. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
-10. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
+9. The sinusoidal reference equation includes phase phi and cycle T, but the target article does not numerically specify either; the current default T=0.8 s and phi=0 are explicit baseline-model settings, not proven target values.
+10. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
+11. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
 
 ## Next steps
 
