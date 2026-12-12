@@ -24,6 +24,8 @@
 
 ## Batch 2 — Scientific parameterization
 - [x] Recover related 2010 VentrAssist cannula/suction equations and pig parameter values as an opt-in reference profile
+- [x] Implement the 2008 VentrAssist steady-flow dimensionless estimator fits as a separate benchmark
+- [ ] Verify impeller geometry and Table II conversion constants before converting the 2008 estimator to L/min and mmHg
 - [ ] Identify target 2022 motor, pump, torque, cannula and suction coefficients; synthetic 10-second HF/Rest run currently collapses P_ra
 - [ ] Resolve literal Qr amplitude 4 L/min versus the resulting infeasible reference envelope and Figure 6/7 waveform evidence
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict

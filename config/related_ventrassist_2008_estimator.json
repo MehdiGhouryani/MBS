@@ -1,0 +1,37 @@
+{
+  "source": {
+    "title": "Noninvasive Average Flow and Differential Pressure Estimation for an Implantable Rotary Blood Pump Using Dimensional Analysis",
+    "authors": "Lim, Karantonis, Reizes, Cloherty, Mason, Lovell",
+    "year": 2008,
+    "doi": "10.1109/TBME.2008.919723",
+    "role": "SECONDARY_STEADY_FLOW_VENTRASSIST_BENCHMARK_NOT_TARGET_2022_DYNAMIC_MODEL"
+  },
+  "training_domain": {
+    "pump_flow_lpm": [0.5, 8.0],
+    "pump_speed_rpm": [1800, 3000],
+    "dynamic_viscosity_mpa_s": [2.323, 3.394, 4.823],
+    "reference_viscosity_mpa_s": 3.394
+  },
+  "fits": {
+    "viscosity_factor": "m = 0.5067 * (mu/mu_39) + 0.4918",
+    "speed_offset": "d = 0.0018 + 0.001642 / (omega_39/omega_d)^2",
+    "corrected_power": "Pi_prime = Pi/m - d",
+    "flow_coefficient": "Phi = -241.19*Pi_prime^2 + 3.556*Pi_prime - 0.0049",
+    "pressure_coefficient": "Psi = -170959*Phi^3 + 1024*Phi^2 - 1.7444*Phi + 0.1528"
+  },
+  "validation": {
+    "flow_mae_mean_lpm": 0.20,
+    "flow_mae_sd_lpm": 0.14,
+    "flow_r2": 0.9848,
+    "flow_regression_slope": 0.98,
+    "pressure_mae_mean_mmhg": 1.84,
+    "pressure_mae_sd_mmhg": 1.54,
+    "pressure_r2": 0.997,
+    "pressure_regression_slope": 1.027
+  },
+  "limitations": [
+    "Steady-flow estimator only; source explicitly says dynamic/pulsatile use needs fluid inertia, rotor inertia and speed-controller time constants.",
+    "Physical conversion constants and pump impeller diameter are not verified in the available source rendering.",
+    "Do not substitute for the target 2022 PWM -> PIv -> Qest dynamic estimator."
+  ]
+}

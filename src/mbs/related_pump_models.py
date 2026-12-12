@@ -85,3 +85,47 @@ def suction_resistance_rhs(
         lv_volume_ml, threshold_volume_ml, k_s1_mm_hg_s_per_ml, k_s2_per_ml
     )
     return (target - current) / tau
+
+
+def ventrassist_2008_viscosity_factor(viscosity_ratio: float) -> float:
+    """Return m from Eq. (8) of Lim et al. (2008), given mu/mu_39%."""
+    ratio = _finite("viscosity_ratio", viscosity_ratio)
+    if ratio <= 0.0:
+        raise RelatedPumpModelError("viscosity_ratio must be positive")
+    return 0.5067 * ratio + 0.4918
+
+
+def ventrassist_2008_speed_offset(speed_ratio: float) -> float:
+    """Return the speed-dependent offset d in Eq. (6), given omega_39/omega_d."""
+    ratio = _finite("speed_ratio", speed_ratio)
+    if ratio <= 0.0:
+        raise RelatedPumpModelError("speed_ratio must be positive")
+    return 0.0018 + 0.001642 / (ratio**2)
+
+
+def ventrassist_2008_corrected_power_coefficient(
+    power_coefficient: float,
+    viscosity_ratio: float,
+    speed_ratio: float,
+) -> float:
+    """Return Pi' = Pi/m - d from Eq. (9) of Lim et al. (2008)."""
+    power = _finite("power_coefficient", power_coefficient)
+    m = ventrassist_2008_viscosity_factor(viscosity_ratio)
+    offset = ventrassist_2008_speed_offset(speed_ratio)
+    return power / m - offset
+
+
+def ventrassist_2008_flow_coefficient(corrected_power_coefficient: float) -> float:
+    """Return Phi from the published quadratic fit, Eq. (10)."""
+    pi_corrected = _finite("corrected_power_coefficient", corrected_power_coefficient)
+    return (
+        -241.19 * pi_corrected**2
+        + 3.556 * pi_corrected
+        - 0.0049
+    )
+
+
+def ventrassist_2008_pressure_coefficient(flow_coefficient: float) -> float:
+    """Return Psi from the published cubic fit, Eq. (11)."""
+    phi = _finite("flow_coefficient", flow_coefficient)
+    return -170959.0 * phi**3 + 1024.0 * phi**2 - 1.7444 * phi + 0.1528

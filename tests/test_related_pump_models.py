@@ -6,6 +6,11 @@ from mbs.related_pump_models import (
     cannula_pressure_drop_mm_hg,
     suction_resistance_rhs,
     suction_resistance_steady_state_mm_hg_s_per_ml,
+    ventrassist_2008_corrected_power_coefficient,
+    ventrassist_2008_flow_coefficient,
+    ventrassist_2008_pressure_coefficient,
+    ventrassist_2008_speed_offset,
+    ventrassist_2008_viscosity_factor,
 )
 
 
@@ -46,6 +51,24 @@ class RelatedVentrAssistPumpModelTests(unittest.TestCase):
             0.0, 99.0, 100.0, self.K_S1, self.K_S2, self.TAU
         )
         self.assertAlmostEqual(derivative, 10.0 * math.exp(1.3), places=8)
+
+    def test_2008_viscosity_and_speed_corrections_match_published_fits(self):
+        self.assertAlmostEqual(ventrassist_2008_viscosity_factor(1.0), 0.9985)
+        self.assertAlmostEqual(ventrassist_2008_speed_offset(1.0), 0.003442)
+
+    def test_2008_corrected_power_flow_and_pressure_coefficients(self):
+        corrected = ventrassist_2008_corrected_power_coefficient(0.01, 1.0, 1.0)
+        self.assertAlmostEqual(corrected, 0.0065730225338007, places=12)
+        phi = ventrassist_2008_flow_coefficient(corrected)
+        self.assertAlmostEqual(phi, 0.008053144571007339, places=12)
+        psi = ventrassist_2008_pressure_coefficient(0.01)
+        self.assertAlmostEqual(psi, 0.066797, places=12)
+
+    def test_2008_correction_rejects_nonpositive_ratios(self):
+        with self.assertRaises(RelatedPumpModelError):
+            ventrassist_2008_viscosity_factor(0.0)
+        with self.assertRaises(RelatedPumpModelError):
+            ventrassist_2008_speed_offset(-1.0)
 
     def test_invalid_threshold_and_time_constant_are_rejected(self):
         with self.assertRaises(RelatedPumpModelError):

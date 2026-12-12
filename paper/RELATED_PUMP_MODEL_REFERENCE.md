@@ -81,3 +81,32 @@ that pulsatile use must account for fluid inertia, rotor inertia and speed
 controller time constants. It is a secondary validation reference, not a
 replacement for the target 2022 dynamic motor/pump equations or its PWM→PIv→Qest
 estimator.
+
+
+## 2008 VentrAssist steady-flow estimator
+
+Lim et al. (2008), *Noninvasive Average Flow and Differential Pressure
+Estimation for an Implantable Rotary Blood Pump Using Dimensional Analysis*,
+IEEE Transactions on Biomedical Engineering, 55(8), 2094–2101,
+DOI: 10.1109/TBME.2008.919723.
+
+The article provides these dimensionless relationships:
+
+- (m=0.5067(\mu/\mu_{39\%})+0.4918).
+- (d=0.0018+0.001642/(\omega_{39\%}/\omega_d)^2).
+- (\Pi'=\Pi/m-d).
+- (\Phi=-241.19(\Pi')^2+3.556\Pi'-0.0049).
+- (\Psi=-170959\Phi^3+1024\Phi^2-1.7444\Phi+0.1528).
+
+The paper's training/validation domain includes pump flows 0.5–8.0 L/min,
+pump speeds 1800–3000 rpm, and glycerol viscosities 2.323, 3.394 and
+4.823 mPa·s. It reports flow MAE 0.20 ± 0.14 L/min (R²=0.9848) and
+differential-pressure MAE 1.84 ± 1.54 mmHg (R²=0.997).
+
+The article explicitly describes this as a **steady-flow** estimator. It says
+pulsatile application must additionally account for fluid inertia, rotor
+inertia and speed-controller time constants. The dimensionless coefficient
+functions are implemented for independent regression testing, but dimensional
+conversion to L/min and mmHg is not exposed yet: the pump geometry and Table II
+unit constants have not been verified at sufficient resolution. This model is
+not substituted for the target 2022 dynamic motor/pump model.
