@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
+from scipy.linalg import solve_discrete_are
 
 
 class EstimatorDomainError(ValueError):
@@ -146,6 +147,42 @@ class TwoStageARXFlowEstimator:
         )
         flow_hat = self.stage2.step(stage2_input, observed_pump_flow_lpm)
         return speed_pulsatility_hat, flow_hat
+
+
+def steady_state_kalman_gain(A, C, Q, R):
+    """Return (Kf, predicted covariance, posterior covariance) for a fixed-gain observer.
+
+    All matrices are explicit inputs. The target paper does not publish Q/R.
+    """
+    A_m = np.asarray(A, dtype=float)
+    C_m = np.asarray(C, dtype=float)
+    Q_m = np.asarray(Q, dtype=float)
+    R_m = np.asarray(R, dtype=float)
+    if A_m.ndim != 2 or A_m.shape[0] != A_m.shape[1]:
+        raise EstimatorDomainError("A must be square")
+    n = A_m.shape[0]
+    if C_m.ndim != 2 or C_m.shape[1] != n:
+        raise EstimatorDomainError("C must have shape (n_output, n_state)")
+    if Q_m.shape != (n, n):
+        raise EstimatorDomainError("Q must have shape (n_state, n_state)")
+    if R_m.shape != (C_m.shape[0], C_m.shape[0]):
+        raise EstimatorDomainError("R must have shape (n_output, n_output)")
+    if not all(np.all(np.isfinite(m)) for m in (A_m, C_m, Q_m, R_m)):
+        raise EstimatorDomainError("Kalman matrices must be finite")
+    if not np.allclose(Q_m, Q_m.T, atol=1e-12) or np.min(np.linalg.eigvalsh(Q_m)) < -1e-10:
+        raise EstimatorDomainError("Q must be symmetric positive semidefinite")
+    if not np.allclose(R_m, R_m.T, atol=1e-12) or np.min(np.linalg.eigvalsh(R_m)) <= 0.0:
+        raise EstimatorDomainError("R must be symmetric positive definite")
+    try:
+        p_pred = solve_discrete_are(A_m.T, C_m.T, Q_m, R_m)
+        innovation_cov = C_m @ p_pred @ C_m.T + R_m
+        gain = np.linalg.solve(innovation_cov, C_m @ p_pred).T
+    except Exception as exc:
+        raise EstimatorDomainError(f"steady-state Kalman solution failed: {exc}") from exc
+    identity_minus_kc = np.eye(n) - gain @ C_m
+    p_post = identity_minus_kc @ p_pred
+    p_post = 0.5 * (p_post + p_post.T)
+    return gain, p_pred, p_post
 
 
 class DiscreteKalmanFilter:

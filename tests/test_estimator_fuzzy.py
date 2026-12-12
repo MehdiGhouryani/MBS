@@ -5,7 +5,7 @@ import numpy as np
 
 from mbs.estimator import (
     ARXStructure, RecursiveARX, TwoStageARXFlowEstimator,
-    FixedGainStateEstimator, DiscreteKalmanFilter, EstimatorDomainError,
+    FixedGainStateEstimator, DiscreteKalmanFilter, steady_state_kalman_gain, EstimatorDomainError,
 )
 from mbs.fuzzy import (
     LINGUISTIC_LABELS, TARGET_RULE_TABLE, TriangleMembership,
@@ -112,6 +112,14 @@ class ARXTests(unittest.TestCase):
         self.assertAlmostEqual(yhat[0], x[0], places=10)
         self.assertAlmostEqual(estimator.P[0, 0], 0.1692307692, places=8)
         self.assertGreater(estimator.last_gain[0, 0], 0.0)
+
+    def test_steady_state_kalman_gain_for_scalar_model(self):
+        gain, p_pred, p_post = steady_state_kalman_gain(
+            A=[[1.0]], C=[[1.0]], Q=[[0.1]], R=[[0.2]],
+        )
+        self.assertAlmostEqual(gain[0, 0], 0.5, places=8)
+        self.assertAlmostEqual(p_pred[0, 0], 0.2, places=8)
+        self.assertAlmostEqual(p_post[0, 0], 0.1, places=8)
 
     def test_discrete_kalman_filter_rejects_non_positive_measurement_noise(self):
         with self.assertRaises(EstimatorDomainError):
