@@ -26,9 +26,13 @@ See:
 - Next steps: NEXT_STEPS.md
 - Full-source re-execution and transition audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md
 
-## Reproducible notebook
+## Reproducible notebooks
 
-Open [MBS GitHub Reproduction Runner](notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb). It clones a pinned repository commit, runs evidence validation and the test suite, then executes short open-loop CVS–pump and sampled closed-loop smoke tests. Enable the optional long HF/Rest diagnostic only when you want to inspect the known synthetic-parameter domain failure. Kaggle Internet must be enabled for the initial clone.
+**Main research notebook:** [MBS End-to-End Kaggle Research Notebook](notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb). This is the primary interactive entry point. It pins the source revision, validates source integrity and evidence, runs the unit tests, constructs Table 3 baselines, inspects Table 4 references and scenario schedules, audits initial-state provenance, runs the V_total sensitivity screen, executes short open-loop and sampled closed-loop software checks, runs the full 16-state periodic smoke scenarios, plots diagnostics, and exports a ZIP results bundle. Kaggle Internet must be enabled for the initial clone.
+
+**Compact CI runner:** [MBS GitHub Reproduction Runner](notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb). Retained for quick reproducibility checks; it is not the full research notebook.
+
+A successful notebook run verifies software execution only. It does not establish physiological reproduction of the target paper.
 
 ## Install and test
 
