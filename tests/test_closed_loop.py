@@ -139,18 +139,17 @@ class SampledClosedLoopTests(unittest.TestCase):
     def test_failure_preserves_last_valid_event_state_and_volume_ledger(self):
         class ClosingThenFailingPlant(FakeCVSPlant):
             def pressure_state(self, volumes_ml, t_s, scenario_parameters=None):
+                if t_s > 0.02:
+                    raise ValueError("synthetic failure after the valve event")
                 return {
-                    "P_lv": float(t_s), "P_ao": 0.0, "P_la": 0.0,
+                    "P_lv": 0.0, "P_ao": 0.0, "P_la": 0.0,
                     "P_ra": 0.0, "P_rv": 0.0, "P_pa": 0.0,
                 }
 
             def volume_rhs(self, pressures, valve_flows_ml_s, pump_flow_ml_s, scenario_parameters=None):
                 out = {key: 0.0 for key in STORAGE_NODES}
-                if pressures["P_lv"] > 0.02:
-                    out["P_lv"] = -100000.0
-                else:
-                    out["P_lv"] = -pump_flow_ml_s
-                    out["P_ao"] = pump_flow_ml_s
+                out["P_lv"] = -pump_flow_ml_s
+                out["P_ao"] = pump_flow_ml_s
                 return out
 
             def valve_flow_rhs(self, valve_id, p_upstream, p_downstream, q_ml_s):
