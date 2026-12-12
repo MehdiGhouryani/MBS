@@ -7,6 +7,7 @@ import numpy as np
 
 from mbs.coupled import CoupledParameters, integrate_coupled, pack_state
 from mbs.legacy_plant import load_target_plant
+from mbs.scenarios import scenario_parameter_provider, total_volume_rate_provider
 from mbs.pump_motor import (
     MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters,
 )
@@ -59,6 +60,22 @@ class RealCVSKernelTests(unittest.TestCase):
         self.assertGreaterEqual(float(np.min(result.y[13])), 2.5 - 1e-8)
         self.assertLessEqual(float(np.max(result.y[13])), 6.0 + 1e-8)
         self.assertGreaterEqual(float(np.min(result.y[10:13])), -1e-12)
+
+    def test_hf_rest_schedule_applies_expected_volume_sink(self):
+        plant = load_target_plant()
+        y0 = make_state("hf_rest", 2100.0, 2.0)
+        result = integrate_coupled(
+            plant, physical_parameters(2.0), y0,
+            (65.0, 65.1), terminal_voltage_v=4.0,
+            t_eval=np.linspace(65.0, 65.1, 6),
+            scenario_parameters=scenario_parameter_provider("hf_rest"),
+            total_volume_rate_ml_s=total_volume_rate_provider("hf_rest"),
+        )
+        self.assertTrue(result.success, result.message)
+        total_change = float(np.sum(result.y[:10, -1]) - np.sum(result.y[:10, 0]))
+        self.assertAlmostEqual(total_change, -29.0, places=6)
+        self.assertGreaterEqual(float(np.min(result.y[13])), 2.0 - 1e-8)
+        self.assertLessEqual(float(np.max(result.y[13])), 6.0 + 1e-8)
 
     def test_hf_rest_can_use_reported_2_lpm_lower_bound(self):
         plant = load_target_plant()
