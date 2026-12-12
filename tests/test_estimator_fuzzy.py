@@ -5,7 +5,7 @@ import numpy as np
 
 from mbs.estimator import (
     ARXStructure, RecursiveARX, TwoStageARXFlowEstimator,
-    FixedGainStateEstimator, EstimatorDomainError,
+    FixedGainStateEstimator, DiscreteKalmanFilter, EstimatorDomainError,
 )
 from mbs.fuzzy import (
     LINGUISTIC_LABELS, TARGET_RULE_TABLE, TriangleMembership,
@@ -83,6 +83,26 @@ class ARXTests(unittest.TestCase):
         x, yhat = observer.step([2.0], [4.0])
         self.assertAlmostEqual(x[0], 4.0)
         self.assertAlmostEqual(yhat[0], 4.0)
+
+    def test_discrete_kalman_filter_scalar_update(self):
+        estimator = DiscreteKalmanFilter(
+            A=[[1.0]], B=[[1.0]], C=[[1.0]],
+            Q=[[0.1]], R=[[0.2]],
+            initial_state=[0.0], initial_covariance=[[1.0]],
+        )
+        x, yhat = estimator.step([1.0], [1.2])
+        self.assertAlmostEqual(x[0], 1.1692307692, places=8)
+        self.assertAlmostEqual(yhat[0], x[0], places=10)
+        self.assertAlmostEqual(estimator.P[0, 0], 0.1692307692, places=8)
+        self.assertGreater(estimator.last_gain[0, 0], 0.0)
+
+    def test_discrete_kalman_filter_rejects_non_positive_measurement_noise(self):
+        with self.assertRaises(EstimatorDomainError):
+            DiscreteKalmanFilter(
+                A=[[1.0]], B=[[1.0]], C=[[1.0]],
+                Q=[[0.0]], R=[[0.0]],
+                initial_state=[0.0], initial_covariance=[[1.0]],
+            )
 
     def test_bad_arx_dimensions_rejected(self):
         with self.assertRaises(EstimatorDomainError):

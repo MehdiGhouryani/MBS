@@ -15,7 +15,7 @@ Last updated: 2026-12-12
 ## Implemented in this repository
 
 - Explicit-parameter motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3).
-- Generic ARX/RLS, two-stage estimator interface, and fixed-gain state observer.
+- Generic ARX/RLS, two-stage estimator interface, discrete Kalman filter, and fixed-gain state observer.
 - Seven-set Mamdani FIS, Table 2 rule matrix, COA defuzzification, and provisional
   Figure 3 membership vertices.
 - Figure 2 Fuzzy-PI signal scaling (Ki*error, Kp*delta-error) and Eq. (12) PWM accumulation.
@@ -24,7 +24,7 @@ Last updated: 2026-12-12
 - Source-backed Healthy / Constant-Speed / HF-Rest / HF-Exercise schedules and sinusoidal Qr reference.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 40 local tests pass. GitHub Actions checks evidence validation and unit tests.
+- 42 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 

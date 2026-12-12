@@ -25,7 +25,7 @@
 ## Batch 2 — Scientific parameterization
 - [ ] Identify motor, pump, torque, cannula and suction coefficients from traceable data; synthetic 10-second HF/Rest run currently collapses P_ra
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
-- [ ] Recover ARX orders, delays, coefficients and Kalman matrices
+- [ ] Recover ARX orders, delays, coefficients, state matrices and Kalman noise covariances from the 2013/2015 estimator sources
 - [ ] Refine/quantify Figure 3 membership vertices
 - [ ] Validate reconstructed Fuzzy-PI/PWM traces against Figures 6–7 and quantify waveform error
 - [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation

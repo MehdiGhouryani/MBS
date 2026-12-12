@@ -1,4 +1,4 @@
-"""Generic ARX/RLS and fixed-gain state-estimator components.
+"""Generic ARX/RLS, Kalman and fixed-gain state-estimator components.
 
 The target paper specifies the estimator structure but does not publish its
 ARX coefficients or A/B/C/Kf matrices. This module therefore requires all
@@ -146,6 +146,73 @@ class TwoStageARXFlowEstimator:
         )
         flow_hat = self.stage2.step(stage2_input, observed_pump_flow_lpm)
         return speed_pulsatility_hat, flow_hat
+
+
+class DiscreteKalmanFilter:
+    """Linear discrete Kalman filter with explicit model/noise covariances.
+
+    Q, R, A, B, C and P0 are required inputs; the target paper does not publish
+    enough numerical data to infer them.
+    """
+
+    def __init__(
+        self, A, B, C, Q, R, initial_state, initial_covariance
+    ) -> None:
+        self.A = np.asarray(A, dtype=float)
+        self.B = np.asarray(B, dtype=float)
+        self.C = np.asarray(C, dtype=float)
+        self.Q = np.asarray(Q, dtype=float)
+        self.R = np.asarray(R, dtype=float)
+        self.x = _vector("initial_state", initial_state)
+        n = self.x.size
+        if self.A.shape != (n, n):
+            raise EstimatorDomainError("A must have shape (n_state, n_state)")
+        if self.B.ndim != 2 or self.B.shape[0] != n:
+            raise EstimatorDomainError("B must have shape (n_state, n_input)")
+        if self.C.ndim != 2 or self.C.shape[1] != n:
+            raise EstimatorDomainError("C must have shape (n_output, n_state)")
+        if self.Q.shape != (n, n):
+            raise EstimatorDomainError("Q must have shape (n_state, n_state)")
+        if self.R.shape != (self.C.shape[0], self.C.shape[0]):
+            raise EstimatorDomainError("R must have shape (n_output, n_output)")
+        self.P = np.asarray(initial_covariance, dtype=float)
+        if self.P.shape != (n, n):
+            raise EstimatorDomainError("initial_covariance must have shape (n_state, n_state)")
+        matrices = (self.A, self.B, self.C, self.Q, self.R, self.P)
+        if not all(np.all(np.isfinite(m)) for m in matrices):
+            raise EstimatorDomainError("all Kalman matrices must be finite")
+        for name, matrix in (("Q", self.Q), ("R", self.R), ("P0", self.P)):
+            if not np.allclose(matrix, matrix.T, atol=1e-12):
+                raise EstimatorDomainError(f"{name} must be symmetric")
+            eigenvalues = np.linalg.eigvalsh(matrix)
+            if name == "R":
+                if np.min(eigenvalues) <= 0.0:
+                    raise EstimatorDomainError("R must be positive definite")
+            elif np.min(eigenvalues) < -1e-10:
+                raise EstimatorDomainError(f"{name} must be positive semidefinite")
+        self.last_gain = np.zeros((n, self.C.shape[0]), dtype=float)
+
+    def step(self, control_input, measured_output):
+        """Predict and update state/covariance for one discrete sample."""
+        u = _vector("control_input", control_input, self.B.shape[1])
+        y = _vector("measured_output", measured_output, self.C.shape[0])
+        x_pred = self.A @ self.x + self.B @ u
+        p_pred = self.A @ self.P @ self.A.T + self.Q
+        innovation_cov = self.C @ p_pred @ self.C.T + self.R
+        try:
+            gain = np.linalg.solve(innovation_cov, self.C @ p_pred).T
+        except np.linalg.LinAlgError as exc:
+            raise EstimatorDomainError("innovation covariance is singular") from exc
+        innovation = y - self.C @ x_pred
+        self.x = x_pred + gain @ innovation
+        identity_minus_kc = np.eye(self.x.size) - gain @ self.C
+        self.P = (
+            identity_minus_kc @ p_pred @ identity_minus_kc.T
+            + gain @ self.R @ gain.T
+        )
+        self.P = 0.5 * (self.P + self.P.T)
+        self.last_gain = gain
+        return self.x.copy(), self.C @ self.x
 
 
 class FixedGainStateEstimator:
