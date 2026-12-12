@@ -297,6 +297,7 @@ def integrate_coupled(
     t_eval: Sequence[float] | None = None,
     scenario_parameters: Mapping[str, float] | Callable[[float], Mapping[str, float]] | None = None,
     total_volume_rate_ml_s: float | Callable[[float], float] = 0.0,
+    total_volume_rate_breakpoints_s: Sequence[float] = (),
     method: str = "RK45",
     rtol: float = 1e-6,
     atol: float = 1e-8,
@@ -334,6 +335,16 @@ def integrate_coupled(
     if not parameters.pump_flow_min_lpm <= y0[13] <= parameters.pump_flow_max_lpm:
         raise CoupledModelError("initial pump flow must lie within the configured operating limits")
 
+    breakpoints = np.asarray(total_volume_rate_breakpoints_s, dtype=float).reshape(-1)
+    if (
+        np.any(~np.isfinite(breakpoints))
+        or np.any(np.diff(breakpoints) <= 0.0)
+        or np.any(breakpoints <= t0)
+        or np.any(breakpoints >= tf)
+    ):
+        raise CoupledModelError(
+            "total_volume_rate_breakpoints_s must be strictly increasing and inside t_span"
+        )
     event_specs = _active_set_events(parameters)
     model_state_size = int(y0.size)
     ledger_index = model_state_size
@@ -374,10 +385,12 @@ def integrate_coupled(
                 })
                 raise
 
+        next_breakpoints = breakpoints[breakpoints > t + 1e-12]
+        segment_tf = float(next_breakpoints[0]) if next_breakpoints.size else tf
         try:
             sol = solve_ivp(
                 guarded_rhs,
-                (t, tf), y, method=method,
+                (t, segment_tf), y, method=method,
                 events=[spec[1] for spec in event_specs],
                 dense_output=True, rtol=rtol, atol=atol,
                 max_step=float(max_step_s) if max_step_s is not None else np.inf,
@@ -405,6 +418,10 @@ def integrate_coupled(
         if not triggered:
             y = sol.y[:, -1].copy()
             t = float(sol.t[-1])
+            if t < tf - 1e-12:
+                # A declared source/sink discontinuity was reached; restart
+                # the integrator at the exact breakpoint with continuous state.
+                continue
             break
         y = sol.y_events[triggered[0]][-1].copy()
         t = float(sol.t[-1])
