@@ -16,11 +16,13 @@
 - [x] Add structured failure diagnostics and configurable maximum solver step.
 - [x] Reproduce and regression-test the synthetic HF/Rest right-atrial domain failure.
 - [x] Complete source-grounded audit of V_total and pre-transition initial-state gaps (paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md).
-- [ ] Inspect the selected V1.0.15 CVS kernel for the exact V_total, unstressed-volume and compartment-volume constraints.
+- [x] Inspect the selected V1.0.15 kernel directly: confirm V_total_ml is schedule metadata, not consumed by pressure_state()/volume_rhs(); document the proportional external sink as the only current runtime volume-change mechanism (reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md).
+- [x] Verify from target paper Section 2.5 that HF (V_total=5800 mL) is the baseline for all three transition protocols; Healthy (5300 mL) is a separate Table 3 reference, not the Constant Speed transition initial state.
+- [ ] Recover the original V_total, unstressed-volume and compartment-volume convention from the complete CVS model lineage or original Simulink implementation; the selected V1.0.15 kernel does not implement V_total as a runtime constraint.
 - [ ] Map target-paper Table 3 parameters to the selected legacy CVS parameter names with provenance.
 - [ ] Replace the proportional external sink as the scientific default only after the V_total parameter mapping is source-verified; retain it as a labelled diagnostic comparison.
 - [ ] Build a constrained periodic-orbit solver with return-map residual, positivity, mass-balance and cycle-stability diagnostics.
-- [ ] Generate certified Healthy, HF/Rest and HF/Exercise pre-transition periodic states. The current smoke candidates are not accepted as transition initial states.
+- [ ] Generate certified HF-baseline pre-transition periodic states for Constant Speed (5800 mL, selected constant pump speed), HF/Rest (5800 mL, pre-transition reference mean 4.5 L/min), and HF/Exercise (5800 mL, pre-transition reference mean 2.5 L/min). The current Healthy 5300 mL and HF/Rest 2.0 L/min smoke candidates are not accepted as transition initial states.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology.
 - [ ] Test solver convergence and state positivity under identified parameter sets.
 - [ ] Compare the existing proportional-sink approximation with the source-grounded V_total parameterization and quantify differences in compartment volumes and hemodynamics.
@@ -40,7 +42,7 @@
 - [x] Integrate the Lim et al. (2010) first-order suction-resistance state as an opt-in 17th state for open-loop and sampled closed-loop execution; keep the 16-state target default unchanged.
 
 ## Batch 3 — Paper scenarios and comparisons
-- [ ] Reproduce Healthy/constant-speed, HF/Rest and HF/Exercise transitions from valid initial states.
+- [ ] Reproduce Constant Speed (HF baseline, V_total 5800 -> 5500 mL), HF/Rest (5800 -> 2900 mL) and HF/Exercise transitions from valid HF-baseline initial states; keep the Healthy 5300 mL Table 3 condition as a separate reference comparison.
 - [ ] Resolve the paper's 2.5 vs 2.0 L/min lower-flow conflict and the exercise reference-flow text inconsistency.
 - [ ] Digitize Figures 5–7 with traceable source images and uncertainty.
 - [ ] Reassess the reduced parameter vector using the V1.0.20 identifiability findings; keep R_pa/R_pu split fixed unless P_pc/internal-flow data are available.
