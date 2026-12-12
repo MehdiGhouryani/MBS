@@ -19,6 +19,7 @@
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology.
 - [ ] Test solver convergence and state positivity under identified parameter sets.
 - [ ] Compare proportional external volume sink with a source-grounded Vtotal/unstressed-volume parameterization; do not choose one without evidence.
+- [ ] Identify a defensible human V_th and dynamic suction coefficients before enabling the optional related-source suction state in target-paper scenarios.
 
 ## Batch 2 — Estimator and controller
 - [x] Read the directly cited 2015 predecessor and verify PWM→PIω→Qest ARX structure and alpha>beta reference condition
@@ -31,6 +32,7 @@
 - [ ] Resolve whether Kp/Ki scale the FIS inputs, the FIS output, or a separate PI term; current input-scaling implementation is provisional.
 - [ ] Establish the PWM-to-terminal-voltage map, duty bounds and actuator saturation/anti-windup policy.
 - [x] Add optional FIS input clipping and a real-CVS sampled closed-loop smoke test using explicitly synthetic fixtures.
+- [x] Integrate the Lim et al. (2010) first-order suction-resistance state as an opt-in 17th state for open-loop and sampled closed-loop execution; keep the 16-state target default unchanged.
 
 ## Batch 3 — Paper scenarios and comparisons
 - [ ] Reproduce Healthy/constant-speed, HF/Rest and HF/Exercise transitions from valid initial states.

@@ -8,7 +8,7 @@ Last updated: 2026-12-12
 - Original portable package: 10/10 manifest payloads verified by SHA-256; 90 Core source files; archived package QA 199/199 PASS.
 - The original four-cell self-contained Notebook was freshly executed locally without an external dataset. Kaggle-hosted execution is not independently verified.
 - The original V1.0.21 Core ZIP and its self-contained Notebook are not in this GitHub repository or its Releases. The selected V1.0.15 CVS kernel is committed in compressed SHA-verified form under legacy/.
-- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It has five Python code cells, is pinned to code commit ddc959ee16c0c75852e3697228dcab9a4ea14d4c, runs evidence validation and tests, and performs open-loop plus sampled closed-loop smoke tests. The optional long HF/Rest diagnostic is disabled by default. Kaggle Internet is needed for the initial clone.
+- A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It has five Python code cells, is pinned to code commit 0a8a04bf1f7ae66a2f4a2ca984cae799e837f2cf, runs evidence validation and tests, and performs open-loop plus sampled closed-loop smoke tests. The optional long HF/Rest diagnostic is disabled by default. Kaggle Internet is needed for the initial clone.
 - The repository's modular implementation is the active reconstruction; it is not a byte-for-byte mirror of the original 90-file Core archive.
 
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -17,8 +17,9 @@ Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
 
 ## Latest validated code and CI
 
-- Validated code commit: ddc959ee16c0c75852e3697228dcab9a4ea14d4c.
-- GitHub Actions run: 48931783104 — 80 tests PASS.
+- Validated code commit: 0a8a04bf1f7ae66a2f4a2ca984cae799e837f2cf.
+- GitHub Actions run: 48933449753 — 84 tests PASS.
+- The optional Lim et al. (2010) dynamic suction extension passes open-loop and sampled closed-loop smoke tests; the 16-state default remains unchanged.
 - Evidence validator: 34 anchors PASS; 8 source conflicts remain explicitly registered.
 - GitHub runner Notebook: nbformat 4, five Python code cells compile successfully in CI.
 
@@ -34,6 +35,7 @@ These are software, packaging and provenance checks; they do not establish physi
 - Figure 3 Fuzzy-PI rule engine and provisional membership digitization.
 - Sampled closed-loop runner with requested/applied PWM logging, optional PWM saturation and controller-state back-calculation.
 - Optional FIS input clipping to membership plateau bounds. This is an engineering safeguard, not a target-paper setting.
+- Optional 17-state extension integrating the Lim et al. (2010) first-order suction-resistance equation; explicit `DynamicSuctionParameters` are required and the target 2022 run does not enable it by default.
 - Figure-axis calibration and pixel-uncertainty propagation.
 - Related VentrAssist motor, cannula, suction and steady-flow reference models, kept separate from target-human defaults.
 - Figure 4 image-derived default reference phase phi≈−pi/2; callers may override it.
@@ -87,6 +89,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 7. Target Qr signal semantics, clipping, phase precision and minimum-flow inconsistencies.
 8. Source-grounded implementation of the time-varying total-blood-volume reduction.
 9. Quantitative Figure 6/7 waveform extraction with uncertainty and a defined Table 4 statistic convention.
+10. Identify or justify target-human suction threshold and dynamic suction coefficients before enabling the related-source 17-state extension in target-paper comparisons.
 
 ## Completion standard
 

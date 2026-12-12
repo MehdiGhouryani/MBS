@@ -233,3 +233,33 @@ the pump load/head coefficients a_p–d_p and e_p–g_p remain unpublished in
 the accessible sources. The 2018 study uses a 16 mm generic cannula, so its
 cannula geometry must not be mixed with the 10 mm VentrAssist cannula
 parameters in Lim et al. (2010/2012).
+
+
+## Optional dynamic suction-state coupling in MBS
+
+The Lim et al. (2010) first-order suction model is integrated as an opt-in
+extension. The default model remains 16-dimensional. Passing a
+`DynamicSuctionParameters` object requires a 17th initial state containing
+initial (R_{suc}):
+
+```python
+from mbs.related_pump_models import DynamicSuctionParameters
+
+suction = DynamicSuctionParameters(
+    threshold_volume_ml=...,  # source/identify for the target case
+    k_s1_mm_hg_s_per_ml=...,
+    k_s2_per_ml=...,
+    time_constant_s=...,
+)
+y0 = pack_state(..., suction_resistance_mm_hg_s_per_ml=0.0)
+result = integrate_coupled(
+    plant, parameters, y0, t_span, terminal_voltage_v=...,
+    dynamic_suction_parameters=suction,
+)
+```
+
+The same optional argument is accepted by `simulate_sampled_closed_loop`.
+State index 16 is (R_{suc}) in mmHg·s/mL. The extension passes CI integration
+and closed-loop smoke tests using illustrative values; it is not enabled in
+the target-paper runner and does not resolve patient-specific (V_{th}),
+(k_{s1}), (k_{s2}), or (	au).
