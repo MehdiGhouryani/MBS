@@ -36,7 +36,7 @@ jobs:
             reports/MBS_V1_0_21_FULL_COUPLED_SMOKE_hf_rest.json
             reports/MBS_V1_0_21_FULL_COUPLED_SMOKE_hf_exercise.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Validate GitHub reproduction notebook
         run: |
           python - <<'PY'
