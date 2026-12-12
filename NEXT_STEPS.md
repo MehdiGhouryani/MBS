@@ -6,7 +6,7 @@
 - [x] Re-run the complete 90-file Core package QA (199/199).
 - [x] Freshly execute the original self-contained Notebook locally.
 - [x] Create and CI-validate the pinned GitHub reproduction runner Notebook.
-- [x] Extend the runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; pinned to commit 1a842e8f6bef20beea405ab407a72c1ae70f4f37.
+- [x] Extend the runner to execute the full 16-state HF/Rest and HF/Exercise smoke script and archive JSON diagnostics; pinned to validated code commit c360ebb471644a3405b4e1cde1ea593b0130c87f.
 - [ ] Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout; the GitHub runner is already committed.
 - [ ] Confirm the Notebook in a real Kaggle runtime; local execution is not Kaggle confirmation.
 
@@ -28,7 +28,9 @@
 - [x] Execute the reviewed V1.0.21 pre-transition Notebook extension locally; reproduce HF/Rest (5800 mL, prescribed-flow proxy 4.5 L/min; 39 cycles) and corrected HF/Exercise (5800 mL, HF baseline, prescribed-flow proxy 2.5 L/min; 72 cycles). Correct the HF/Exercise state to use the HF baseline parameterization, not post-transition exercise Ees/Rsa. See config/transition_initial_state_candidates_v1_0_21.json and reports/V1_0_21_HF_PRETRANSITION_POINCARE_CANDIDATES.md.
 - [x] Implement a reusable full 16-state coupled Poincare initializer with separate residuals for CVS volumes, valve flows, dynamic Qp, rotor speed and motor current; enforce expected initial V_total and both per-cycle and cumulative mass balance (src/mbs/periodic_coupled.py).
 - [x] Validate the 16-state solver contract and run a real-CVS HF/Rest integration smoke test with explicitly synthetic motor/pump coefficients; GitHub Actions run 48982153983 passes. This is software coupling evidence only, not physiological validation (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
-- [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke tests use synthetic actuator coefficients; the HF/Exercise coupled test is being revalidated against the corrected HF-baseline CVS candidate.
+- [x] Regression-test that HF/Rest and HF/Exercise both begin from the HF baseline before t=60 s, and that exercise Ees/Rsa changes occur only during the 60–70 s ramp (tests/test_scenarios.py).
+- [x] Execute the reproducible full 16-state HF/Rest and HF/Exercise smoke runner in CI; both converge inside the 2.5–6.0 L/min configured flow interval and both JSON diagnostics are uploaded as a 14-day artifact (run 48986910517).
+- [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke tests use synthetic actuator coefficients and do not establish physiological accuracy.
 - [ ] Solve a separate Constant Speed HF-baseline coupled state with controller disabled and a source-grounded fixed rotor-speed operating point. Do not reuse the Healthy 5300 mL Table 3 reference.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not numerical coefficients. Use the related 2018 VentrAssist operating points only as plausibility envelopes, not as direct target calibration (paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md).
 - [ ] Test full coupled solver convergence and state positivity under source-backed/identified parameter sets.
