@@ -30,10 +30,11 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 ## Current reconstruction gaps
 
 1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported into this repository.
-2. The new coupled ODE has only been tested against a synthetic CVS interface, not the complete target CVS kernel.
-3. One-way valve active-set event handling and paper scenario schedules are not yet wired into the new coupled integrator.
-4. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
-5. Figure 3 vertices are visually approximated; uncertainty is not quantified and exact MATLAB FIS vertices are unavailable.
+2. The new coupled ODE has passed a short smoke test against the V1.0.21 CVS kernel, but the initial state is model-derived and pump/motor parameters are synthetic.
+3. One-way valve active-set event handling, hard 2.5–6 L/min pump-flow limits, and paper scenario schedules are not yet wired into the new coupled integrator.
+4. A synthetic closed-loop smoke test exceeded the published 6 L/min pump-flow cap, confirming that the estimator parameters and actuator/flow constraints must be identified and enforced before meaningful scenario runs.
+5. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
+6. Figure 3 vertices are visually approximated; uncertainty is not quantified and exact MATLAB FIS vertices are unavailable.
 6. Figure 2 input scaling and PWM accumulation are implemented; PWM saturation and PWM-to-terminal-voltage mapping remain unspecified.
 7. The target article does not fully publish motor/pump coefficients, Kt, PWM-to-voltage mapping, or target-human cannula/suction coefficients.
 8. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
@@ -44,7 +45,7 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 
 The repository contains equation/algorithm building blocks and a 16-state coupling interface.
 The FIS can run using provisional Figure 3 vertices, but they are not exact published
-parameters. The sampled closed-loop runner has only been tested with a synthetic CVS interface and synthetic estimator parameters. The new ODE has not yet been connected to the full CVS kernel. This is not
+parameters. The 16-state RHS and short ODE integration have now been smoke-tested against the actual V1.0.21 CVS kernel using a Poincare candidate and explicitly synthetic pump/motor parameters. A short sampled closed-loop run also completed, but its zero-coefficient estimator caused true pump flow to rise above the paper's 6 L/min limit. This is a wiring test, not physiological validation. One-way valve active-set handling and hard pump-flow limits remain pending. This is not
 yet an integrated reproduction. Synthetic tests validate software mechanics only.
 
 ## Next steps

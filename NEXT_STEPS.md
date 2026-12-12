@@ -25,9 +25,11 @@
 
 ## Batch 2 — Baseline stabilization and integration
 - [ ] Import and checksum the complete V1.0.21 package and Notebook
-- [ ] Connect the new ODE interface to the actual V1.0.21 CVS kernel
+- [x] Smoke-test the 16-state ODE against the actual V1.0.21 CVS kernel (synthetic motor/pump parameters only)
+- [ ] Validate the sampled closed-loop runner against identified estimator and pump parameters
 - [ ] Validate sampled closed-loop runner against the real CVS kernel and identified estimator
 - [ ] Add one-way valve active-set event handling
+- [ ] Enforce the paper's 2.5–6 L/min pump-flow operating bounds
 - [ ] Apply the 60–70 s paper scenario schedules
 - [ ] Re-run mass-balance, periodic-state and long-run diagnostics
 - [ ] Simplify version-suffixed duplication only where safe
