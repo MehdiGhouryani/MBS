@@ -56,6 +56,54 @@ class RealCVSKernelTests(unittest.TestCase):
         self.assertEqual(ARCHIVED_CVS_KERNEL_ARCHIVE, "MBS_TARGET_PLANT_V1_0_15.py.gz")
         self.assertTrue((ROOT / "legacy" / ARCHIVED_CVS_KERNEL_ARCHIVE).is_file())
 
+
+    def test_table3_factory_wires_exact_ees_and_rsa_and_keeps_vtotal_metadata(self):
+        from mbs.target_baselines import load_target_table3_baseline
+
+        healthy = load_target_table3_baseline("healthy")
+        heart_failure = load_target_table3_baseline("hf")
+
+        self.assertEqual(healthy.v_total_ml, 5300.0)
+        self.assertEqual(healthy.ees_lv_mmHg_per_ml, 3.54)
+        self.assertEqual(healthy.ees_rv_mmHg_per_ml, 1.75)
+        self.assertEqual(healthy.r_sa_mmHg_s_per_ml, 0.74)
+        self.assertEqual(healthy.plant.base_cardiac["lv"]["Ees"], 3.54)
+        self.assertEqual(healthy.plant.base_cardiac["rv"]["Ees"], 1.75)
+        self.assertEqual(healthy.plant.base_resistances["R_sa"], 0.74)
+
+        self.assertEqual(heart_failure.v_total_ml, 5800.0)
+        self.assertEqual(heart_failure.ees_lv_mmHg_per_ml, 0.71)
+        self.assertEqual(heart_failure.ees_rv_mmHg_per_ml, 0.53)
+        self.assertEqual(heart_failure.r_sa_mmHg_s_per_ml, 1.11)
+        self.assertEqual(heart_failure.plant.base_cardiac["lv"]["Ees"], 0.71)
+        self.assertEqual(heart_failure.plant.base_cardiac["rv"]["Ees"], 0.53)
+        self.assertEqual(heart_failure.plant.base_resistances["R_sa"], 1.11)
+
+        self.assertEqual(
+            healthy.v_total_runtime_status,
+            "METADATA_ONLY_NOT_APPLIED_TO_CVS_RUNTIME",
+        )
+        self.assertNotIn("V_total_ml", healthy.plant.parameter_snapshot())
+        self.assertNotIn("V_total_ml", heart_failure.plant.parameter_snapshot())
+
+    def test_table3_healthy_and_hf_rows_change_runtime_pressures(self):
+        from mbs.target_baselines import load_target_table3_baseline
+
+        volumes = candidate("healthy")["periodic_state_candidate_volumes_ml"]
+        healthy = load_target_table3_baseline("healthy").plant
+        heart_failure = load_target_table3_baseline("heart_failure").plant
+        healthy_pressures = healthy.pressure_state(volumes, 0.2)
+        hf_pressures = heart_failure.pressure_state(volumes, 0.2)
+
+        self.assertNotAlmostEqual(healthy_pressures["P_lv"], hf_pressures["P_lv"])
+        self.assertNotAlmostEqual(healthy_pressures["P_sc"], hf_pressures["P_sc"])
+
+    def test_table3_factory_rejects_unknown_case(self):
+        from mbs.target_baselines import load_target_table3_baseline
+
+        with self.assertRaisesRegex(ValueError, "case must be"):
+            load_target_table3_baseline("exercise")
+
     def test_healthy_coupled_integration_conserves_volume_and_respects_limits(self):
         plant = load_target_plant()
         y0 = make_state("healthy", 3000.0, 5.5)
