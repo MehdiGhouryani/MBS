@@ -105,7 +105,7 @@ config/poincare_candidates_v1_0_19_smoke.json contains two model-derived candida
 
 The file contains no HF/Exercise candidate.
 
-These are engineering fixtures labelled as periodic-state candidates, not paper-published initial states. The repository's transition audit records that the available HF/Rest candidate is at 2.0 L/min, whereas the target HF/Rest transition starts from a reference mean of 4.5 L/min before ramping down. Therefore it is not an established pre-transition state at t=60 s.
+These are engineering fixtures labelled as periodic-state candidates, not paper-published initial states. The Healthy 5300 mL fixture is not the target paper's Constant Speed transition state: Section 2.5 says the HF condition is the baseline for all three protocols. The Constant Speed protocol therefore starts from the HF baseline (5800 mL) and reduces V_total by 300 mL. The repository's HF/Rest candidate is at 2.0 L/min, whereas the target HF/Rest transition starts from a reference mean of 4.5 L/min before ramping down. Therefore neither existing fixture is established as the correct pre-transition state at t=60 s.
 
 The current audit also records that short attempts to obtain initial states at 4.5 L/min and 2.5 L/min from the scaled fixture encountered storage-domain failures before convergence. Those attempts were not exhaustive, but they are sufficient to reject the assumption that the existing fixture is already validated for those initial conditions.
 
@@ -177,11 +177,13 @@ Maintain separate protocol variants for the 2.0 versus 2.5 L/min lower-flow conf
 
 | Scenario | Baseline CVS parameters | Pre-transition requirement | Current candidate status |
 |---|---|---|---|
-| Healthy / constant speed | V_total 5300 mL; healthy Table 3 parameters | Valid healthy periodic state at the selected baseline actuation | Candidate exists; not yet certified |
+| Constant Speed (HF baseline) | V_total 5800 mL; HF Table 3 parameters | Valid HF-baseline periodic state at the selected constant pump speed; V_total then changes to 5500 mL over 60–70 s | Existing 5300 mL Healthy fixture is not the target transition state; no certified HF-baseline candidate |
 | HF / Rest | V_total 5800 mL; HF Table 3 parameters | Pre-transition state consistent with the initial 4.5 L/min reference mean and actual baseline plant operation | Existing 2.0 L/min fixture is not established as the transition initial state |
 | HF / Exercise | V_total 5800 mL; HF Table 3 parameters before the 60–70 s change | Pre-transition state consistent with the 2.5 L/min reference-mean interpretation; retain 3.0 -> 3.0 results-text alternative | No candidate in current smoke JSON |
 
 The reference mean is not itself a measured or guaranteed actual pump flow. The closed-loop plant must establish the actual operating point; this distinction is especially important while the estimator and PWM-to-voltage map remain provisional.
+
+The direct V1.0.15 runtime audit is recorded in reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md. It confirms that scenario_protocol() returns V_total_ml but pressure_state() and volume_rhs() do not consume it; the actual total-volume change is applied only by the separate proportional external sink. The target paper's Section 2.5 also explicitly identifies HF as the baseline for all three protocols.
 
 ## 6. Consequences for parameter fitting
 
@@ -205,7 +207,7 @@ Therefore:
 
 ## 8. Immediate next actions
 
-1. Inspect the selected V1.0.15 CVS source for its exact V_total, unstressed-volume, and compartment-volume constraints.
+1. Recover the exact V_total, unstressed-volume, and compartment-volume convention from the selected CVS source lineage or original Simulink implementation (the V1.0.15 runtime audit is in reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md).
 2. Document the mapping from the target paper's Table 3 parameters to the legacy CVS parameter names.
 3. Implement a separate, opt-in V_total-parameter transition path only after the source mapping is verified.
 4. Build a reproducible periodic-orbit solver with residual, positivity, mass-balance, and cycle-stability diagnostics.
