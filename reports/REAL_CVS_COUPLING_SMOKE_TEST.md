@@ -28,7 +28,7 @@ These values are software fixtures only, not identified VentrAssist or target-pa
 - Sum of CVS volume derivatives at initial state: -2.84e-14 mL/s.
 - Integration duration: 0.1 s; 51 requested output points.
 - Solver: RK45; function evaluations: 572; success: yes.
-- Pump flow range: 5.5–6.0 L/min (published operating bounds enforced).
+- Pump flow range: 5.5–6.0 L/min (methods-section limits used for this smoke test).
 - Minimum storage volume: 89.8357 mL.
 - Minimum valve flow: 0 mL/s.
 - Total-volume drift: 0 mL.
@@ -58,3 +58,12 @@ It is not physiological validation or a reproduction of the paper. The
 estimator coefficients, membership vertices, and PWM-to-voltage map used here
 are synthetic/provisional. The next step is source-backed parameter
 identification followed by the three paper scenarios.
+
+
+## Lower-bound source conflict
+
+The 2.5 L/min lower limit used above comes from Section 2.5 (methods).
+However, Section 3.2 and Table 4 report 2.0 L/min for HF/Rest. MBS therefore
+keeps the lower limit configurable: use 2.0 L/min when reproducing the
+reported HF/Rest result, while preserving the 2.5 L/min methods setting as a
+separate protocol interpretation. This discrepancy is unresolved in the paper.

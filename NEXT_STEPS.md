@@ -21,6 +21,7 @@
 
 ## Batch 2 — Scientific parameterization
 - [ ] Identify motor, pump, torque, cannula and suction coefficients from traceable data
+- [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [ ] Recover ARX orders, delays, coefficients and Kalman matrices
 - [ ] Refine/quantify Figure 3 membership vertices
 - [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation

@@ -20,7 +20,7 @@ Last updated: 2026-12-12
   Figure 3 membership vertices.
 - Figure 2 Fuzzy-PI signal scaling (Ki*error, Kp*delta-error) and Eq. (12) PWM accumulation.
 - 16-state CVS–motor–pump ODE interface with L/min to mL/s conversion.
-- Event-based one-way valve closure and pump-flow limits of 2.5–6 L/min.
+- Event-based one-way valve closure and configurable pump-flow limits (default 2.5–6 L/min from methods).
 - Sampled-data loop joining estimator, controller, voltage map, and coupled ODE.
 - 29 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
@@ -45,15 +45,17 @@ therefore this is a wiring test, not physiological validation.
 5. The PWM-to-terminal-voltage map and actuator saturation are not published.
 6. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
 7. Figures 5–7 require traceable digitization and uncertainty estimates.
-8. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
+8. The methods minimum flow (2.5 L/min) conflicts with the HF/Rest results and Table 4 (2.0 L/min); the lower bound is configurable and this conflict remains unresolved.
+9. Source conflicts, including Qr amplitude and exercise reference-flow transcription, remain explicit.
 
 ## Next steps
 
 1. Import/checksum the complete V1.0.21 source and Notebook, then re-run all 199 package checks from the repository.
 2. Run the three paper scenarios using source-backed motor/pump and estimator parameters.
-3. Refine Figure 3 digitization and establish PWM-to-voltage/saturation behavior.
-4. Compare pressure, flow, speed, stroke volume, and pressure-volume loops against the paper.
-5. Build the self-contained Kaggle Notebook and final validation report.
+3. Resolve the 2.5-versus-2.0 L/min HF/Rest minimum-flow conflict; use scenario-specific limits transparently.
+4. Refine Figure 3 digitization and establish PWM-to-voltage/saturation behavior.
+5. Compare pressure, flow, speed, stroke volume, and pressure-volume loops against the paper.
+6. Build the self-contained Kaggle Notebook and final validation report.
 
 ## Completion standard
 

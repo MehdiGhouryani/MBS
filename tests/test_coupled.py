@@ -103,6 +103,37 @@ class CoupledSystemTests(unittest.TestCase):
         self.assertGreaterEqual(float(np.min(result.y[13])), 2.5 - 1e-8)
         self.assertTrue(any(event[1] == "pump:min" for event in result.events))
 
+    def test_hf_rest_can_override_minimum_flow_to_reported_2_lpm(self):
+        class HighAfterloadPlant(FakeCVSPlant):
+            def pressure_state(self, volumes_ml, t_s, scenario_parameters=None):
+                return {
+                    "P_lv": 0.0, "P_ao": 100.0, "P_la": 0.0, "P_ra": 0.0,
+                    "P_rv": 0.0, "P_pa": 0.0,
+                }
+
+        base = synthetic_parameters()
+        scenario_parameters = CoupledParameters(
+            motor_electrical=base.motor_electrical,
+            motor_mechanical=base.motor_mechanical,
+            pump_head=base.pump_head,
+            torque_constant_nm_per_a=base.torque_constant_nm_per_a,
+            cannula_resistance_coefficient=base.cannula_resistance_coefficient,
+            cannula_inertance_mm_hg_s2_per_ml=base.cannula_inertance_mm_hg_s2_per_ml,
+            suction_resistance_mm_hg_s_per_ml=base.suction_resistance_mm_hg_s_per_ml,
+            pump_flow_min_lpm=2.0,
+            pump_flow_max_lpm=6.0,
+        )
+        y0 = initial_state()
+        y0[13] = 2.01
+        result = integrate_coupled(
+            HighAfterloadPlant(), scenario_parameters, y0,
+            (0.0, 0.1), terminal_voltage_v=1.0,
+            t_eval=np.linspace(0.0, 0.1, 11),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertGreaterEqual(float(np.min(result.y[13])), 2.0 - 1e-8)
+        self.assertTrue(any(event[1] == "pump:min" for event in result.events))
+
     def test_one_way_valve_flow_is_projected_to_zero(self):
         class ClosingValvePlant(FakeCVSPlant):
             def valve_flow_rhs(self, valve_id, p_upstream, p_downstream, q_ml_s):

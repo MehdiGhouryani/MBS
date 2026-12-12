@@ -34,3 +34,17 @@ PWM-to-motor-terminal-voltage conversion, so those remain explicit caller inputs
 Unit tests verify the generic algorithms, rule-table shape, visual-config loading,
 and synthetic ARX identification. They do not establish target parameter
 identification, physiological validity, or closed-loop performance.
+
+
+## Additional literature cross-check
+
+The 2018 Bakouri et al. IET Systems Biology paper describes a two-stage ARX
+flow estimator: PWM -> rotor-speed pulsatility index -> average pump flow.
+The 2014 related paper supports a linear mean-flow/pulsatility relationship,
+but the accessible sources do not expose the numerical ARX coefficients.
+This architecture is therefore a supporting cross-reference, not proof that
+the exact target-paper estimator matrices are known.
+
+The repository's RLS routine is a generic optional identification tool. It is
+not claimed to be the exact coefficient-estimation method used in the target
+paper. See paper/RELATED_ESTIMATOR_REFERENCE.md for source separation.
