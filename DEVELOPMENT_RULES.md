@@ -25,3 +25,11 @@
 - قبل از تغییرات بزرگ، baseline و وضعیت مخزن بررسی شود.
 - هر مرحلهٔ قابل بازتولید با Commit و گزارش ثبت شود.
 - فایل‌های بزرگ و خروجی‌های تکراری غیرضروری وارد مخزن نشوند.
+
+## Notebook development
+- `notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb` تنها Notebook اصلی اجرای پژوهش است؛ `MBS_GITHUB_REPRODUCTION_RUNNER.ipynb` فقط smoke runner سبک است.
+- منطق علمی قابل استفاده مجدد در `src/mbs/` و گردش‌کارهای خط فرمان در `scripts/` قرار می‌گیرند؛ Notebook نقش orchestration، بررسی و visualization دارد.
+- هر Notebook باید commit دقیق ۴۰ کاراکتری، نسخه محیط اجرا، execution switches و run manifest ماشین‌خوان داشته باشد.
+- Notebookهای commitشده باید cell ID پایدار و خروجی خالی داشته باشند؛ اعتبارسنجی با `python tools/validate_notebooks.py` انجام شود.
+- خروجی‌های تولیدشده در پوشه‌های ignored یا GitHub Actions artifacts قرار می‌گیرند، نه در source tree.
+- fixtureهای synthetic و مقادیر منبع‌دار باید آشکارا از هم جدا باشند. اجرای موفق Notebook به‌تنهایی اثبات علمی نیست.
