@@ -22,6 +22,21 @@ jobs:
         run: python tools/validate_evidence.py
       - name: Run unit tests
         run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Validate GitHub reproduction notebook
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb")
+          notebook = json.loads(path.read_text(encoding="utf-8"))
+          assert notebook["nbformat"] == 4
+          code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+          assert len(code_cells) >= 4
+          assert all(not cell.get("outputs") for cell in code_cells)
+          assert any("REPO_COMMIT" in "".join(cell["source"]) for cell in code_cells)
+          print(f"PASS: {path} is valid ({len(code_cells)} code cells).")
+          PY
+
       - name: Run package checks when core is present
         run: |
           if [ -f run_package_checks.py ]; then

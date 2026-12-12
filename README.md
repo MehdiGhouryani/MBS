@@ -26,6 +26,10 @@ See:
 - Next steps: NEXT_STEPS.md
 - Full-source re-execution and transition audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md
 
+## Reproducible notebook
+
+Open [MBS GitHub Reproduction Runner](notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb). It clones a pinned repository commit, runs evidence validation and the test suite, then executes a short CVS–pump integration smoke test. Enable the optional long HF/Rest diagnostic only when you want to inspect the known synthetic-parameter domain failure. Kaggle Internet must be enabled for the initial clone.
+
 ## Install and test
 
     python -m pip install -r requirements.txt
