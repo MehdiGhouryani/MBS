@@ -17,7 +17,7 @@ The Core package's own run_package_checks.py completed with 199/199 PASS. The se
 
 The file named MBS_V1_0_21_KAGGLE_RESULTS.zip contains package QA, evidence, readiness and manifest reports. It does not contain a Kaggle run identifier or a Kaggle-hosted execution receipt. Therefore, Kaggle runtime execution remains unverified; the verified result is local execution.
 
-The complete Core ZIP and Notebook are available in the prior conversation workspace but have not yet been committed to this GitHub repository. This repository currently tracks the selected V1.0.15 CVS kernel and the newer modular reconstruction code.
+The original complete Core ZIP and self-contained V1.0.21 Notebook are available in the prior conversation workspace but have not yet been committed to this GitHub repository. A smaller GitHub-based reproduction runner has now been committed under notebooks/ and its JSON is checked by CI. This repository currently tracks the selected V1.0.15 CVS kernel and the newer modular reconstruction code.
 
 ## Important distinction: baseline screens versus the paper's transition experiments
 

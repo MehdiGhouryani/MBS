@@ -9,7 +9,7 @@ Last updated: 2026-12-12
 - Core archive: 90 source files; package QA 199/199 PASS.
 - Self-contained Notebook: 4 cells; freshly executed locally without external datasets.
 - Kaggle runtime execution: not independently verified. The archived KAGGLE_RESULTS.zip contains QA/evidence reports, not a Kaggle execution receipt.
-- Full Core ZIP and Notebook are not yet committed to this GitHub repository. The selected V1.0.15 CVS kernel is committed under legacy/.
+- The original V1.0.21 Core ZIP and its self-contained Notebook are not yet committed to this GitHub repository. A maintained GitHub reproduction runner is committed under notebooks/ and its JSON is validated by CI. The selected V1.0.15 CVS kernel is committed under legacy/.
 
 See artifacts/V1_0_21_ARTIFACT_MANIFEST.json and reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 

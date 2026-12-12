@@ -15,7 +15,7 @@ The V1.0.21 portable Core and its self-contained Notebook were recovered from an
 - 10/10 portable-manifest payloads verify by SHA-256.
 - The original four-cell Notebook executes locally without an external dataset.
 
-The full Core ZIP and Notebook are not yet committed to this repository. The repository currently includes the selected V1.0.15 CVS kernel from that package, stored in compressed SHA-verified form under legacy/. See artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
+The original full Core ZIP and its self-contained V1.0.21 Notebook are not yet committed to this repository; the maintained GitHub-based reproduction runner is committed under notebooks/. The repository currently includes the selected V1.0.15 CVS kernel from that package, stored in compressed SHA-verified form under legacy/. See artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
 
 ## Current scientific status
 

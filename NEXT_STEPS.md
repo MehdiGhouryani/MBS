@@ -5,7 +5,7 @@
 - [x] Verify all 10 portable-manifest payloads by SHA-256.
 - [x] Re-run the complete 90-file Core package QA (199/199).
 - [x] Freshly execute the original self-contained Notebook locally.
-- [ ] Migrate the full Core source and Notebook into this GitHub repository in a traceable, size-conscious layout.
+- [ ] Migrate the original 90-file Core source package and its self-contained V1.0.21 Notebook into this GitHub repository in a traceable, size-conscious layout; the GitHub runner is already committed.
 - [ ] Confirm the Notebook in a real Kaggle runtime; local execution is not Kaggle confirmation.
 
 ## Batch 1 — Coupled integration and numerical diagnostics
