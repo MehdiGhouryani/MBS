@@ -41,7 +41,7 @@ The 2015 Bakouri–Savkin–Alomari paper (reference [20] in the target article)
 PWM → pump-speed pulsatility index PIω → estimated average pump flow Qest.
 It defines q=[PIω,Qest] and a time-varying state model with delta-A. Numeric ARX/RLS coefficients are not published in the Letter.
 
-The same 2015 source requires alpha>beta for Qr=alpha+beta sin(...), and its examples use beta=2.7 L/min. The target 2022 paper prints amplitude 4 L/min while final means are 2.0 and 3.0 L/min. This cross-paper inconsistency is unresolved; no correction is guessed.
+The 2015 predecessor's examples use alpha>beta (beta=2.7 L/min), while a 2019 Bakouri follow-on explicitly prints delta>alpha and reports actual flow constrained to 3.35–5.2 L/min. The target 2022 paper's amplitude 4 L/min produces negative and above-limit mathematical reference values. The related literature therefore suggests a possible internal-demand/saturation interpretation, but the target paper does not specify the clipping semantics; no correction is guessed.
 
 The target 2022 paper adds a Kalman-gain observer equation but does not publish Q/R/Kf or a precise online measurement definition. The separate Kalman utility is therefore not yet wired into the sampled loop.
 
@@ -71,7 +71,7 @@ Lim et al. (2012) treats Vtotal as a model parameter and describes preload chang
 4. Numeric ARX/RLS coefficients, forgetting factor, sample timing and measurement definition.
 5. Kalman Q/R/Kf and the continuous/discrete Riccati formulation mismatch.
 6. Exact FIS membership vertices and quantitative Figure 6/7 traces.
-7. The target paper's Qr amplitude/range and minimum-flow conflicts.
+7. The target paper's Qr signal semantics, amplitude/range and minimum-flow conflicts.
 8. Source-grounded implementation of the time-varying total-blood-volume reduction.
 
 ## Completion standard

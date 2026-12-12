@@ -228,3 +228,42 @@ publish those numerical values or a precise online measurement definition.
 MBS therefore keeps the Kalman observer as a separate tested utility; it
 does not invent a measurement signal or silently wire a flow-sensor correction
 into the sensorless loop.
+
+
+## Related 2019 state-space estimator and full-state-feedback controller
+
+Bakouri, *Flow Pulsatility of Heart Pump: State Space Modeling and Control*,
+Journal of Engineering and Applied Sciences 6(1), May 2019.
+
+This is a related follow-on study, not the target 2022 Fuzzy-PI/PWM estimator.
+It uses a different input and identification method:
+- Estimator input: pulsatility index of motor current (PI_I), not PWM.
+- Data: dog experiments.
+- Identification: 4SID state-space structure with a constant forgetting
+  factor of 0.98.
+- Output: mean pulsatile pump flow Qp.
+- Reported Table 1 results:
+  - 2900 rpm: R²=0.9955, slope=1, MAE=0.0863 L/min.
+  - 2100 rpm: R²=0.9955, slope=1, MAE=0.1418 L/min.
+- Full-state-feedback gain: K=[0.1154, 0.2249].
+- Reference parameters: alpha=0.9902, delta=2.372; the article explicitly
+  prints delta>alpha.
+- Reported safe estimated-flow range: 3.35–5.2 L/min.
+- HF/rest: total blood volume decreases by 500 mL, heart rate change -10 bpm,
+  pump speed about 2850→1800 rpm.
+- Exercise: total blood volume increases by 500 mL, Ees increases by 20%,
+  systemic peripheral resistance decreases by 15%, heart rate change +30 bpm,
+  pump speed about 2850→3400 rpm.
+
+The 2019 paper's printed reference condition delta>alpha contrasts with the
+2015 Letter's examples where alpha>beta. Its numerical reference parameters
+also produce a negative mathematical minimum, while its reported actual
+estimated pump flow remains within 3.35–5.2 L/min. This is evidence that
+related studies may treat the sinusoidal reference as a controller demand
+rather than an actuator-realizable flow trajectory, but the exact signal
+semantics and saturation are not fully specified in the 2019 text.
+
+Do not transfer its 4SID coefficients, forgetting factor, state-feedback
+gain, 500 mL volume changes, or flow limits into the 2022 target simulation.
+It is a separate reference benchmark and a useful clue for interpreting
+reference-flow saturation.

@@ -13,11 +13,14 @@ Taking that printed amplitude literally gives:
 | HF/Rest | 2.0 | 4.0 | -2.0 to 6.0 |
 | HF/Exercise | 3.0 | 4.0 | -1.0 to 7.0 |
 
-Both envelopes extend below zero; the exercise envelope also exceeds the
-stated 6 L/min pump upper limit. The reference is a controller demand signal,
-not the constrained actual pump flow, but a negative desired average flow and
-a reference above the actuator limit make the literal tracking problem
-infeasible over part of each cycle.
+Both mathematical envelopes extend below zero; the exercise envelope also
+exceeds the stated 6 L/min pump upper limit. If Qr is interpreted as the
+physical pump flow, exact tracking is impossible over those portions. However,
+a related 2019 Bakouri paper explicitly prints delta>alpha for its sinusoidal
+controller reference while reporting actual estimated flow constrained to
+3.35–5.2 L/min. This suggests Qr may be an internal controller demand with
+separate actuator/flow saturation, not a physically realized waveform. The
+2022 paper does not specify this signal semantics or clipping rule clearly.
 
 ## Implementation policy
 
@@ -47,7 +50,7 @@ reference nonnegative.
 By contrast, the target 2022 paper prints an amplitude of 4 L/min while
 reporting final reference means of 2.0 L/min (HF/Rest) and 3.0 L/min
 (HF/Exercise). Those values violate the predecessor's alpha>beta condition
-and yield negative mathematical reference values. The 2015 values are
-evidence of a methodological inconsistency, not proof of the intended 2022
-amplitude. The 2022 value remains unchanged in the implementation pending
-the original MATLAB model or author data.
+and yield negative mathematical reference values. The 2015 values and the 2019 delta>alpha example show conflicting reference-
+signal conventions in the related literature. Neither proves the intended
+2022 amplitude or its clipping rule. The 2022 value remains unchanged in the
+implementation pending the original MATLAB model or author data.

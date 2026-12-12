@@ -84,3 +84,17 @@ sinusoidal reference. Its examples use beta=2.7 L/min. The target 2022
 paper's printed amplitude of 4 L/min violates that condition at final means
 2.0 and 3.0 L/min. This strengthens the source-conflict finding but does not
 identify the intended target-paper amplitude.
+
+
+## 2015/2019 reference-signal interpretation
+
+The directly cited 2015 predecessor uses sinusoidal reference examples with
+alpha>beta, whereas Bakouri's 2019 follow-on explicitly states delta>alpha
+and uses alpha=0.9902, delta=2.372. Despite the negative mathematical
+minimum of that reference, the 2019 paper reports actual estimated pump flow
+within 3.35–5.2 L/min. This supports a possible interpretation of the
+sinusoid as an internal control demand with separate saturation, rather than
+an actual pump-flow waveform. The target 2022 paper does not define this
+semantics sufficiently to decide. Its printed amplitude is preserved, and
+the reference envelope remains a diagnostic, not an automatic feasibility
+verdict.

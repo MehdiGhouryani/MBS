@@ -1,0 +1,63 @@
+{
+  "source": {
+    "title": "Flow Pulsatility of Heart Pump: State Space Modeling and Control",
+    "author": "Mohsen Bakouri",
+    "year": 2019,
+    "journal": "Journal of Engineering and Applied Sciences",
+    "role": "RELATED_PI_CURRENT_4SID_FULL_STATE_FEEDBACK_REFERENCE_NOT_TARGET_2022_PWM_ARX_FUZZY_PI"
+  },
+  "estimator": {
+    "input": "motor-current pulsatility index PI_I",
+    "training_data": "dog experiments",
+    "identification": "4SID state-space identification",
+    "forgetting_factor": 0.98,
+    "output": "mean pulsatile pump flow Qp",
+    "target_2022_transfer": "not direct; target uses PWM -> PI_omega -> Qest two-stage ARX"
+  },
+  "validation": {
+    "at_2900_rpm": {
+      "r2": 0.9955,
+      "slope": 1,
+      "mae_lpm": 0.0863
+    },
+    "at_2100_rpm": {
+      "r2": 0.9955,
+      "slope": 1,
+      "mae_lpm": 0.1418
+    }
+  },
+  "controller": {
+    "type": "full-state feedback",
+    "K": [
+      0.1154,
+      0.2249
+    ],
+    "reference_alpha": 0.9902,
+    "reference_delta": 2.372,
+    "printed_condition": "delta > alpha"
+  },
+  "scenarios": {
+    "rest": {
+      "total_blood_volume_change_ml": -500,
+      "heart_rate_change_bpm": -10,
+      "speed_rpm": [
+        2850,
+        1800
+      ],
+      "safe_estimated_flow_min_lpm": 3.35
+    },
+    "exercise": {
+      "total_blood_volume_change_ml": 500,
+      "Ees_percent": 20,
+      "systemic_peripheral_resistance_percent": -15,
+      "heart_rate_change_bpm": 30,
+      "speed_rpm": [
+        2850,
+        3400
+      ],
+      "safe_estimated_flow_max_lpm": 5.2
+    }
+  },
+  "interpretation": "Reference equation may describe internal demand with separate flow saturation; the exact signal semantics are not established.",
+  "transfer_policy": "Reference benchmark only; do not transfer numerical values into target 2022 simulation."
+}
