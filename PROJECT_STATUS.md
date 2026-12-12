@@ -16,14 +16,14 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 
 ## Repository implementation completed
 
-- Repository bootstrap and evidence-register validation.
-- Explicit-parameter implementations of motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3).
-- Generic SISO ARX predictor, RLS update, two-stage cascade interface, and fixed-gain observer.
-- Seven-set Mamdani min/max inference using the target Table 2 rule matrix and discrete COA.
-- A 16-state CVS–motor–pump ODE interface: 10 CVS volumes, 3 valve flows, Qp, rotor speed, and motor current.
-- Pump flow is converted from L/min to the CVS internal mL/s at the volume-balance boundary.
-- Fifteen local algorithm/coupling tests pass using synthetic fixtures; GitHub CI also checks
-  the existing motor/pump tests and evidence register.
+- Explicit-parameter motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3) functions.
+- Generic SISO ARX/RLS, two-stage cascade, and fixed-gain state-observer components.
+- Seven-set Mamdani inference using the target Table 2 rule matrix and discrete COA.
+- Provisional visual approximation of Figure 3 membership vertices, explicitly labelled
+  as approximate with unquantified uncertainty.
+- A 16-state CVS–motor–pump ODE interface and explicit L/min to mL/s boundary conversion.
+- Twenty-three local tests pass across motor/pump, estimator/FIS, and synthetic coupling tests.
+- GitHub Actions verifies repository tests and the paper-evidence register.
 
 ## Current reconstruction gaps
 
@@ -31,27 +31,28 @@ analysis, 34 paper evidence anchors, and 8 source conflicts.
 2. The new coupled ODE has only been tested against a synthetic CVS interface, not the complete target CVS kernel.
 3. One-way valve active-set event handling and paper scenario schedules are not yet wired into the new coupled integrator.
 4. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
-5. Figure 3 membership vertices are not tabulated and require traceable digitization.
-6. The target article does not fully publish motor/pump coefficients, Kt, PWM-to-voltage mapping, or target-human cannula/suction coefficients.
-7. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
-8. Figures 5–7 require traceable digitization and uncertainty estimates.
-9. Source conflicts (including Qr amplitude and exercise reference-flow transcription) remain explicit.
+5. Figure 3 vertices are visually approximated; uncertainty is not quantified and exact MATLAB FIS vertices are unavailable.
+6. The exact Figure 2 combination/scaling of the PI and FLC blocks still needs reconciliation.
+7. The target article does not fully publish motor/pump coefficients, Kt, PWM-to-voltage mapping, or target-human cannula/suction coefficients.
+8. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
+9. Figures 5–7 require traceable digitization and uncertainty estimates.
+10. Source conflicts (including Qr amplitude and exercise reference-flow transcription) remain explicit.
 
 ## Scientific interpretation
 
-The repository now contains the individual equation/algorithm building blocks and an explicit
-16-state coupling interface. It is not yet an integrated reproduction: the complete CVS kernel
-is not imported, physical parameters are not identified, and estimator/FIS settings are generic.
-Synthetic tests validate code mechanics only, not physiological accuracy or paper agreement.
+The repository contains equation/algorithm building blocks and a 16-state coupling interface.
+The FIS can run using provisional Figure 3 vertices, but they are not exact published
+parameters. The new ODE has not yet been connected to the full CVS kernel. This is not
+yet an integrated reproduction. Synthetic tests validate software mechanics only.
 
 ## Next steps
 
 1. Import the complete V1.0.21 source snapshot and Notebook; verify checksums and re-run all 199 package checks.
-2. Connect the 16-state ODE to the real CVS kernel and add valve active-set handling.
-3. Re-run mass balance, solver stability, and the existing 60-second scenario diagnostics.
+2. Connect the 16-state ODE interface to the actual V1.0.21 CVS kernel and add valve active-set handling.
+3. Apply the 60–70 s paper schedules and re-run mass-balance, periodic-state, and long-run diagnostics.
 4. Establish source-backed motor/pump/cannula parameters or a defensible identification protocol.
-5. Digitize Figure 3 membership vertices and recover estimator identification details where possible.
-6. Connect estimator, Fuzzy-PI, voltage actuation and CVS into the closed loop.
+5. Refine Figure 3 digitization and reconcile the Figure 2 PI/FLC signal scaling.
+6. Recover estimator identification details where possible and connect estimator, controller, actuation and CVS.
 7. Reproduce the three paper scenarios and deliver a self-contained Kaggle notebook.
 
 ## Completion standard

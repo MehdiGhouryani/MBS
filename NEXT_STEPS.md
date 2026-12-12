@@ -11,14 +11,13 @@
 ## Batch 1 — Equation and algorithm foundations
 - [x] Explicit-parameter motor electrical, mechanical and pump-head equations
 - [x] Generic SISO ARX predictor and RLS update
-- [x] Two-stage ARX cascade interface
-- [x] Fixed-gain observer form of target Eq. (5)
+- [x] Two-stage ARX cascade interface and fixed-gain observer
 - [x] Mamdani min/max inference, Table 2 rule matrix and Center-of-Area output
-- [x] Synthetic algorithm tests
+- [x] Provisional visual approximation of Figure 3 membership vertices
 - [x] Explicit 16-state CVS–motor–pump ODE interface
-- [x] Pump-flow unit conversion at CVS boundary
+- [x] Synthetic unit tests for algorithms and coupling
 - [ ] Identify target ARX orders, delays, coefficients and Kalman matrices
-- [ ] Digitize Figure 3 membership vertices
+- [ ] Refine/quantify Figure 3 digitization and reconcile Figure 2 PI/FLC scaling
 - [ ] Identify motor, pump, torque and cannula parameters from traceable data
 
 ## Batch 2 — Baseline stabilization and integration

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "article": "Bakouri et al. (2022), Applied Sciences 12(22), 11537",
+    "figure": "Figure 3",
+    "url": "https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g003-550.jpg",
+    "method": "manual visual digitization from the published raster figure using axis ticks",
+    "status": "PROVISIONAL_VISUAL_APPROXIMATION",
+    "uncertainty": "Not quantified; vertices must be refined from the original high-resolution figure/FIS source before claiming exact reproduction."
+  },
+  "input_error": {
+    "NG3": [
+      -10,
+      -8.3,
+      -8.3,
+      -5
+    ],
+    "NG2": [
+      -7.5,
+      -5,
+      -5,
+      -2.5
+    ],
+    "NG1": [
+      -5,
+      -2.5,
+      -2.5,
+      0
+    ],
+    "Z": [
+      -1.25,
+      0,
+      0,
+      1.25
+    ],
+    "PO1": [
+      0,
+      2.5,
+      2.5,
+      5
+    ],
+    "PO2": [
+      2.5,
+      5,
+      5,
+      7.5
+    ],
+    "PO3": [
+      5,
+      8.3,
+      8.3,
+      10
+    ]
+  },
+  "input_delta_error": {
+    "NG3": [
+      -0.05,
+      -0.035,
+      -0.035,
+      -0.025
+    ],
+    "NG2": [
+      -0.0375,
+      -0.025,
+      -0.025,
+      -0.0125
+    ],
+    "NG1": [
+      -0.025,
+      -0.0125,
+      -0.0125,
+      0
+    ],
+    "Z": [
+      -0.01,
+      0,
+      0,
+      0.01
+    ],
+    "PO1": [
+      0,
+      0.0125,
+      0.0125,
+      0.025
+    ],
+    "PO2": [
+      0.0125,
+      0.025,
+      0.025,
+      0.0375
+    ],
+    "PO3": [
+      0.025,
+      0.035,
+      0.035,
+      0.05
+    ]
+  },
+  "output_delta_pwm": {
+    "NG3": [
+      -1,
+      -0.7,
+      -0.7,
+      -0.5
+    ],
+    "NG2": [
+      -0.75,
+      -0.5,
+      -0.5,
+      -0.25
+    ],
+    "NG1": [
+      -0.5,
+      -0.25,
+      -0.25,
+      0
+    ],
+    "Z": [
+      -0.25,
+      0,
+      0,
+      0.25
+    ],
+    "PO1": [
+      0,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "PO2": [
+      0.25,
+      0.5,
+      0.5,
+      0.75
+    ],
+    "PO3": [
+      0.5,
+      0.7,
+      0.7,
+      1
+    ]
+  },
+  "output_universe": {
+    "minimum": -1,
+    "maximum": 1,
+    "samples": 1001
+  }
+}

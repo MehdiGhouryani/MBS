@@ -9,6 +9,7 @@ from mbs.estimator import (
 from mbs.fuzzy import (
     LINGUISTIC_LABELS, TARGET_RULE_TABLE, TriangleMembership,
     MamdaniFIS, FuzzyDomainError, incremental_pi_output,
+    TrapezoidMembership, load_fis_vertex_config,
 )
 
 
@@ -119,6 +120,19 @@ class FuzzyTests(unittest.TestCase):
         self.assertTrue(np.isfinite(out))
         self.assertGreaterEqual(out, -1.0)
         self.assertLessEqual(out, 1.0)
+
+    def test_figure3_visual_approximation_loads_and_is_symmetric_at_zero(self):
+        cfg = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, metadata = load_fis_vertex_config(cfg)
+        self.assertEqual(metadata["source"]["status"], "PROVISIONAL_VISUAL_APPROXIMATION")
+        self.assertAlmostEqual(fis.infer(0.0, 0.0), 0.0, places=3)
+
+    def test_trapezoid_membership_plateau_and_slopes(self):
+        mf = TrapezoidMembership(-2.0, -1.0, 1.0, 2.0)
+        self.assertAlmostEqual(mf.value(-1.0), 1.0)
+        self.assertAlmostEqual(mf.value(0.0), 1.0)
+        self.assertAlmostEqual(mf.value(1.5), 0.5)
+        self.assertAlmostEqual(mf.value(3.0), 0.0)
 
     def test_incremental_pi_equation(self):
         self.assertAlmostEqual(incremental_pi_output(0.5, 0.1, 0.66, 2.20), 1.166)

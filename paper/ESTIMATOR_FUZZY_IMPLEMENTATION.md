@@ -1,29 +1,37 @@
 # Estimator and Fuzzy inference implementation status
 
-## What this batch adds
+## Implemented
 
-- A generic SISO ARX predictor with explicit model orders, delays, coefficients,
+- Generic SISO ARX predictor with explicit model orders, delays, coefficients,
   history initialization, and covariance.
-- Recursive least-squares coefficient updates with an explicit forgetting factor.
-- A two-stage ARX cascade interface for PWM -> rotor-speed pulsatility -> pump flow.
-- A fixed-gain state observer implementing the structure of target-paper Eq. (5).
-- A generic seven-set Mamdani FIS using the target article's Table 2 rule matrix.
-- A discrete Center-of-Area defuzzifier and the incremental PI equation (8).
+- Recursive least-squares updates with explicit forgetting factor.
+- Two-stage ARX cascade interface for PWM -> rotor-speed pulsatility -> pump flow.
+- Fixed-gain state observer implementing the target-paper Eq. (5) structure.
+- Seven-set Mamdani min/max inference using the target article's Table 2 rule matrix.
+- Discrete Center-of-Area defuzzification and target Eq. (8) incremental PI equation.
+- A provisional visual digitization of Figure 3 is stored in
+  config/figure3_membership_visual_approximation.json and can be loaded directly.
 
-## Strict scientific boundary
+## Scientific boundary
 
-The target article does not publish its ARX coefficients, orders, delays,
-sampling interval, A/B/C/Kf matrices, or numeric membership vertices. Therefore
-this batch implements reusable algorithms, not fitted target-paper models.
-The two-stage cascade arrangement is supported by a related publication from
-the same group and is treated as an architectural cross-reference only.
+The target article does not publish the ARX coefficients, model orders, delays,
+sampling interval, A/B/C/Kf matrices, or numeric membership vertices. The two-stage
+cascade arrangement is an architectural cross-reference, not proof of the exact
+target estimator's internal realization.
 
-Membership vertices are caller-supplied. The synthetic vertices in unit tests
-exist only to verify the algorithm; they are not used as project defaults and
-must not be used to claim exact reproduction.
+Figure 3 was inspected from the publisher's raster image. The JSON vertices are
+manual visual estimates from the plotted axes, not exact extracted MATLAB FIS
+parameters. Their uncertainty has not yet been quantified. They are useful for
+a provisional simulation only and must not be represented as exact reproduction.
+
+The article describes the PI increment in Eq. (8), the fuzzy rule base, and a
+fuzzy adjustment of the PI scaling factor. The exact signal scaling/combination
+between these blocks still needs to be reconciled with Figure 2 before claiming
+an exact controller reconstruction. Accordingly, the FIS output and Eq. (8)
+function are currently exposed separately.
 
 ## Verification
 
-The tests verify algorithm mechanics, dimensions, rule-table shape, and
-synthetic ARX identification. They do not establish physiological validity,
-target-paper parameter identification, or closed-loop performance.
+Unit tests verify the generic algorithms, rule-table shape, visual-config loading,
+and synthetic ARX identification. They do not establish target parameter
+identification, physiological validity, or closed-loop performance.

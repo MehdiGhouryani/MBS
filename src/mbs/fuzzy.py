@@ -1,12 +1,14 @@
 """Mamdani Fuzzy-PI building block based on the target paper's Table 2.
 
-The seven-set rule table is transcribed from the article. Figure 3 does not
-publish numeric membership vertices, so callers must provide digitized
-vertices explicitly. The module deliberately supplies no guessed FIS defaults.
+The seven-set rule table is transcribed from the article. Figure 3 vertices are
+not tabulated; an explicitly provisional visual approximation is provided as
+a separate JSON config, with unquantified digitization uncertainty.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+from pathlib import Path
 from typing import Mapping, Sequence
 
 import numpy as np
@@ -60,14 +62,45 @@ class TriangleMembership:
         return float((self.right - x) / (self.right - self.peak))
 
 
+@dataclass(frozen=True)
+class TrapezoidMembership:
+    """Trapezoidal membership with optional left/right shoulder plateaus."""
+
+    left: float
+    left_top: float
+    right_top: float
+    right: float
+
+    def __post_init__(self) -> None:
+        vals = tuple(float(v) for v in (self.left, self.left_top, self.right_top, self.right))
+        if not all(np.isfinite(vals)) or not vals[0] <= vals[1] <= vals[2] <= vals[3] or vals[0] == vals[3]:
+            raise FuzzyDomainError("trapezoid vertices must be finite and ordered with left < right")
+
+    def value(self, x: float) -> float:
+        x = float(x)
+        if not np.isfinite(x):
+            raise FuzzyDomainError("membership input must be finite")
+        if x < self.left or x > self.right:
+            return 0.0
+        if self.left_top <= x <= self.right_top:
+            return 1.0
+        if x < self.left_top:
+            if self.left == self.left_top:
+                return 1.0
+            return float((x - self.left) / (self.left_top - self.left))
+        if self.right_top == self.right:
+            return 1.0
+        return float((self.right - x) / (self.right - self.right_top))
+
+
 class MamdaniFIS:
     """Seven-by-seven Mamdani min/max inference with discrete centroid."""
 
     def __init__(
         self,
-        error_memberships: Mapping[str, TriangleMembership],
-        delta_error_memberships: Mapping[str, TriangleMembership],
-        output_memberships: Mapping[str, TriangleMembership],
+        error_memberships: Mapping[str, TriangleMembership | TrapezoidMembership],
+        delta_error_memberships: Mapping[str, TriangleMembership | TrapezoidMembership],
+        output_memberships: Mapping[str, TriangleMembership | TrapezoidMembership],
         output_universe: Sequence[float],
         rule_table: Sequence[Sequence[str]] = TARGET_RULE_TABLE,
     ) -> None:
@@ -113,6 +146,46 @@ class MamdaniFIS:
         if area <= 0.0:
             raise FuzzyDomainError("no rule fired; check input membership coverage")
         return float(np.sum(self.output_universe * aggregate) / area)
+
+
+def fis_from_vertex_config(config: Mapping[str, object]) -> MamdaniFIS:
+    """Build a FIS from explicit 3-vertex triangles or 4-vertex trapezoids."""
+    def parse_sets(key: str):
+        raw = config.get(key)
+        if not isinstance(raw, Mapping):
+            raise FuzzyDomainError(f"missing membership map: {key}")
+        result = {}
+        for label, vertices in raw.items():
+            values = tuple(float(v) for v in vertices)
+            if len(values) == 3:
+                result[str(label)] = TriangleMembership(*values)
+            elif len(values) == 4:
+                result[str(label)] = TrapezoidMembership(*values)
+            else:
+                raise FuzzyDomainError(f"{key}.{label} must contain 3 or 4 vertices")
+        return result
+
+    universe_cfg = config.get("output_universe")
+    if not isinstance(universe_cfg, Mapping):
+        raise FuzzyDomainError("output_universe config is required")
+    low = float(universe_cfg["minimum"])
+    high = float(universe_cfg["maximum"])
+    samples = int(universe_cfg["samples"])
+    if samples < 3 or high <= low:
+        raise FuzzyDomainError("invalid output_universe configuration")
+    return MamdaniFIS(
+        parse_sets("input_error"),
+        parse_sets("input_delta_error"),
+        parse_sets("output_delta_pwm"),
+        np.linspace(low, high, samples),
+    )
+
+
+def load_fis_vertex_config(path: str | Path) -> tuple[MamdaniFIS, dict]:
+    """Load FIS vertices and return both the FIS and its provenance metadata."""
+    with Path(path).open(encoding="utf-8") as stream:
+        config = json.load(stream)
+    return fis_from_vertex_config(config), config
 
 
 def incremental_pi_output(error: float, delta_error: float, kp: float, ki: float) -> float:
