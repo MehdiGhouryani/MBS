@@ -1,0 +1,177 @@
+"""Generic ARX/RLS and fixed-gain state-estimator components.
+
+The target paper specifies the estimator structure but does not publish its
+ARX coefficients or A/B/C/Kf matrices. This module therefore requires all
+model coefficients and initialization data explicitly. Synthetic values in
+tests are for algorithm verification only, not article reproduction.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Sequence
+
+import numpy as np
+
+
+class EstimatorDomainError(ValueError):
+    """Raised for inconsistent estimator dimensions or non-finite data."""
+
+
+def _vector(name: str, values: Sequence[float], size: int | None = None) -> np.ndarray:
+    out = np.asarray(values, dtype=float).reshape(-1)
+    if size is not None and out.size != size:
+        raise EstimatorDomainError(f"{name} must have length {size}, got {out.size}")
+    if not np.all(np.isfinite(out)):
+        raise EstimatorDomainError(f"{name} must contain only finite values")
+    return out
+
+
+@dataclass(frozen=True)
+class ARXStructure:
+    """ARX orders and delay: y[k] = a*y-history + b*u-history.
+
+    Regressor order is [y[k-1] ... y[k-na], u[k-nk] ...].
+    """
+    na: int
+    nb: int
+    nk: int
+
+    def __post_init__(self) -> None:
+        if self.na < 0 or self.nb < 1 or self.nk < 1:
+            raise EstimatorDomainError("require na>=0, nb>=1, nk>=1")
+
+    @property
+    def parameter_count(self) -> int:
+        return self.na + self.nb
+
+    @property
+    def input_history_length(self) -> int:
+        return self.nk + self.nb - 1
+
+
+class RecursiveARX:
+    """Single-input/single-output ARX predictor with optional RLS updates."""
+
+    def __init__(
+        self,
+        structure: ARXStructure,
+        coefficients: Sequence[float],
+        initial_output_history: Sequence[float],
+        initial_input_history: Sequence[float],
+        initial_covariance: Sequence[Sequence[float]],
+        forgetting_factor: float,
+    ) -> None:
+        self.structure = structure
+        n = structure.parameter_count
+        self.theta = _vector("coefficients", coefficients, n)
+        self.y_history = list(_vector("initial_output_history", initial_output_history, structure.na))
+        self.u_history = list(_vector("initial_input_history", initial_input_history, structure.input_history_length))
+        self.P = np.asarray(initial_covariance, dtype=float)
+        if self.P.shape != (n, n) or not np.all(np.isfinite(self.P)):
+            raise EstimatorDomainError(f"initial_covariance must be finite with shape {(n, n)}")
+        if not np.allclose(self.P, self.P.T, atol=1e-12):
+            raise EstimatorDomainError("initial_covariance must be symmetric")
+        if np.min(np.linalg.eigvalsh(self.P)) <= 0:
+            raise EstimatorDomainError("initial_covariance must be positive definite")
+        lam = float(forgetting_factor)
+        if not np.isfinite(lam) or not 0.0 < lam <= 1.0:
+            raise EstimatorDomainError("forgetting_factor must be in (0, 1]")
+        self.forgetting_factor = lam
+
+    def regressor(self) -> np.ndarray:
+        """Build phi[k] using the explicitly maintained past samples."""
+        y_part = self.y_history[: self.structure.na]
+        u_start = self.structure.nk - 1
+        u_part = self.u_history[u_start : u_start + self.structure.nb]
+        return np.asarray(y_part + u_part, dtype=float)
+
+    def step(self, current_input: float, observed_output: float | None = None) -> float:
+        """Predict one output and optionally update RLS from an observed target.
+
+        observed_output is intended for identified training/adaptation runs.
+        Leave it unset during sensorless inference.
+        """
+        u_now = float(current_input)
+        if not np.isfinite(u_now):
+            raise EstimatorDomainError("current_input must be finite")
+        phi = self.regressor()
+        prediction = float(self.theta @ phi)
+        if observed_output is None:
+            y_for_history = prediction
+        else:
+            y_obs = float(observed_output)
+            if not np.isfinite(y_obs):
+                raise EstimatorDomainError("observed_output must be finite")
+            lam = self.forgetting_factor
+            p_phi = self.P @ phi
+            denom = lam + float(phi @ p_phi)
+            if not np.isfinite(denom) or denom <= 0.0:
+                raise EstimatorDomainError("invalid RLS normalization")
+            gain = p_phi / denom
+            self.theta = self.theta + gain * (y_obs - prediction)
+            self.P = (self.P - np.outer(gain, phi) @ self.P) / lam
+            self.P = 0.5 * (self.P + self.P.T)
+            y_for_history = y_obs
+        if self.structure.na:
+            self.y_history = [y_for_history] + self.y_history[:-1]
+        self.u_history = [u_now] + self.u_history[:-1]
+        return prediction
+
+
+class TwoStageARXFlowEstimator:
+    """Cascade PWM -> rotor-speed pulsatility -> pump-flow estimate.
+
+    This is an architectural realization of the two-ARX description and
+    related-paper cross-reference. Target-paper numerical coefficients are
+    not published, so both stage models must be supplied by the caller.
+    """
+
+    def __init__(self, pwm_to_speed_pulsatility: RecursiveARX, pulsatility_to_flow: RecursiveARX) -> None:
+        self.stage1 = pwm_to_speed_pulsatility
+        self.stage2 = pulsatility_to_flow
+
+    def step(
+        self,
+        pwm: float,
+        observed_speed_pulsatility: float | None = None,
+        observed_pump_flow_lpm: float | None = None,
+    ) -> tuple[float, float]:
+        speed_pulsatility_hat = self.stage1.step(pwm, observed_speed_pulsatility)
+        flow_hat = self.stage2.step(speed_pulsatility_hat, observed_pump_flow_lpm)
+        return speed_pulsatility_hat, flow_hat
+
+
+class FixedGainStateEstimator:
+    """Discrete observer implementing the target paper's Eq. (5) form."""
+
+    def __init__(
+        self,
+        A: Sequence[Sequence[float]],
+        B: Sequence[Sequence[float]],
+        C: Sequence[Sequence[float]],
+        Kf: Sequence[Sequence[float]],
+        initial_state: Sequence[float],
+    ) -> None:
+        self.A = np.asarray(A, dtype=float)
+        self.B = np.asarray(B, dtype=float)
+        self.C = np.asarray(C, dtype=float)
+        self.Kf = np.asarray(Kf, dtype=float)
+        self.x = _vector("initial_state", initial_state)
+        n = self.x.size
+        if self.A.shape != (n, n):
+            raise EstimatorDomainError("A must have shape (n_state, n_state)")
+        if self.B.ndim != 2 or self.B.shape[0] != n:
+            raise EstimatorDomainError("B must have shape (n_state, n_input)")
+        if self.C.ndim != 2 or self.C.shape[1] != n:
+            raise EstimatorDomainError("C must have shape (n_output, n_state)")
+        if self.Kf.shape != (n, self.C.shape[0]):
+            raise EstimatorDomainError("Kf must have shape (n_state, n_output)")
+        if not all(np.all(np.isfinite(m)) for m in (self.A, self.B, self.C, self.Kf)):
+            raise EstimatorDomainError("A, B, C and Kf must be finite")
+
+    def step(self, control_input: Sequence[float], measured_output: Sequence[float]) -> tuple[np.ndarray, np.ndarray]:
+        u = _vector("control_input", control_input, self.B.shape[1])
+        y = _vector("measured_output", measured_output, self.C.shape[0])
+        innovation = y - self.C @ self.x
+        self.x = self.A @ self.x + self.B @ u + self.Kf @ innovation
+        return self.x.copy(), self.C @ self.x

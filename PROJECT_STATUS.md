@@ -9,24 +9,27 @@ Last updated: 2026-12-12
 - Scientific status: PASS_WITH_PHYSIOLOGY_WARNINGS
 - Automatic calibration: BLOCKED_FOR_AUTOMATIC_FIT
 - Kaggle V1.0.21: not yet independently confirmed
-- Repository CI bootstrap: passing
 
 The V1.0.21 snapshot contains a 10-storage / 2-algebraic-node cardiovascular plant, 15 circuit branches, scenario and time-domain runners, Poincare initial-state tools, multi-scenario sensitivity analysis, 34 paper evidence anchors, and 8 source conflicts.
 
 ## Repository implementation completed
 
 - Repository bootstrap and evidence-register validation.
-- Explicit-parameter implementations of motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3) in src/mbs/pump_motor.py.
-- Six unit tests covering equation forms, input domains, finite outputs, and the absence of guessed defaults.
-- GitHub Actions runs evidence validation and the unit tests; latest run #9 succeeded.
-- Related estimator and Fuzzy-PI evidence recorded in paper/ESTIMATOR_AND_FUZZY_EVIDENCE.md.
+- Explicit-parameter implementations of motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3).
+- Six unit tests for motor/pump equation forms, input domains, finite outputs, and no guessed defaults.
+- Generic SISO ARX predictor with explicit orders, delays, histories and coefficients.
+- Recursive least-squares updates and a two-stage ARX cascade interface.
+- Fixed-gain state observer implementing target-paper Eq. (5).
+- Seven-set Mamdani inference using the target paper's Table 2 rule matrix and discrete Center-of-Area defuzzification.
+- Nine new estimator/FIS tests pass locally using synthetic fixtures.
+- GitHub Actions runs evidence validation and unit tests.
 
 ## Current reconstruction gaps
 
 1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported into this repository.
 2. Pump flow in the baseline plant is prescribed; motor/pump dynamics are not yet coupled to the CVS.
-3. The target paper says its estimator uses two ARX models and a Kalman state-estimator form, but numerical ARX coefficients and A/B/C/Kf matrices are not published.
-4. A related paper details a two-stage PWM -> rotor-speed pulsatility -> pump-flow ARX architecture with RLS; this is architectural cross-reference only, not the target Fuzzy-PI controller.
+3. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
+4. A related paper details a two-stage PWM -> rotor-speed pulsatility -> pump-flow ARX architecture with RLS; this is an architectural cross-reference only.
 5. The target Fuzzy-PI rule table is available, but exact membership-function vertices are not tabulated and require digitization from Figure 3.
 6. Table 4 pressure statistics are not explicitly defined by the paper.
 7. Full compartment initial volumes and raw waveforms are not available in the paper materials reviewed.
@@ -36,7 +39,7 @@ The V1.0.21 snapshot contains a 10-storage / 2-algebraic-node cardiovascular pla
 
 ## Scientific interpretation
 
-The component-level motor/pump functions are tested but are not yet coupled to the cardiovascular ODE. The ARX/Fuzzy-PI evidence is clearer than before, but the estimator's numeric identification data and exact FLC membership vertices remain missing. Software test success is not scientific validation.
+The generic estimator and FIS algorithms are now implemented and unit-tested, but they are not parameterized as the target paper's fitted estimator/controller. Synthetic test coefficients and membership vertices are not article parameters. The motor/pump equation functions are also not yet coupled to the cardiovascular ODE. Software test success is not scientific validation.
 
 ## Next steps
 
@@ -44,10 +47,9 @@ The component-level motor/pump functions are tested but are not yet coupled to t
 2. Map and simplify the baseline module/API structure without changing validated behaviour.
 3. Establish a consistent unit boundary for the coupled pump/cannula model.
 4. Couple the pump-flow state and motor dynamics to the CVS.
-5. Implement the two-stage ARX/RLS estimator as a generic explicit-parameter component; do not claim fitted target coefficients without data.
-6. Digitize Figure 3 membership functions with documented uncertainty and implement the target Mamdani rule table.
-7. Reproduce the three paper scenarios and compare waveforms and reported metrics.
-8. Deliver a self-contained Kaggle notebook and validation report.
+5. Digitize Figure 3 membership functions with documented uncertainty and seek the estimator's missing identification data.
+6. Reproduce the three paper scenarios and compare waveforms and reported metrics.
+7. Deliver a self-contained Kaggle notebook and validation report.
 
 ## Completion standard
 

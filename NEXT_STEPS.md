@@ -8,32 +8,35 @@
 - [ ] Transfer complete portable snapshot and preserve provenance
 - [ ] Re-run checks from repository checkout
 
-## Batch 1 — Motor/pump equation foundation
-- [x] Implement explicit-parameter motor electrical equation (Eq. 1)
-- [x] Implement explicit-parameter motor mechanical equation (Eq. 2)
-- [x] Implement explicit-parameter pump head equation (Eq. 3)
-- [x] Add domain and regression unit tests
-- [x] Add unit tests to GitHub Actions
-- [x] Record estimator architecture and Fuzzy-PI source evidence
-- [ ] Resolve parameter provenance / identification protocol
-- [ ] Couple pump flow dynamics to the CVS
+## Batch 1 — Equation and algorithm foundations
+- [x] Explicit-parameter motor electrical, mechanical and pump-head equations
+- [x] Motor/pump unit tests
+- [x] Generic SISO ARX predictor and RLS update
+- [x] Two-stage ARX cascade interface
+- [x] Fixed-gain observer form of target Eq. (5)
+- [x] Mamdani min/max inference, Table 2 rule matrix and Center-of-Area output
+- [x] Synthetic algorithm tests (not target-parameter validation)
+- [ ] Identify target ARX orders, delays, coefficients and Kalman matrices
+- [ ] Digitize Figure 3 membership vertices
+- [ ] Establish pump/motor parameter provenance
 
-## Batch 2 — Baseline stabilization
+## Batch 2 — Baseline stabilization and integration
 - [ ] Import and checksum the complete V1.0.21 package and Notebook
 - [ ] Map modules, public APIs, configs and dependencies
 - [ ] Simplify version-suffixed duplication only where safe
-- [ ] Establish fast smoke tests
-- [ ] Preserve regression behaviour and baseline reports
+- [ ] Establish a consistent unit boundary for the coupled pump/cannula model
+- [ ] Couple pump-flow and motor states to the CVS ODE
+- [ ] Run mass-balance and numerical regression tests
 
 ## Batch 3 — Closed-loop reconstruction
-- [ ] Hydraulic pump/cannula state
-- [ ] Two-stage ARX/RLS estimator and Kalman realization
-- [ ] Digitize Figure 3 membership functions
-- [ ] Implement Mamdani inference and target Fuzzy-PI
-- [ ] PWM / motor / pump / CVS feedback loop
+- [ ] Parameterize the two-stage estimator from traceable identification data
+- [ ] Complete target Fuzzy-PI input/output scaling from Figure 2/3
+- [ ] Connect PWM, motor, pump, estimator, controller and CVS
+- [ ] Reproduce Healthy, HF/Rest and HF/Exercise
+- [ ] Compare pressure, flow, speed, stroke volume and pressure-volume loops
 
 ## Batch 4 — Final deliverable
-- [ ] Reproduce Healthy, HF/Rest, HF/Exercise
 - [ ] Generate comparison plots and metrics
 - [ ] Build self-contained Kaggle notebook
-- [ ] Run end-to-end validation and package deliverables
+- [ ] Run end-to-end validation
+- [ ] Deliver notebook, source package and validation report
