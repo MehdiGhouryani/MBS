@@ -3,13 +3,13 @@
   "source": "Bakouri et al. (2022), Applied Sciences 12(22), 11537, DOI 10.3390/app122211537",
   "table_3": {
     "healthy": {
-      "V_total_ml": 5300.0,
+      "V_total_ml": 5300,
       "Ees_lv_mmHg_per_ml": 3.54,
       "Ees_rv_mmHg_per_ml": 1.75,
       "R_sa_mmHg_s_per_ml": 0.74
     },
     "heart_failure": {
-      "V_total_ml": 5800.0,
+      "V_total_ml": 5800,
       "Ees_lv_mmHg_per_ml": 0.71,
       "Ees_rv_mmHg_per_ml": 0.53,
       "R_sa_mmHg_s_per_ml": 1.11
@@ -17,21 +17,21 @@
   },
   "table_4": {
     "healthy": {
-      "P_la_mmHg": 25.0,
-      "P_ao_mmHg": 120.0,
-      "P_lv_mmHg": 120.0,
+      "P_la_mmHg": 25,
+      "P_ao_mmHg": 120,
+      "P_lv_mmHg": 120,
       "Qp_lpm": 5.5
     },
     "hf_rest": {
-      "P_la_mmHg": 15.0,
-      "P_ao_mmHg": 100.0,
-      "P_lv_mmHg": 95.0,
-      "Qp_lpm": 2.0
+      "P_la_mmHg": 15,
+      "P_ao_mmHg": 100,
+      "P_lv_mmHg": 95,
+      "Qp_lpm": 2
     },
     "hf_exercise": {
-      "P_la_mmHg": 10.0,
-      "P_ao_mmHg": 80.0,
-      "P_lv_mmHg": 80.0,
+      "P_la_mmHg": 10,
+      "P_ao_mmHg": 80,
+      "P_lv_mmHg": 80,
       "Qp_lpm": 2.8
     }
   },
@@ -46,5 +46,17 @@
     "Qp": "PRESCRIBED INPUT in current benchmark, not predicted; only flow balance Qs is independently computed by the circulatory plant.",
     "initial_volumes": "Scaled engineering fixture; state-wise initial volumes are not published in the target paper.",
     "pump": "Fixed prescribed flow in benchmark; motor/pump differential-pressure dynamics and controller are not connected."
+  },
+  "reference_flow": {
+    "equation": "Qr = alpha + beta * sin(2*pi*t/T + phi)",
+    "amplitude_lpm": 4,
+    "legacy_default_period_s": 0.8,
+    "legacy_default_phase_rad": 0,
+    "period_source": "V1.0.21 CVS model schedule; target paper leaves T numeric value unspecified",
+    "phase_source": "Section 2.5 omits phi; Figure 4 indicates a phase shift. Zero is a provisional legacy default.",
+    "runtime_overrides": [
+      "period_s",
+      "phase_rad"
+    ]
   }
 }

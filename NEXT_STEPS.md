@@ -27,6 +27,7 @@
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [ ] Recover ARX orders, delays, coefficients, state matrices and Kalman noise covariances from the 2013/2015 estimator sources
 - [ ] Refine/quantify Figure 3 membership vertices
+- [ ] Digitize Figure 4 phase alignment and identify the cardiac period used in the target simulations
 - [ ] Validate reconstructed Fuzzy-PI/PWM traces against Figures 6–7 and quantify waveform error
 - [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation
 - [ ] Validate estimator against pump-flow truth in offline training only, then sensorless inference

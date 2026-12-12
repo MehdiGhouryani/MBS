@@ -45,3 +45,16 @@ minimum, maximum, peak, and whether the Table 4 value lies in the cycle range.
 The machine-readable source snapshot is config/target_paper_scenarios_v1_0_17.json.
 It preserves the V1.0.17 benchmark comparison policy and does not make the
 prescribed-flow benchmark equivalent to the coupled dynamic pump simulation.
+
+
+## Sinusoidal reference phase and cycle period
+
+Equation (13) is Qr = alpha + beta sin(2*pi*t/T + phi), and Figure 4
+describes a phase shift relative to elastance. Section 2.5 writes the
+scenario references as sin(2*pi*t/T) without an explicit phi value.
+
+The archived V1.0.21 model schedule uses T=0.8 s (75 beats/min) and phi=0.
+MBS exposes both T and phi as explicit arguments to reference_flow_lpm.
+These defaults reproduce the legacy schedule, but they are not claimed as
+numerically specified target-paper values. The phase should be refined against
+Figure 4 and the Qr waveforms in Figures 6–7.
