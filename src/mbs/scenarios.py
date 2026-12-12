@@ -32,6 +32,33 @@ def total_volume_rate_provider(scenario: str) -> Callable[[float], float]:
     return lambda t_s: scenario_total_volume_rate_ml_s(t_s, scenario)
 
 
+def reference_flow_envelope_lpm(
+    t_s: float,
+    scenario: str,
+    exercise_interpretation: str = "methods",
+) -> tuple[float, float] | None:
+    """Return the literal sinusoidal Qr minimum/maximum without clipping.
+
+    The target article prints an amplitude of 4 L/min. This audit exposes the
+    resulting mathematical envelope against pump limits; it does not assume
+    the amplitude is a typo or alter the published expression.
+    """
+    key = _scenario_key(scenario)
+    protocol = scenario_protocol(t_s, key)
+    if not bool(protocol["control_enabled"]):
+        return None
+    mean = float(protocol["reference_mean_lpm"])
+    amplitude = abs(float(protocol["reference_amplitude_lpm"]))
+    if key in {"exercise", "transition_to_exercise"}:
+        if exercise_interpretation == "results_text":
+            mean = 3.0
+        elif exercise_interpretation != "methods":
+            raise ValueError("exercise_interpretation must be 'methods' or 'results_text'")
+    if not math.isfinite(mean) or not math.isfinite(amplitude):
+        raise ValueError("reference mean and amplitude must be finite")
+    return mean - amplitude, mean + amplitude
+
+
 def reference_flow_lpm(
     t_s: float,
     scenario: str,

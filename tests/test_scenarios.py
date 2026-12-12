@@ -1,7 +1,8 @@
 import unittest
 
 from mbs.scenarios import (
-    reference_flow_lpm, scenario_protocol, scenario_total_volume_rate_ml_s,
+    reference_flow_lpm, reference_flow_envelope_lpm, scenario_protocol,
+    scenario_total_volume_rate_ml_s,
 )
 
 
@@ -45,6 +46,19 @@ class TargetScenarioScheduleTests(unittest.TestCase):
         period_overridden = reference_flow_lpm(0.4, "hf_rest", period_s=1.6)
         self.assertAlmostEqual(phase_shifted, 8.5)
         self.assertAlmostEqual(period_overridden, 8.5)
+
+    def test_literal_reference_envelope_exposes_rest_negative_values(self):
+        envelope = reference_flow_envelope_lpm(70.0, "hf_rest")
+        self.assertAlmostEqual(envelope[0], -2.0)
+        self.assertAlmostEqual(envelope[1], 6.0)
+
+    def test_literal_reference_envelope_exposes_exercise_upper_limit_conflict(self):
+        envelope = reference_flow_envelope_lpm(70.0, "hf_exercise")
+        self.assertAlmostEqual(envelope[0], -1.0)
+        self.assertAlmostEqual(envelope[1], 7.0)
+
+    def test_reference_envelope_is_none_when_controller_is_disabled(self):
+        self.assertIsNone(reference_flow_envelope_lpm(70.0, "constant_speed"))
 
     def test_hf_scenario_aliases_are_supported(self):
         self.assertAlmostEqual(scenario_protocol(65.0, "hf_rest")["reference_mean_lpm"], 3.25)

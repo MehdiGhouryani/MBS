@@ -1,0 +1,36 @@
+# Literal Qr amplitude and feasible-range audit
+
+## Source expression
+
+Section 2.5 of Bakouri et al. (2022) writes the sinusoidal reference as
+`mean + 4 sin(2πt/T)` for both HF/Rest and HF/Exercise. The article states
+pump-flow limits of 2.5–6 L/min in the same methods section.
+
+Taking that printed amplitude literally gives:
+
+| Scenario at end of transition | Mean (L/min) | Amplitude (L/min) | Mathematical Qr envelope (L/min) |
+|---|---:|---:|---:|
+| HF/Rest | 2.0 | 4.0 | -2.0 to 6.0 |
+| HF/Exercise | 3.0 | 4.0 | -1.0 to 7.0 |
+
+Both envelopes extend below zero; the exercise envelope also exceeds the
+stated 6 L/min pump upper limit. The reference is a controller demand signal,
+not the constrained actual pump flow, but a negative desired average flow and
+a reference above the actuator limit make the literal tracking problem
+infeasible over part of each cycle.
+
+## Implementation policy
+
+- `reference_flow_lpm` preserves the article's printed expression.
+- `reference_flow_envelope_lpm` reports the unmodified mathematical range.
+- No clipping, absolute value, or replacement of 4 by 0.4 is applied.
+- The article's Figure 6/7 publisher HTML images are available only as split
+  550-pixel-wide composites in this workspace. They suggest a waveform that
+  should be checked against the literal amplitude, but are not yet a
+  sufficiently precise quantitative source to justify correcting the text.
+- A decimal-point transcription error is a possible hypothesis, not an
+  established correction. It remains a source conflict until higher-resolution
+  figure artwork, the original Simulink model, or author-supplied data resolve it.
+
+The audit function and tests are in `src/mbs/scenarios.py` and
+`tests/test_scenarios.py`.
