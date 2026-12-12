@@ -61,3 +61,22 @@ and the FIS output. The implemented signal ordering is therefore a transparent
 Figure-2 interpretation, not yet proven to be the only faithful realization.
 Both the direct weighted-PI and gain-scaled-FIS interpretations should be
 compared against the published controller waveforms before final acceptance.
+
+
+## Figure 2 signal-order confirmation
+
+The original Figure 2 block diagram explicitly routes the error through the
+Ki gain and the error difference through the Kp gain before the FIS. The FIS
+output is delta-uPWM, which is accumulated with the previous PWM value as in
+Eq. (12). This confirms the implementation order:
+
+- FIS input 1: Ki * err(k)
+- FIS input 2: Kp * delta_err(k)
+- FIS output: delta_uPWM(k)
+- PWM update: uPWM(k+1) = uPWM(k) + delta_uPWM(k)
+
+Figure 2 image: https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g002-550.jpg
+
+This resolves the signal-order question. The remaining uncertainty is the
+visual digitization accuracy of Figure 3 membership vertices and the exact
+normalization/quantization used by the original MATLAB Fuzzy Logic Toolbox.

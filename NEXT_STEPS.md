@@ -27,7 +27,7 @@
 - [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
 - [ ] Recover ARX orders, delays, coefficients and Kalman matrices
 - [ ] Refine/quantify Figure 3 membership vertices
-- [ ] Compare the Figure-2 gain-scaled FIS interpretation against the direct Eq. (8) PI interpretation
+- [ ] Validate reconstructed Fuzzy-PI/PWM traces against Figures 6–7 and quantify waveform error
 - [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation
 - [ ] Validate estimator against pump-flow truth in offline training only, then sensorless inference
 
