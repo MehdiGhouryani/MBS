@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 from mbs.coupled import CoupledParameters, pack_state
 from mbs.legacy_plant import load_target_plant
@@ -44,7 +48,7 @@ def main() -> int:
     parser.add_argument("--output-dir", default="reports")
     args = parser.parse_args()
 
-    root = Path(__file__).resolve().parents[1]
+    root = ROOT
     data = json.loads(
         (root / "config/transition_initial_state_candidates_v1_0_21.json").read_text(
             encoding="utf-8"
