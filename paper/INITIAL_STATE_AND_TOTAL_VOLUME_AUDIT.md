@@ -221,3 +221,53 @@ Therefore:
 - The 2010 Lim model is based on two healthy pigs; its parameter values are not target-human defaults.
 - The 2022 article does not publish the ten state-wise initial volumes or a complete allocation rule for V_total changes.
 - No new physiological accuracy claim is made by this audit.
+
+
+## 9. Additional source-lineage evidence recovered from Lim 2010/2012
+
+The original V1.0.21 Core archive has now been recovered from the self-contained Notebook payload, its archive and 90-file manifest hashes have been verified, and its package QA was re-executed with 199/199 checks passing. See `reports/MBS_V1_0_21_CORE_RECOVERY_AUDIT.md`.
+
+A fresh review of the accessible full text of Lim et al. (2010) and Lim et al. (2012) sharpens the interpretation:
+
+### Lim et al. (2010)
+
+The 2010 model defines compartment pressure through the pressure-volume relation:
+
+```
+P_i = E_i * (V_i - V0_i) + P_e,i
+```
+
+The authors report that V_total and the circulation's unstressed volumes are highly sensitive and explicitly state that V0 terms, systemic venous elastance and systemic venous resistance were not optimized because of their dependencies with V_total. This is direct evidence of parameter confounding; V_total must not be treated as interchangeable with an arbitrary proportional rescaling of all state volumes.
+
+### Lim et al. (2012)
+
+The 2012 study states that H5, H6 and H7 shared the same parameter values except V_total. It also states that V_total was modified to simulate exsanguination and volume loading. In Table A3, the systemic venous unstressed volume V0,sv is reported as the same value across H5–H7 for each animal, while V_total differs. This supports holding V0,sv fixed across those preload conditions in the Lim lineage, rather than automatically changing it with V_total.
+
+These are model-lineage findings from pig/canine experiments. They are not direct target-human calibration data.
+
+### What is now supported, and what remains unknown
+
+Supported:
+- V_total is a model-level circulatory-volume parameter, distinct from a time-varying proportional sink in the ten ODE states.
+- The Lim lineage varies V_total while holding other parameter values fixed across H5–H7.
+- V0 and V_total are coupled in parameter identification; they should not be freely or independently retuned from sparse target summary data.
+- The selected MBS runtime uses V0 in pressure-volume relations, validates the initial sum against expected V_total, and applies the 60–70 s change through a separate proportional source/sink.
+
+Still not recovered:
+- The exact original Simulink implementation step that maps a time-varying V_total parameter to the ten compartment states during a transition.
+- The target-human compartment-wise allocation or redistribution rule for the 2022 60–70 s protocols.
+- Evidence that the proportional source/sink is the same mechanism used in the target authors' Simulink implementation.
+
+Therefore the proportional sink remains a labelled diagnostic approximation. The next scientific step is to recover the original Simulink mapping or build a separately labelled, constrained state-redistribution method with sensitivity analysis. Do not silently change V0 parameters or redistribute all compartments proportionally and call it the target-paper method.
+
+## 10. External-volume accounting implementation
+
+The coupled integrator now carries an internal signed transfer ledger without changing the public 16-state (or optional 17-state dynamic-suction) model contract:
+
+- Positive `external_reservoir_transfer_ml`: volume removed from the CVS.
+- Negative value: volume supplied to the CVS.
+- The extended mass check is `sum(CVS storage volumes) + signed external transfer - initial CVS total`.
+
+This is bookkeeping only. It is not a new physical pressure compartment and does not assert which anatomical compartment or external device exchanges the blood. The existing proportional distribution remains explicitly labelled as an assumption.
+
+For piecewise volume schedules, callers can pass exact transition breakpoints to `integrate_coupled`; the solver restarts at those times while preserving the full state and transfer ledger. This avoids numerically stepping across a discontinuous source/sink rate.
