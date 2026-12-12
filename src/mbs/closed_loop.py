@@ -33,6 +33,7 @@ class ClosedLoopTrace:
     true_pump_flow_lpm: np.ndarray
     error_lpm: np.ndarray
     pwm_command: np.ndarray
+    requested_pwm_command: np.ndarray
     terminal_voltage_v: np.ndarray
     final_time_s: float
     final_state: np.ndarray
@@ -56,12 +57,15 @@ def simulate_sampled_closed_loop(
     method: str = "RK45",
     rtol: float = 1e-6,
     atol: float = 1e-8,
+    pwm_saturation: Callable[[float], float] | None = None,
 ) -> ClosedLoopTrace:
     """Run sampled feedback with zero-order-held terminal voltage.
 
     Each sample estimates average flow from the previously applied PWM command,
-    computes the new Fuzzy-PI command, converts it to terminal voltage using the
-    supplied mapping, then integrates the coupled ODE to the next sample.
+    computes the new Fuzzy-PI command, optionally applies caller-supplied PWM
+    saturation/back-calculation, converts applied PWM to terminal voltage, then
+    integrates the coupled ODE to the next sample. No target PWM limits are
+    assumed; without saturation, the caller asserts the mapping is unsaturated.
     """
     y = np.asarray(initial_state, dtype=float).reshape(-1)
     _unpack_state(y)
@@ -76,10 +80,15 @@ def simulate_sampled_closed_loop(
 
     times, states = [], []
     q_refs, q_hats, q_true = [], [], []
-    errors, pwm_values, voltage_values = [], [], []
+    errors, pwm_values, requested_pwm_values, voltage_values = [], [], [], []
     nfev = 0
     t = t0
     applied_pwm = float(controller.pwm_command)
+    if pwm_saturation is not None:
+        applied_pwm = float(pwm_saturation(applied_pwm))
+        if not np.isfinite(applied_pwm):
+            raise CoupledModelError("pwm_saturation returned a non-finite initial command")
+        controller.pwm_command = applied_pwm
     success = True
     message = "sampled closed-loop integration completed"
 
@@ -92,7 +101,16 @@ def simulate_sampled_closed_loop(
         # for post-run validation and never passed to the estimator/controller.
         _, q_hat = estimator.step(applied_pwm)
         control = controller.step(q_ref, q_hat)
-        applied_pwm = float(control.pwm_command)
+        requested_pwm = float(control.pwm_command)
+        applied_pwm = (
+            float(pwm_saturation(requested_pwm))
+            if pwm_saturation is not None else requested_pwm
+        )
+        if not np.isfinite(applied_pwm):
+            raise CoupledModelError("pwm_saturation returned a non-finite value")
+        if pwm_saturation is not None:
+            # Back-calculate the controller accumulator to the applied command.
+            controller.pwm_command = applied_pwm
         voltage = float(pwm_to_terminal_voltage(applied_pwm))
         if not np.isfinite(voltage):
             raise CoupledModelError("pwm_to_terminal_voltage returned a non-finite value")
@@ -104,6 +122,7 @@ def simulate_sampled_closed_loop(
         q_true.append(float(y[13]))
         errors.append(float(q_ref - q_hat))
         pwm_values.append(applied_pwm)
+        requested_pwm_values.append(requested_pwm)
         voltage_values.append(voltage)
 
         t_next = min(tf, t + dt)
@@ -134,6 +153,7 @@ def simulate_sampled_closed_loop(
         true_pump_flow_lpm=np.asarray(q_true, dtype=float),
         error_lpm=np.asarray(errors, dtype=float),
         pwm_command=np.asarray(pwm_values, dtype=float),
+        requested_pwm_command=np.asarray(requested_pwm_values, dtype=float),
         terminal_voltage_v=np.asarray(voltage_values, dtype=float),
         final_time_s=t,
         final_state=y,

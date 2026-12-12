@@ -59,6 +59,15 @@ def make_estimator():
     return TwoStageARXFlowEstimator(model(), model())
 
 
+class RecordingEstimator:
+    def __init__(self):
+        self.inputs = []
+
+    def step(self, applied_pwm):
+        self.inputs.append(float(applied_pwm))
+        return 0.0, 0.0
+
+
 class SampledClosedLoopTests(unittest.TestCase):
     def test_sensorless_sampled_loop_runs_without_true_flow_feedback(self):
         config = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
@@ -84,6 +93,32 @@ class SampledClosedLoopTests(unittest.TestCase):
         self.assertTrue(np.all(np.isfinite(result.true_pump_flow_lpm)))
         self.assertGreater(result.pwm_command[-1], 0.4)
         self.assertTrue(np.all(np.isfinite(result.terminal_voltage_v)))
+
+    def test_saturated_applied_pwm_is_fed_back_to_estimator_and_controller(self):
+        config = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, _ = load_fis_vertex_config(config)
+        controller = FuzzyPIController(
+            fis, kp=0.66, ki=2.20, initial_pwm_command=0.4, initial_error_lpm=4.0
+        )
+        estimator = RecordingEstimator()
+        result = simulate_sampled_closed_loop(
+            plant=FakeCVSPlant(),
+            physical_parameters=params(),
+            initial_state=state0(),
+            estimator=estimator,
+            controller=controller,
+            reference_flow=lambda _t: 4.0,
+            pwm_to_terminal_voltage=lambda pwm: 1.0 + 0.1 * pwm,
+            t_span=(0.0, 0.1),
+            sample_period_s=0.05,
+            pwm_saturation=lambda command: min(max(command, 0.0), 0.25),
+        )
+        self.assertTrue(result.success, result.message)
+        np.testing.assert_allclose(result.pwm_command, [0.25, 0.25])
+        np.testing.assert_allclose(estimator.inputs, [0.25, 0.25])
+        self.assertTrue(np.all(result.requested_pwm_command >= result.pwm_command))
+        self.assertAlmostEqual(controller.pwm_command, 0.25)
+        np.testing.assert_allclose(result.terminal_voltage_v, [1.025, 1.025])
 
     def test_time_varying_scenario_provider_is_accepted(self):
         config = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"

@@ -27,7 +27,7 @@
 - [ ] Resolve the continuous/discrete Riccati mismatch in the predecessor thesis.
 - [ ] Wire the supported observer/Kalman structure into the sampled loop only after measurement and noise models are identified.
 - [ ] Recover the exact MATLAB FIS membership vertices and test sensitivity to digitization uncertainty.
-- [ ] Establish the PWM-to-terminal-voltage map and actuator saturation.
+- [ ] Establish the PWM-to-terminal-voltage map, duty bounds and actuator saturation/anti-windup policy.
 
 ## Batch 3 — Paper scenarios and comparisons
 - [ ] Reproduce Healthy/constant-speed, HF/Rest and HF/Exercise transitions from valid initial states.

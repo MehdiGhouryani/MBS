@@ -26,6 +26,9 @@ These are software and packaging checks, not physiological validation.
 
 ## Implemented in the repository
 
+The sampled loop now supports an optional PWM saturation callback with controller-state back-calculation. The estimator receives the applied PWM, not the unsaturated request, and both requested/applied commands are logged. No target PWM bounds are assumed; callers must supply a source-grounded saturation rule.
+
+
 - Selected CVS kernel adapter and compressed original V1.0.15 source.
 - 16-state CVS–motor–pump integration with valve and pump-flow active-set events.
 - Structured solver failure reporting, partial trajectories and configurable maximum solver step.
