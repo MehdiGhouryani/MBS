@@ -1,9 +1,22 @@
-# MBS GitHub reproduction runner
+# MBS notebooks
 
-Open MBS_GITHUB_REPRODUCTION_RUNNER.ipynb in Kaggle or Jupyter.
+## End-to-End Research Notebook
 
-- Kaggle Internet must be enabled for the initial GitHub clone.
-- The notebook checks out a pinned commit, installs requirements, validates the evidence register, runs unit tests, and executes short open-loop real-CVS and sampled closed-loop smoke tests.
-- The long HF/Rest transition diagnostic is disabled by default because the current synthetic fixture is known to hit a physiological domain boundary. Enable it only for debugging.
-- All motor/pump coefficients in the short integration cell are explicitly synthetic. A passing run is not a reproduction of the 2022 paper.
-- The original V1.0.21 self-contained notebook is a separate historical artifact; this runner is the maintained GitHub-based entry point.
+[Open MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb](https://github.com/MehdiGhouryani/MBS/blob/main/notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb)
+
+The end-to-end notebook is the main interactive research entry point. It pins a repository revision and provides:
+
+1. Kaggle bootstrap and environment/source-integrity checks.
+2. Evidence-register validation and full unit-test execution.
+3. Source-grounded Table 3 Healthy/HF baseline construction.
+4. Scenario schedule and CVS-only initial-state provenance inspection.
+5. Static V_total allocation sensitivity diagnostics.
+6. Short open-loop and sampled closed-loop software smoke tests using explicitly synthetic fixtures.
+7. Full 16-state HF/Rest and HF/Exercise periodic software smoke tests.
+8. Figures, machine-readable run manifest, and a ZIP results bundle.
+
+A passing notebook run is not physiological validation. The target 60–70 s transitions remain blocked by unpublished or unrecovered source information and unidentified target parameters. See [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+
+## GitHub CI runner
+
+[MBS_GITHUB_REPRODUCTION_RUNNER.ipynb](https://github.com/MehdiGhouryani/MBS/blob/main/notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb) is retained as a compact CI-oriented runner. It is not a replacement for the end-to-end research notebook.
