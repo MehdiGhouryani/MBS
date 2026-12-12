@@ -23,7 +23,7 @@
 - [x] Inspect the selected V1.0.15 kernel directly: confirm V_total_ml is schedule metadata, not consumed by pressure_state()/volume_rhs(); document the proportional external sink as the only current runtime volume-change mechanism (reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md).
 - [x] Verify from target paper Section 2.5 that HF (V_total=5800 mL) is the baseline for all three transition protocols; Healthy (5300 mL) is a separate Table 3 reference, not the Constant Speed transition initial state.
 - [x] Audit Lim et al. (2010/2012) V_total/V0 lineage: V_total is a model-level parameter, V0 terms are confounded with V_total during fitting, and H5–H7 vary V_total while holding other parameters (including V0,sv) fixed. See paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
-- [ ] Recover the exact target 2022 Simulink mapping from the time-varying V_total parameter to the ten compartment states during 60–70 s. The selected V1.0.15 kernel does not implement this as a runtime constraint.
+- [ ] Recover the exact target 2022 Simulink mapping from the time-varying V_total parameter to the ten compartment states during 60–70 s. The recovered V1.0.21 Core contains no .m/.slx/.mdl source; locate the authors' original Simulink model, supplementary code or detailed parameter-transfer description.
 - [ ] Map target-paper Table 3 parameters to the selected legacy CVS parameter names with provenance.
 - [x] Add a signed external-volume transfer ledger to the coupled integrator and sampled closed loop; expose extended mass balance without changing the public 16/17-state model contract.
 - [x] Add exact integration breakpoints for discontinuous volume-rate schedules and test piecewise source/sink conservation.
