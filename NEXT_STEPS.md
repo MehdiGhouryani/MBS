@@ -30,7 +30,7 @@
 - [x] Validate the 16-state solver contract and run a real-CVS HF/Rest integration smoke test with explicitly synthetic motor/pump coefficients; GitHub Actions run 48982153983 passes. This is software coupling evidence only, not physiological validation (reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md).
 - [ ] Generate source-calibrated full 16-state HF/Rest and HF/Exercise periodic states. The current real-CVS smoke tests use synthetic actuator coefficients; the HF/Exercise coupled test is being revalidated against the corrected HF-baseline CVS candidate.
 - [ ] Solve a separate Constant Speed HF-baseline coupled state with controller disabled and a source-grounded fixed rotor-speed operating point. Do not reuse the Healthy 5300 mL Table 3 reference.
-- [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not the numerical coefficients.
+- [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology; the target article publishes equation forms but not numerical coefficients. Use the related 2018 VentrAssist operating points only as plausibility envelopes, not as direct target calibration (paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md).
 - [ ] Test full coupled solver convergence and state positivity under source-backed/identified parameter sets.
 - [ ] Compare the existing proportional-sink approximation with the source-grounded V_total parameterization and quantify differences in compartment volumes and hemodynamics.
 - [ ] Identify a defensible human V_th and dynamic suction coefficients before enabling the optional related-source suction state in target-paper scenarios.
