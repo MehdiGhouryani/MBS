@@ -34,7 +34,9 @@ jobs:
           assert len(code_cells) >= 4
           assert all(not cell.get("outputs") for cell in code_cells)
           assert any("REPO_COMMIT" in "".join(cell["source"]) for cell in code_cells)
-          print(f"PASS: {path} is valid ({len(code_cells)} code cells).")
+          for index, cell in enumerate(code_cells):
+              compile("".join(cell["source"]), f"<notebook-cell-{index}>", "exec")
+          print(f"PASS: {path} is valid; {len(code_cells)} Python code cells compile.")
           PY
 
       - name: Run package checks when core is present
