@@ -10,27 +10,28 @@
 
 ## Batch 1 — Equation and algorithm foundations
 - [x] Explicit-parameter motor electrical, mechanical and pump-head equations
-- [x] Motor/pump unit tests
 - [x] Generic SISO ARX predictor and RLS update
 - [x] Two-stage ARX cascade interface
 - [x] Fixed-gain observer form of target Eq. (5)
 - [x] Mamdani min/max inference, Table 2 rule matrix and Center-of-Area output
-- [x] Synthetic algorithm tests (not target-parameter validation)
+- [x] Synthetic algorithm tests
+- [x] Explicit 16-state CVS–motor–pump ODE interface
+- [x] Pump-flow unit conversion at CVS boundary
 - [ ] Identify target ARX orders, delays, coefficients and Kalman matrices
 - [ ] Digitize Figure 3 membership vertices
-- [ ] Establish pump/motor parameter provenance
+- [ ] Identify motor, pump, torque and cannula parameters from traceable data
 
 ## Batch 2 — Baseline stabilization and integration
 - [ ] Import and checksum the complete V1.0.21 package and Notebook
-- [ ] Map modules, public APIs, configs and dependencies
+- [ ] Connect the new ODE interface to the actual V1.0.21 CVS kernel
+- [ ] Add one-way valve active-set event handling
+- [ ] Apply the 60–70 s paper scenario schedules
+- [ ] Re-run mass-balance, periodic-state and long-run diagnostics
 - [ ] Simplify version-suffixed duplication only where safe
-- [ ] Establish a consistent unit boundary for the coupled pump/cannula model
-- [ ] Couple pump-flow and motor states to the CVS ODE
-- [ ] Run mass-balance and numerical regression tests
 
 ## Batch 3 — Closed-loop reconstruction
 - [ ] Parameterize the two-stage estimator from traceable identification data
-- [ ] Complete target Fuzzy-PI input/output scaling from Figure 2/3
+- [ ] Complete target Fuzzy-PI scaling from Figures 2 and 3
 - [ ] Connect PWM, motor, pump, estimator, controller and CVS
 - [ ] Reproduce Healthy, HF/Rest and HF/Exercise
 - [ ] Compare pressure, flow, speed, stroke volume and pressure-volume loops

@@ -10,47 +10,52 @@ Last updated: 2026-12-12
 - Automatic calibration: BLOCKED_FOR_AUTOMATIC_FIT
 - Kaggle V1.0.21: not yet independently confirmed
 
-The V1.0.21 snapshot contains a 10-storage / 2-algebraic-node cardiovascular plant, 15 circuit branches, scenario and time-domain runners, Poincare initial-state tools, multi-scenario sensitivity analysis, 34 paper evidence anchors, and 8 source conflicts.
+The supplied snapshot contains a 10-storage / 2-algebraic-node CVS plant, 15 circuit
+branches, scenario and time-domain runners, Poincare initial-state tools, sensitivity
+analysis, 34 paper evidence anchors, and 8 source conflicts.
 
 ## Repository implementation completed
 
 - Repository bootstrap and evidence-register validation.
 - Explicit-parameter implementations of motor Eq. (1), mechanical Eq. (2), and pump-head Eq. (3).
-- Six unit tests for motor/pump equation forms, input domains, finite outputs, and no guessed defaults.
-- Generic SISO ARX predictor with explicit orders, delays, histories and coefficients.
-- Recursive least-squares updates and a two-stage ARX cascade interface.
-- Fixed-gain state observer implementing target-paper Eq. (5).
-- Seven-set Mamdani inference using the target paper's Table 2 rule matrix and discrete Center-of-Area defuzzification.
-- Nine new estimator/FIS tests pass locally using synthetic fixtures.
-- GitHub Actions runs evidence validation and unit tests.
+- Generic SISO ARX predictor, RLS update, two-stage cascade interface, and fixed-gain observer.
+- Seven-set Mamdani min/max inference using the target Table 2 rule matrix and discrete COA.
+- A 16-state CVS–motor–pump ODE interface: 10 CVS volumes, 3 valve flows, Qp, rotor speed, and motor current.
+- Pump flow is converted from L/min to the CVS internal mL/s at the volume-balance boundary.
+- Fifteen local algorithm/coupling tests pass using synthetic fixtures; GitHub CI also checks
+  the existing motor/pump tests and evidence register.
 
 ## Current reconstruction gaps
 
 1. The full V1.0.21 source snapshot and self-contained Notebook are not yet imported into this repository.
-2. Pump flow in the baseline plant is prescribed; motor/pump dynamics are not yet coupled to the CVS.
-3. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
-4. A related paper details a two-stage PWM -> rotor-speed pulsatility -> pump-flow ARX architecture with RLS; this is an architectural cross-reference only.
-5. The target Fuzzy-PI rule table is available, but exact membership-function vertices are not tabulated and require digitization from Figure 3.
-6. Table 4 pressure statistics are not explicitly defined by the paper.
-7. Full compartment initial volumes and raw waveforms are not available in the paper materials reviewed.
-8. Several motor/pump coefficients are not numerically published.
-9. Figures 5–7 still require traceable digitization and uncertainty estimates.
-10. Source conflicts (including Qr amplitude and exercise reference-flow transcription) must remain explicit until resolved by evidence.
+2. The new coupled ODE has only been tested against a synthetic CVS interface, not the complete target CVS kernel.
+3. One-way valve active-set event handling and paper scenario schedules are not yet wired into the new coupled integrator.
+4. The target article does not publish numerical ARX coefficients, orders, delays, sampling interval, or A/B/C/Kf matrices.
+5. Figure 3 membership vertices are not tabulated and require traceable digitization.
+6. The target article does not fully publish motor/pump coefficients, Kt, PWM-to-voltage mapping, or target-human cannula/suction coefficients.
+7. Table 4 pressure-statistic conventions and state-wise initial compartment volumes remain unresolved.
+8. Figures 5–7 require traceable digitization and uncertainty estimates.
+9. Source conflicts (including Qr amplitude and exercise reference-flow transcription) remain explicit.
 
 ## Scientific interpretation
 
-The generic estimator and FIS algorithms are now implemented and unit-tested, but they are not parameterized as the target paper's fitted estimator/controller. Synthetic test coefficients and membership vertices are not article parameters. The motor/pump equation functions are also not yet coupled to the cardiovascular ODE. Software test success is not scientific validation.
+The repository now contains the individual equation/algorithm building blocks and an explicit
+16-state coupling interface. It is not yet an integrated reproduction: the complete CVS kernel
+is not imported, physical parameters are not identified, and estimator/FIS settings are generic.
+Synthetic tests validate code mechanics only, not physiological accuracy or paper agreement.
 
 ## Next steps
 
-1. Import the complete V1.0.21 source snapshot and Notebook; verify checksums and re-run all 199 package checks from the repository.
-2. Map and simplify the baseline module/API structure without changing validated behaviour.
-3. Establish a consistent unit boundary for the coupled pump/cannula model.
-4. Couple the pump-flow state and motor dynamics to the CVS.
-5. Digitize Figure 3 membership functions with documented uncertainty and seek the estimator's missing identification data.
-6. Reproduce the three paper scenarios and compare waveforms and reported metrics.
-7. Deliver a self-contained Kaggle notebook and validation report.
+1. Import the complete V1.0.21 source snapshot and Notebook; verify checksums and re-run all 199 package checks.
+2. Connect the 16-state ODE to the real CVS kernel and add valve active-set handling.
+3. Re-run mass balance, solver stability, and the existing 60-second scenario diagnostics.
+4. Establish source-backed motor/pump/cannula parameters or a defensible identification protocol.
+5. Digitize Figure 3 membership vertices and recover estimator identification details where possible.
+6. Connect estimator, Fuzzy-PI, voltage actuation and CVS into the closed loop.
+7. Reproduce the three paper scenarios and deliver a self-contained Kaggle notebook.
 
 ## Completion standard
 
-Passing software tests or executing a notebook is not sufficient. Completion requires an integrated closed-loop model, three scenario runs, comparison against paper evidence, and an explicit account of limitations caused by unpublished source data.
+Passing software tests or executing a notebook is not sufficient. Completion requires an integrated
+closed-loop model, three scenario runs, comparison against paper evidence, and an explicit account
+of limitations caused by unpublished source data.
