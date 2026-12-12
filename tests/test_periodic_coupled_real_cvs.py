@@ -90,9 +90,8 @@ class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
             cannula_resistance_coefficient=0.02,
             cannula_inertance_mm_hg_s2_per_ml=10000.0,
             suction_resistance_mm_hg_s_per_ml=0.0,
-            # 2.0 L/min is the separately documented lower-bound alternative;
-            # the HF/Exercise reference proxy itself remains 2.5 L/min.
-            pump_flow_min_lpm=2.0,
+            # Keep the target paper's stated 2.5–6.0 L/min operating interval.
+            pump_flow_min_lpm=2.5,
             pump_flow_max_lpm=6.0,
         )
         result = solve_periodic_coupled_state(
@@ -109,7 +108,7 @@ class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
         self.assertEqual(result["state_dimension"], 16)
         self.assertEqual(result["status"], "CONVERGED", result["failure"])
         self.assertGreater(result["minimum_compartment_volume_ml"], 0.0)
-        self.assertGreater(result["pump_flow_lpm"], 2.45)
+        self.assertGreater(result["pump_flow_lpm"], 2.5 - 1e-7)
         self.assertLess(result["pump_flow_lpm"], 2.55)
         self.assertLess(abs(result["rotor_speed_rad_s"] - 200.0), 0.1)
         self.assertLess(abs(result["motor_current_a"] - 1.0), 0.01)
