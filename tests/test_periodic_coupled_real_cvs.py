@@ -65,6 +65,52 @@ class RealCVSCoupledPeriodicSmokeTests(unittest.TestCase):
         self.assertLess(abs(result["motor_current_a"] - 1.0), 0.01)
         self.assertLess(abs(result["mass_balance_error_ml"]), 1e-3)
 
+    def test_hf_exercise_full_16_state_orbit_with_explicit_synthetic_actuator(self):
+        root = Path(__file__).resolve().parents[1]
+        candidates = json.loads(
+            (root / "config/transition_initial_state_candidates_v1_0_21.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        candidate = candidates["scenarios"]["hf_exercise_pretransition_proxy"]
+        initial_state = pack_state(
+            candidate["compartment_volumes_ml"],
+            candidate["valve_flows_ml_s"],
+            candidate["prescribed_Qp_lpm_proxy"],
+            200.0,
+            1.0,
+        )
+        # Same synthetic test-only actuator profile as the HF/Rest smoke test.
+        parameters = CoupledParameters(
+            MotorElectricalParameters(0.01, 1.0, 0.01),
+            MotorMechanicalParameters(0.01, 0.0, 0.0, 0.001, 0.0),
+            PumpHeadParameters(60.0, -0.001, 0.001),
+            torque_constant_nm_per_a=0.2,
+            cannula_resistance_coefficient=0.0005,
+            cannula_inertance_mm_hg_s2_per_ml=10000.0,
+            suction_resistance_mm_hg_s_per_ml=0.0,
+            pump_flow_min_lpm=2.5,
+            pump_flow_max_lpm=6.0,
+        )
+        result = solve_periodic_coupled_state(
+            load_target_plant(),
+            parameters,
+            initial_state,
+            period_s=0.8,
+            terminal_voltage_v=3.0,
+            scenario_parameters=scenario_parameter_provider("hf_exercise"),
+            max_cycles=120,
+            max_step_s=0.005,
+        )
+        self.assertEqual(result["state_dimension"], 16)
+        self.assertEqual(result["status"], "CONVERGED", result["failure"])
+        self.assertGreater(result["minimum_compartment_volume_ml"], 0.0)
+        self.assertGreaterEqual(result["pump_flow_lpm"], 2.5 - 1e-7)
+        self.assertLess(result["pump_flow_lpm"], 2.55)
+        self.assertLess(abs(result["rotor_speed_rad_s"] - 200.0), 0.1)
+        self.assertLess(abs(result["motor_current_a"] - 1.0), 0.01)
+        self.assertLess(abs(result["mass_balance_error_ml"]), 1e-3)
+
 
 if __name__ == "__main__":
     unittest.main()
