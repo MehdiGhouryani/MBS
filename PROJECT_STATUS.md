@@ -17,6 +17,7 @@ Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
 Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
 V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
 Full 16-state coupled Poincare initializer and smoke-test report: reports/V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md.
+VentrAssist motor/pump parameter provenance audit: paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md.
 
 Fresh V1.0.21 re-execution audit: reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md. The original Core QA was re-run (199/199); all three Poincare reference candidates were freshly recomputed; all three Table 3/Table 4 prescribed-flow 60-second reference benchmarks returned SUCCESS. New HF/Rest and HF/Exercise CVS-only pre-transition Poincare candidates are stored at prescribed-flow proxies 4.5 and 2.5 L/min respectively (config/transition_initial_state_candidates_v1_0_21.json). A source review found and corrected the first HF/Exercise candidate, which had mistakenly used post-transition exercise Ees/Rsa values; the corrected state uses HF baseline Ees_lv=0.71, Ees_rv=0.53 and R_sa=1.11 and converged in 72 cycles. These remain CVS-only proxies, not full coupled-system states or the 60–70 s transition runs.
 
@@ -68,7 +69,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 - Ahmad Bakir et al. (2018): Te=3*ke*I, yielding related-device kt=0.02544 N*m/A.
 - MBS mechanical-speed convention: k_emf=0.01696 V*s/rad.
 - Lim et al. (2012): piecewise greyhound VentrAssist cannula resistance is implemented as an opt-in reference model.
-- Rotor inertia and target pump-load/head coefficients remain unknown. Related-device values are not target-2022 patient calibration.
+- Rotor inertia and target pump-load/head coefficients remain unknown. The 2018 related VentrAssist study reproduces the same model equations and reports 2100/3150 RPM operating points, but those are a different heart/controller context and cannot uniquely identify target a–g or J. See paper/VENTRASSIST_PARAMETER_PROVENANCE_AUDIT.md.
 
 ## What the recovered V1.0.21 Core actually established
 
