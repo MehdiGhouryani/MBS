@@ -9,6 +9,7 @@ Last updated: 2026-12-12
 - The original four-cell self-contained Notebook was freshly executed locally without an external dataset. Kaggle-hosted execution is not independently verified.
 - The original V1.0.21 Core ZIP was recovered from the self-contained Notebook, hash-verified (archive SHA-256 c6d9d2586953979e65c0af535e3442dd60b8b7c94995a2503c179e9b85b1ca0f), and re-extracted with all 90 manifest entries verified. The archive remains embedded in the Notebook and is not yet a separate GitHub release asset. The recovered Core contains no original MATLAB .m or Simulink .slx/.mdl source. See reports/MBS_V1_0_21_CORE_RECOVERY_AUDIT.md. The selected V1.0.15 CVS kernel is committed in compressed SHA-verified form under legacy/.
 - A maintained GitHub runner is committed at notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb. It pins code commit cf92cdd852c1231ed7dcac76c32e13c7070d0cea and includes the full 16-state HF pre-transition smoke-run cell using explicitly synthetic actuator fixtures. It runs evidence validation, tests, Core checks, open-loop/sampled-loop diagnostics and archives the coupled smoke JSON outputs. Kaggle Internet is needed for the initial clone.
+- The end-to-end Kaggle research notebook is committed at notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb (30+ cells; 15+ Python cells). It pins source commit e5529def7ef95af65eb409458bf616824fcc78d1 and orchestrates environment/source integrity, evidence checks, unit tests, Table 3 and Table 4 references, scenario schedules, initial-state provenance, V_total sensitivity, short open-loop and sampled closed-loop smoke tests, full 16-state periodic software smoke tests, plots and a ZIP results bundle. Kaggle execution itself is still pending; CI validates notebook structure and Python syntax.
 - The repository's modular implementation is the active reconstruction; it is not a byte-for-byte mirror of the original 90-file Core archive.
 
 Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
@@ -36,6 +37,8 @@ The HF/Exercise baseline is explicitly regression-tested to remain identical to 
 These are software, packaging and provenance checks; they do not establish physiological accuracy.
 
 ## Implemented
+
+- End-to-end Kaggle research notebook with pinned-source bootstrap, full software QA/smoke workflow, provenance-aware result tables, diagnostics, plots, and result-bundle export. It explicitly blocks a source-calibrated 60–70 s transition until the missing scientific inputs are recovered.
 
 - Selected original CVS kernel adapter and compressed V1.0.15 source.
 - Table 3 baseline factory creates isolated Healthy/HF plants with exact target Ees_lv, Ees_rv and R_sa values; V_total remains explicitly metadata-only (src/mbs/target_baselines.py).
