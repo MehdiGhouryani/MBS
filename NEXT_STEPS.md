@@ -28,6 +28,7 @@
 - [ ] Resolve the continuous/discrete Riccati mismatch in the predecessor thesis.
 - [ ] Wire the supported observer/Kalman structure into the sampled loop only after measurement and noise models are identified.
 - [ ] Recover the exact MATLAB FIS membership vertices and test sensitivity to digitization uncertainty.
+- [ ] Resolve whether Kp/Ki scale the FIS inputs, the FIS output, or a separate PI term; current input-scaling implementation is provisional.
 - [ ] Establish the PWM-to-terminal-voltage map, duty bounds and actuator saturation/anti-windup policy.
 
 ## Batch 3 — Paper scenarios and comparisons

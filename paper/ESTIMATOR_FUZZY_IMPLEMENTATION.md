@@ -160,3 +160,19 @@ live first-order RLS coefficient vectors directly into the thesis A/B/C form.
 It explicitly applies the sign mapping (a=-\theta_{1,y}) and
 (c=-\theta_{2,y}); non-first-order structures are rejected rather than
 silently mis-mapped.
+
+
+## Fuzzy-PI gain placement remains a source ambiguity
+
+The target paper gives the incremental PI expression
+Delta u_PWM = Kp*Delta err + Ki*err and says the fuzzification inputs are
+Delta err and err. It also describes the fuzzy system as adjusting the PI
+scaling factor. The current implementation interprets the gains as input
+scales and calls the FIS with (Ki*err, Kp*Delta err), then uses the FIS output
+as Delta PWM. This is a reasonable implementation hypothesis, but the text
+does not unambiguously establish whether Kp/Ki are applied before the FIS,
+inside the rule/output scaling, or as a separate incremental PI term.
+
+The reported gains Kp=0.66 and Ki=2.20 are source-backed. Their exact placement
+relative to the FIS is not. Keep the current placement labelled provisional
+until the original MATLAB FIS/controller or a higher-detail source resolves it.

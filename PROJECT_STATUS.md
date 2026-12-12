@@ -26,6 +26,9 @@ These are software and packaging checks, not physiological validation.
 
 ## Implemented in the repository
 
+Fuzzy-PI gain placement remains provisional: the code currently applies Ki to error and Kp to delta-error before fuzzification. The 2022 text gives Kp=0.66, Ki=2.20 and an incremental PI equation, but does not unambiguously state whether those gains scale FIS inputs or the FIS output. The original MATLAB FIS/controller is still needed for exact replication.
+
+
 The sampled loop now supports an optional PWM saturation callback with controller-state back-calculation. The estimator receives the applied PWM, not the unsaturated request, and both requested/applied commands are logged. No target PWM bounds are assumed; callers must supply a source-grounded saturation rule.
 
 
