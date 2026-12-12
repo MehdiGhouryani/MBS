@@ -136,5 +136,56 @@ class SampledClosedLoopTests(unittest.TestCase):
         self.assertTrue(result.success, result.message)
 
 
+    def test_failure_preserves_last_valid_event_state_and_volume_ledger(self):
+        class ClosingThenFailingPlant(FakeCVSPlant):
+            def pressure_state(self, volumes_ml, t_s, scenario_parameters=None):
+                return {
+                    "P_lv": float(t_s), "P_ao": 0.0, "P_la": 0.0,
+                    "P_ra": 0.0, "P_rv": 0.0, "P_pa": 0.0,
+                }
+
+            def volume_rhs(self, pressures, valve_flows_ml_s, pump_flow_ml_s, scenario_parameters=None):
+                out = {key: 0.0 for key in STORAGE_NODES}
+                if pressures["P_lv"] > 0.02:
+                    out["P_lv"] = -100000.0
+                else:
+                    out["P_lv"] = -pump_flow_ml_s
+                    out["P_ao"] = pump_flow_ml_s
+                return out
+
+            def valve_flow_rhs(self, valve_id, p_upstream, p_downstream, q_ml_s):
+                return -1.0 if valve_id == "LA_TO_LV" and q_ml_s > 0.0 else 0.0
+
+        config = Path(__file__).resolve().parents[1] / "config/figure3_membership_visual_approximation.json"
+        fis, _ = load_fis_vertex_config(config)
+        controller = FuzzyPIController(
+            fis, kp=0.66, ki=2.20, initial_pwm_command=0.4,
+            initial_error_lpm=0.0, clip_fis_inputs=True,
+        )
+        y0 = state0()
+        y0[10] = 0.01  # close a one-way valve before the deliberate domain failure
+        result = simulate_sampled_closed_loop(
+            plant=ClosingThenFailingPlant(),
+            physical_parameters=params(),
+            initial_state=y0,
+            estimator=make_estimator(),
+            controller=controller,
+            reference_flow=lambda _t: 4.0,
+            pwm_to_terminal_voltage=lambda _pwm: 1.0,
+            t_span=(0.0, 0.1),
+            sample_period_s=0.1,
+            total_volume_rate_ml_s=-3.0,
+        )
+        self.assertFalse(result.success)
+        self.assertGreater(result.final_time_s, 0.0)
+        self.assertLess(result.final_time_s, 0.02)
+        self.assertAlmostEqual(
+            result.external_reservoir_transfer_ml,
+            3.0 * result.final_time_s,
+            places=5,
+        )
+        self.assertAlmostEqual(result.extended_mass_balance_error_ml, 0.0, places=4)
+
+
 if __name__ == "__main__":
     unittest.main()
