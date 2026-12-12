@@ -43,6 +43,7 @@ def solve_periodic_coupled_state(
     atol: float = 1e-9,
     max_step_s: float = 0.005,
     start_time_s: float = 0.0,
+    expected_total_volume_ml: float | None = None,
 ) -> dict:
     """Iterate the complete 16-state, phase-locked one-cycle return map.
 
@@ -60,6 +61,18 @@ def solve_periodic_coupled_state(
     if not np.all(np.isfinite(y)):
         raise ValueError("initial_state must be finite")
     _unpack_state(y)
+    if np.any(y[10:13] < -1e-10):
+        raise ValueError("initial valve flows must be non-negative")
+    initial_total_volume_ml = float(np.sum(y[:10]))
+    if expected_total_volume_ml is not None:
+        expected_total_volume_ml = float(expected_total_volume_ml)
+        if not math.isfinite(expected_total_volume_ml) or expected_total_volume_ml <= 0:
+            raise ValueError("expected_total_volume_ml must be finite and positive")
+        if abs(initial_total_volume_ml - expected_total_volume_ml) > float(mass_balance_tolerance_ml):
+            raise ValueError(
+                f"initial total volume {initial_total_volume_ml:.9g} mL does not match "
+                f"expected {expected_total_volume_ml:.9g} mL"
+            )
     if not math.isfinite(float(period_s)) or period_s <= 0:
         raise ValueError("period_s must be finite and positive")
     if not math.isfinite(float(start_time_s)):
@@ -127,7 +140,8 @@ def solve_periodic_coupled_state(
         minimum_pump_flow = float(np.min(trajectory[13]))
         maximum_pump_flow = float(np.max(trajectory[13]))
         minimum_rotor_speed = float(np.min(trajectory[14]))
-        mass_drift = float(np.sum(y_next[:10]) - np.sum(y[:10]))
+        cycle_mass_drift = float(np.sum(y_next[:10]) - np.sum(y[:10]))
+        cumulative_mass_drift = float(np.sum(y_next[:10]) - initial_total_volume_ml)
         if minimum_volume <= 0.0:
             status = "ABORTED_NONPOSITIVE_VOLUME"
             failure = {"cycle": cycle, "minimum_volume_ml": minimum_volume}
@@ -144,9 +158,14 @@ def solve_periodic_coupled_state(
                 "maximum_pump_flow_lpm": maximum_pump_flow,
             }
             break
-        if abs(mass_drift) > tolerances["mass_balance"]:
+        if (abs(cycle_mass_drift) > tolerances["mass_balance"]
+                or abs(cumulative_mass_drift) > tolerances["mass_balance"]):
             status = "ABORTED_MASS_BALANCE"
-            failure = {"cycle": cycle, "mass_drift_ml": mass_drift}
+            failure = {
+                "cycle": cycle,
+                "cycle_mass_drift_ml": cycle_mass_drift,
+                "cumulative_mass_drift_ml": cumulative_mass_drift,
+            }
             break
 
         delta = y_next - y
@@ -156,7 +175,8 @@ def solve_periodic_coupled_state(
             "pump_flow_delta_lpm": float(abs(delta[13])),
             "rotor_speed_delta_rad_s": float(abs(delta[14])),
             "motor_current_delta_a": float(abs(delta[15])),
-            "mass_drift_ml": mass_drift,
+            "cycle_mass_drift_ml": cycle_mass_drift,
+            "cumulative_mass_drift_ml": cumulative_mass_drift,
             "minimum_volume_ml": minimum_volume,
             "minimum_pump_flow_lpm": minimum_pump_flow,
             "maximum_pump_flow_lpm": maximum_pump_flow,
@@ -186,6 +206,9 @@ def solve_periodic_coupled_state(
         "failure": failure,
         "cycles": len(history),
         "period_s": float(period_s),
+        "initial_total_volume_ml": initial_total_volume_ml,
+        "expected_total_volume_ml": expected_total_volume_ml,
+        "final_total_volume_ml": float(np.sum(y[:10])),
         "state_dimension": STATE_SIZE,
         "state_order": list(STORAGE_NODES) + list(VALVE_IDS) + [
             "pump_flow_lpm", "rotor_speed_rad_s", "motor_current_a"
@@ -209,7 +232,7 @@ def solve_periodic_coupled_state(
             last_residual["minimum_volume_ml"] if last_residual else None
         ),
         "mass_balance_error_ml": (
-            last_residual["mass_drift_ml"] if last_residual else None
+            last_residual["cumulative_mass_drift_ml"] if last_residual else None
         ),
         "history": history,
         "limitations": [
