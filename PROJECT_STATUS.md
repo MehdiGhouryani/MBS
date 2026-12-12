@@ -24,7 +24,7 @@ Last updated: 2026-12-12
 - Source-backed Healthy / Constant-Speed / HF-Rest / HF-Exercise schedules and sinusoidal Qr reference.
 - External total-volume source/sink schedule with explicit proportional compartment allocation assumption.
 - Sampled-data loop joining estimator, controller, voltage map, scenario schedules and coupled ODE.
-- 30 local tests pass. GitHub Actions checks evidence validation and unit tests.
+- 39 local tests pass. GitHub Actions checks evidence validation and unit tests.
 
 ## Verified integration evidence
 

@@ -9,7 +9,7 @@ from .legacy_plant import load_target_plant_module
 
 def _scenario_key(scenario: str) -> str:
     key = scenario.strip().lower()
-    return {"hf_rest": "rest", "hf_exercise": "exercise"}.get(key, key)
+    return {"healthy": "constant_speed", "normal": "constant_speed", "hf_rest": "rest", "hf_exercise": "exercise"}.get(key, key)
 
 
 def scenario_protocol(t_s: float, scenario: str) -> dict[str, float | bool]:
@@ -42,19 +42,16 @@ def reference_flow_lpm(
     Exercise methods protocol is 2.5 -> 3.0 L/min. The results paragraph
     appears to say 3.0 -> 3.0; select 'results_text' to preserve that alternative.
     """
-    key = scenario.strip().lower()
-    if key in {"healthy", "normal"}:
-        mean, amplitude, period = 4.5, 4.0, 0.8
-    else:
-        protocol = scenario_protocol(t_s, key)
-        if not bool(protocol["control_enabled"]):
-            return None
-        mean = float(protocol["reference_mean_lpm"])
-        amplitude = float(protocol["reference_amplitude_lpm"])
-        period = float(protocol["period_s"])
-        if key in {"exercise", "hf_exercise", "transition_to_exercise"}:
-            if exercise_interpretation == "results_text":
-                mean = 3.0
-            elif exercise_interpretation != "methods":
-                raise ValueError("exercise_interpretation must be 'methods' or 'results_text'")
+    key = _scenario_key(scenario)
+    protocol = scenario_protocol(t_s, key)
+    if not bool(protocol["control_enabled"]):
+        return None
+    mean = float(protocol["reference_mean_lpm"])
+    amplitude = float(protocol["reference_amplitude_lpm"])
+    period = float(protocol["period_s"])
+    if key in {"exercise", "transition_to_exercise"}:
+        if exercise_interpretation == "results_text":
+            mean = 3.0
+        elif exercise_interpretation != "methods":
+            raise ValueError("exercise_interpretation must be 'methods' or 'results_text'")
     return mean + amplitude * math.sin(2.0 * math.pi * float(t_s) / period)

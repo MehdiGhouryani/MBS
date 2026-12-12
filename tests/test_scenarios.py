@@ -34,8 +34,11 @@ class TargetScenarioScheduleTests(unittest.TestCase):
         results_qr = reference_flow_lpm(65.0, "exercise", "results_text")
         self.assertNotAlmostEqual(methods_qr, results_qr)
 
-    def test_healthy_reference_uses_published_baseline_mean_and_period(self):
-        self.assertAlmostEqual(reference_flow_lpm(0.0, "healthy"), 4.5)
+    def test_healthy_alias_is_constant_speed_and_disables_controller(self):
+        protocol = scenario_protocol(65.0, "healthy")
+        self.assertFalse(protocol["control_enabled"])
+        self.assertIsNone(reference_flow_lpm(65.0, "healthy"))
+        self.assertAlmostEqual(scenario_total_volume_rate_ml_s(65.0, "healthy"), -30.0)
 
     def test_hf_scenario_aliases_are_supported(self):
         self.assertAlmostEqual(scenario_protocol(65.0, "hf_rest")["reference_mean_lpm"], 3.25)
