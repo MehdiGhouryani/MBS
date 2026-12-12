@@ -15,6 +15,7 @@ Artifact hashes and exact source-file status: artifacts/V1_0_21_ARTIFACT_MANIFES
 Full source and transition audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md.
 Legacy Core scientific audit: reports/LEGACY_CORE_SCIENTIFIC_AUDIT.md.
 Initial-state and total-volume source audit: paper/INITIAL_STATE_AND_TOTAL_VOLUME_AUDIT.md.
+V1.0.15 runtime V_total and scenario-baseline audit: reports/V1_0_15_RUNTIME_PARAMETER_AUDIT.md.
 
 ## Latest validated code and CI
 
@@ -77,6 +78,7 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 ## Current transition and loop diagnostics
 
 - A full synthetic HF/Rest transition with the selected CVS kernel reaches a right-atrial domain failure at approximately 69.5683 s. The solver now returns structured failure time/state and a partial trajectory.
+- The stored Healthy 5300 mL and HF/Rest 2.0 L/min candidates are not certified pre-transition states. The target protocols require HF-baseline states: Constant Speed at 5800 mL, HF/Rest at 5800 mL with initial reference mean 4.5 L/min, and HF/Exercise at 5800 mL with initial reference mean 2.5 L/min. No HF/Exercise candidate is stored.
 - The synthetic HF/Exercise run completes but reaches the pump upper-flow bound and does not reproduce the reported rotor speed.
 - A 0.1-second sampled closed-loop smoke test with the real CVS kernel passes using explicitly synthetic ARX, motor/pump, 0–1 PWM and 12 V mapping fixtures. This verifies software connectivity only; it is not a paper result.
 
@@ -89,10 +91,10 @@ A related 2019 Bakouri study uses a different PI-current/4SID estimator and full
 5. Kalman Q/R/Kf and the continuous/discrete Riccati formulation mismatch.
 6. Exact FIS membership vertices and Kp/Ki placement relative to fuzzification.
 7. Target Qr signal semantics, clipping, phase precision and minimum-flow inconsistencies.
-8. Source-grounded implementation of the time-varying total-blood-volume reduction, including the Vtotal/unstressed-volume mapping and a mass-consistent parameter transition.
+8. Source-grounded runtime implementation of the time-varying total-blood-volume reduction, including the Vtotal/unstressed-volume mapping and a mass-consistent parameter transition.
 9. Quantitative Figure 6/7 waveform extraction with uncertainty and a defined Table 4 statistic convention.
 10. Identify or justify target-human suction threshold and dynamic suction coefficients before enabling the related-source 17-state extension in target-paper comparisons.
 
 ## Completion standard
 
-A passing CI run or executable Notebook is not sufficient. Completion requires valid periodic initial states, source-grounded pump/motor/controller parameters, integrated Healthy/HF-Rest/HF-Exercise runs, and quantitative comparison with the paper's traces and tables. Unpublished parameters and source conflicts must remain explicit rather than silently tuned.
+A passing CI run or executable Notebook is not sufficient. Completion requires valid HF-baseline periodic initial states, source-grounded pump/motor/controller parameters, integrated Constant Speed/HF-Rest/HF-Exercise runs (plus a separate Healthy reference comparison where required), and quantitative comparison with the paper's traces and tables. Unpublished parameters and source conflicts must remain explicit rather than silently tuned.
