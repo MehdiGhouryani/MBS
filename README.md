@@ -1,51 +1,42 @@
 # MBS — Model-Based Simulation of a Rotary Blood Pump
 
-هدف این مخزن بازسازی **ساده، مرتب و سریع، اما از نظر علمی قابل دفاع** مقالهٔ:
+Research reconstruction of:
 
 > Bakouri et al. (2022), *In Silico Evaluation of a Physiological Controller for a Rotary Blood Pump Based on a Sensorless Estimator*, Applied Sciences 12(22), 11537.  
 > DOI: https://doi.org/10.3390/app122211537
 
-## هدف بازسازی
+## Repository scope
 
-بازسازی زنجیرهٔ کامل مقاله، نه صرفاً اجرای مدل گردش خون یا تولید تست‌های نرم‌افزاری:
+This repository contains a modular reconstruction of the CVS–pump model, estimator architecture, Fuzzy-PI controller, scenario schedules, integration harnesses and scientific evidence notes.
 
-1. مدل قلبی‌عروقی (CVS)
-2. مدل دینامیکی موتور و پمپ
-3. تخمین‌گر sensorless جریان (ARX / state estimator / Kalman)
-4. کنترل‌کنندهٔ Fuzzy-PI
-5. اتصال حلقه‌بسته و سناریوهای Healthy، HF/Rest و HF/Exercise
-6. مقایسهٔ کمی و کیفی با شکل‌ها و جدول‌های مقاله
+The V1.0.21 portable Core and its self-contained Notebook were recovered from an earlier project conversation and independently revalidated locally:
+- 90 Core source files.
+- 199/199 package QA checks pass.
+- 10/10 portable-manifest payloads verify by SHA-256.
+- The original four-cell Notebook executes locally without an external dataset.
 
-## وضعیت واقعی مخزن
+The full Core ZIP and Notebook are not yet committed to this repository. The repository currently includes the selected V1.0.15 CVS kernel from that package, stored in compressed SHA-verified form under legacy/. See artifacts/V1_0_21_ARTIFACT_MANIFEST.json.
 
-این مخزن پیاده‌سازی ماژولارِ بخشی از مسیر بازسازی را در خود دارد؛ اما هنوز معادل Core کامل V1.0.21 نیست.
+## Current scientific status
 
-- از بستهٔ قابل‌انتقال V1.0.21، یک کرنل CVS با نام اصلی `MBS_TARGET_PLANT_V1_0_15.py` انتخاب و به‌صورت فشرده و SHA-256-verified در `legacy/` نگهداری شده است.
-- بنابراین کرنل واقعیِ آرشیوشده نسخهٔ **1.0.15** است که در بستهٔ V1.0.21 وجود داشته؛ نباید آن را کرنل V1.0.21 معرفی کرد.
-- مدل 16 حالتهٔ CVS–موتور–پمپ، estimator، Fuzzy-PI و runner حلقه‌بسته در این مخزن توسعه یافته‌اند؛ ولی پارامترهای موتور/پمپ، ضرایب estimator و نگاشت PWM به ولتاژ هنوز برای بازتولید علمی شناسایی نشده‌اند.
-- گزارش‌های V1.0.21 ثبت می‌کنند که بستهٔ اصلی و Notebook مستقل قبلاً در محیط محلی اجرا شده‌اند؛ خود ZIP کامل و Notebook هنوز در این مخزن commit نشده‌اند و اجرای Kaggle نیز تأیید مستقل نشده است.
-- آخرین وضعیت آزمون‌ها و شکاف‌های علمی در [PROJECT_STATUS.md](PROJECT_STATUS.md) و برنامهٔ ادامه در [NEXT_STEPS.md](NEXT_STEPS.md) ثبت می‌شود.
+The software architecture is substantially implemented, but full paper reproduction is not complete. Target motor/pump parameters, ARX coefficients, Kalman noise/gain data, PWM voltage mapping and validated transition initial states remain unavailable or unresolved. The synthetic HF/Rest and HF/Exercise diagnostics are documented as engineering smoke tests, not scientific validation.
 
-## اصول توسعه
+See:
+- Project status: PROJECT_STATUS.md
+- Next steps: NEXT_STEPS.md
+- Full-source re-execution and transition audit: reports/FULL_SOURCE_REEXECUTION_AND_TRANSITION_AUDIT.md
 
-- کد ماژولار، ساده و قابل فهم؛ بدون پیچیدگی غیرضروری.
-- حفظ منشأ هر پارامتر و هر داده؛ هیچ عدد یا رابطهٔ مفقودی بدون مدرک حدس زده نمی‌شود.
-- تست نرم‌افزاری از اعتبار فیزیولوژیک و تطابق مقاله جدا گزارش می‌شود.
-- هر تغییر باید اجرا، تست و مستند شود.
-- Notebook نهایی باید مستقل و قابل اجرا در Kaggle باشد.
-- توسعه طبق تصمیم پروژه فقط روی شاخهٔ `main` انجام می‌شود.
+## Install and test
 
-## نصب و اجرای آزمون‌ها
+    python -m pip install -r requirements.txt
+    python tools/validate_evidence.py
+    PYTHONPATH=src python -m unittest discover -s tests -v
 
-```bash
-python -m pip install -r requirements.txt
-python tools/validate_evidence.py
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
+GitHub Actions checks evidence validation and the repository unit tests. These checks do not substitute for physiological validation.
 
-این دستورات آزمون‌های فعلی مخزن را اجرا می‌کنند. آن‌ها جایگزین runner کامل QA بستهٔ V1.0.21 نیستند؛ آن runner تا زمان انتقال Core کامل در مخزن موجود نیست.
+## Development rules
 
-## مقاله
-
-- [متن کامل مقاله](https://www.mdpi.com/2076-3417/12/22/11537)
-- [DOI](https://doi.org/10.3390/app122211537)
+- Work on main as specified by the project.
+- Keep source-derived values separate from engineering assumptions.
+- Never invent unpublished parameters.
+- Report software tests and scientific validation separately.

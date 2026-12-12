@@ -1,61 +1,40 @@
 # Next steps
 
-## Batch 0 — Baseline and repository
-- [x] Verify V1.0.21 portable manifest (10/10)
-- [x] Re-run package QA (199/199)
-- [x] Execute the original self-contained V1.0.21 Notebook locally end-to-end
-- [x] Import the selected V1.0.15 CVS kernel carried in the supplied V1.0.21 snapshot (compressed, SHA-verified)
-- [ ] Import the remaining V1.0.21 source files and self-contained Notebook into MBS
-- [ ] Confirm the Notebook in a Kaggle runtime
+## Batch 0 — Source and repository integrity
+- [x] Recover the V1.0.21 portable artifact from the earlier project workspace.
+- [x] Verify all 10 portable-manifest payloads by SHA-256.
+- [x] Re-run the complete 90-file Core package QA (199/199).
+- [x] Freshly execute the original self-contained Notebook locally.
+- [ ] Migrate the full Core source and Notebook into this GitHub repository in a traceable, size-conscious layout.
+- [ ] Confirm the Notebook in a real Kaggle runtime; local execution is not Kaggle confirmation.
 
-## Batch 1 — Model and control foundations
-- [x] Motor, mechanical-load and pump-head equations
-- [x] ARX/RLS, two-stage estimator interface and fixed-gain observer
-- [x] Mamdani FIS and target Table 2 rule matrix
-- [x] Provisional visual digitization of Figure 3
-- [x] Figure 2 Fuzzy-PI gain scaling and PWM accumulation
-- [x] 16-state CVS–motor–pump ODE interface
-- [x] Event-based one-way valve closure
-- [x] Enforce 2.5–6 L/min pump-flow operating limits
-- [x] Sampled-data closed-loop runner
-- [x] Smoke-test coupling and sampled loop against the archived V1.0.15 CVS kernel
-- [x] Port source-backed scenario schedules and total-volume ramp functions
-- [x] Add proportional external volume source/sink input to coupled ODE
+## Batch 1 — Coupled integration and numerical diagnostics
+- [x] Implement the 16-state CVS–motor–pump interface.
+- [x] Add valve and pump-flow active-set handling.
+- [x] Add scenario and total-volume schedules.
+- [x] Add structured failure diagnostics and configurable maximum solver step.
+- [x] Reproduce and regression-test the synthetic HF/Rest right-atrial domain failure.
+- [ ] Obtain a valid pre-transition periodic initial state for each paper scenario.
+- [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology.
+- [ ] Test solver convergence and state positivity under identified parameter sets.
 
-## Batch 2 — Scientific parameterization
-- [x] Recover related 2010 VentrAssist cannula/suction equations and pig parameter values as an opt-in reference profile
-- [x] Implement the 2008 VentrAssist steady-flow dimensionless estimator fits as a separate benchmark
-- [ ] Verify impeller geometry and Table II conversion constants before converting the 2008 estimator to L/min and mmHg
-- [ ] Identify target 2022 motor, pump, torque, cannula and suction coefficients; synthetic 10-second HF/Rest run currently collapses P_ra
-- [ ] Resolve literal Qr amplitude 4 L/min versus the resulting infeasible reference envelope and Figure 6/7 waveform evidence
-- [ ] Resolve the methods 2.5 L/min minimum versus HF/Rest result 2.0 L/min conflict
-- [x] Recover two-stage ARX order 1/1, delay 1, 10-second averaging and A/B/C mapping from the 2014 thesis
-- [x] Map the live two-stage RLS coefficient vectors into time-varying A/B/C matrices without sign ambiguity
-- [x] Add explicit non-overlapping block averaging for the source's 10-second identification windows
-- [ ] Verify whether 10-second averaging applies to online estimator inference or only offline identification
-- [ ] Recover numeric time-varying ARX coefficients and forgetting factor from original animal data; then resolve the thesis's continuous/discrete Riccati equation mismatch before target Kf synthesis
-- [x] Refine Figure 3 central Z membership widths and record conservative raster digitization uncertainty
-- [ ] Sensitivity-test controller response against Figure 3 vertex uncertainty and original MATLAB FIS export if recovered
-- [ ] Digitize Figure 4 phase alignment and identify the cardiac period used in the target simulations
-- [x] Add reusable pixel-axis calibration and uncertainty propagation for figure digitization
-- [ ] Obtain higher-resolution Figure 6/7 artwork/PDF; then digitize each panel independently with uncertainty
-- [ ] Validate reconstructed Fuzzy-PI/PWM traces against Figures 6–7 and quantify waveform error
-- [ ] Establish PWM-to-terminal-voltage mapping and actuator saturation
-- [ ] Validate estimator against pump-flow truth in offline training only, then sensorless inference
+## Batch 2 — Estimator and controller
+- [x] Implement the two-stage ARX/RLS architecture and state-space coefficient mapping.
+- [x] Implement standalone fixed-gain and discrete Kalman utilities.
+- [ ] Recover the actual ARX coefficients, forgetting factor, sample interval and measurement definition.
+- [ ] Resolve the continuous/discrete Riccati mismatch in the predecessor thesis.
+- [ ] Wire the supported observer/Kalman structure into the sampled loop only after measurement and noise models are identified.
+- [ ] Recover the exact MATLAB FIS membership vertices and test sensitivity to digitization uncertainty.
+- [ ] Establish the PWM-to-terminal-voltage map and actuator saturation.
 
-## Batch 3 — Paper scenario reconstruction
-- [ ] Implement the exact Healthy / HF-Rest / HF-Exercise schedules
-- [ ] Run constant-speed, HF/Rest and HF/Exercise with the integrated loop
-- [ ] Compare pressure, flow, speed, stroke volume and PV loops
-- [ ] Reconcile source conflicts without silently changing the paper protocol
+## Batch 3 — Paper scenarios and comparisons
+- [ ] Reproduce Healthy/constant-speed, HF/Rest and HF/Exercise transitions from valid initial states.
+- [ ] Resolve the paper's 2.5 vs 2.0 L/min lower-flow conflict and the exercise reference-flow text inconsistency.
+- [ ] Digitize Figures 5–7 with traceable source images and uncertainty.
+- [ ] Compare pressure, flow, rotor speed, stroke volume and LV pressure-volume loops quantitatively.
+- [ ] Report estimator MAE, regression slope and R² using the paper's stated definitions.
 
-## Batch 4 — Final deliverable
-- [ ] Produce paper-comparison figures and quantitative metrics
-- [ ] Build self-contained Kaggle notebook
-- [ ] Run end-to-end validation
-- [ ] Deliver notebook, source package and validation report
-
-
-## External artifact dependency
-
-- [ ] Import and independently validate the complete V1.0.21 Core ZIP, its SHA-256 manifest, and the self-contained Kaggle notebook when those original artifacts are available. The current repository contains only the selected V1.0.15 CVS kernel from that bundle; no full ZIP or notebook is currently attached or committed.
+## Batch 4 — Final delivery
+- [ ] Produce the integrated source package and reproducible Kaggle Notebook.
+- [ ] Run end-to-end validation and archive logs, metrics and plots.
+- [ ] Deliver the final Notebook and a concise scientific validation report.

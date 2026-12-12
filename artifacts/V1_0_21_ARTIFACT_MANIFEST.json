@@ -1,0 +1,35 @@
+{
+  "portable_snapshot": {
+    "version": "1.0.21",
+    "size_bytes": 452188,
+    "sha256": "30b09dd2295fd74c5904729445b62fca7836f75866435a4f8f7c79185dc42d34",
+    "manifest_payloads_verified": "10/10"
+  },
+  "core_archive": {
+    "size_bytes": 232892,
+    "sha256": "c6d9d2586953979e65c0af535e3442dd60b8b7c94995a2503c179e9b85b1ca0f",
+    "source_files": 90,
+    "package_qa": "199/199 PASS"
+  },
+  "self_contained_notebook": {
+    "size_bytes": 319359,
+    "sha256": "99559e7ba1b394e62890a4cf24d9b920ba8418048a4821770bd0214661ac1142",
+    "cells": 4,
+    "fresh_local_execution": "PASS"
+  },
+  "fresh_executed_notebook": {
+    "size_bytes": 323695,
+    "sha256": "b2641a8863f4ca9cf8723344f1433887c37f206dba9eeababf8c25c211840488",
+    "execution": "PASS"
+  },
+  "kaggle_results_archive": {
+    "size_bytes": 45425,
+    "sha256": "ce72ae52f56e9a754438c2eb9671ba4761cc587e0a1e473ce9b42e286f7f2da6",
+    "contents": "QA/evidence/manifest reports only; not a Kaggle-hosted execution receipt"
+  },
+  "repository_import_status": {
+    "full_core_archive_committed": false,
+    "self_contained_notebook_committed": false,
+    "selected_v1_0_15_cvs_kernel_committed": true
+  }
+}

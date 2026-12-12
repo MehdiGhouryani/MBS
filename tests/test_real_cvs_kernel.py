@@ -86,6 +86,26 @@ class RealCVSKernelTests(unittest.TestCase):
         self.assertGreaterEqual(float(np.min(result.y[13])), 2.0 - 1e-8)
         self.assertLessEqual(float(np.max(result.y[13])), 6.0 + 1e-8)
 
+    def test_full_hf_rest_transition_returns_structured_domain_failure(self):
+        plant = load_target_plant()
+        y0 = make_state("hf_rest", 2100.0, 2.0)
+        result = integrate_coupled(
+            plant, physical_parameters(2.0), y0,
+            (60.0, 70.0), terminal_voltage_v=4.0,
+            scenario_parameters=scenario_parameter_provider("hf_rest"),
+            total_volume_rate_ml_s=total_volume_rate_provider("hf_rest"),
+            method="Radau", rtol=1e-6, atol=1e-8, max_step_s=0.005,
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(result.failure_type, "CoupledModelError")
+        self.assertIn("non-physical state", result.message)
+        self.assertIsNotNone(result.failure_time_s)
+        self.assertGreater(result.failure_time_s, 69.0)
+        self.assertLess(result.failure_time_s, 70.0)
+        self.assertIsNotNone(result.failure_state)
+        self.assertLess(float(result.failure_state[5]), 0.0)  # P_ra crosses zero
+        self.assertGreater(result.last_valid_time_s, 69.0)
+
     def test_hf_rest_can_use_reported_2_lpm_lower_bound(self):
         plant = load_target_plant()
         y0 = make_state("hf_rest", 2100.0, 2.0)

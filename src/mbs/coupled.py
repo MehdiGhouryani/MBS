@@ -259,6 +259,7 @@ def integrate_coupled(
     method: str = "RK45",
     rtol: float = 1e-6,
     atol: float = 1e-8,
+    max_step_s: float | None = None,
 ):
     """Integrate with one-way valve and pump-flow active-set events.
 
@@ -274,6 +275,8 @@ def integrate_coupled(
         raise CoupledModelError("t_span must be finite and increasing")
     if rtol <= 0.0 or atol <= 0.0:
         raise CoupledModelError("solver tolerances must be positive")
+    if max_step_s is not None and (not np.isfinite(max_step_s) or max_step_s <= 0.0):
+        raise CoupledModelError("max_step_s must be finite and positive when supplied")
     if not parameters.pump_flow_min_lpm <= y0[13] <= parameters.pump_flow_max_lpm:
         raise CoupledModelError("initial pump flow must lie within the configured operating limits")
 
@@ -285,16 +288,43 @@ def integrate_coupled(
     success = True
     message = "coupled integration completed"
     event_log = []
+    failure_probe = {}
 
     while t < tf - 1e-12:
-        sol = solve_ivp(
-            lambda tau, state: coupled_rhs(
-                tau, state, plant, parameters, terminal_voltage_v, scenario_parameters, total_volume_rate_ml_s
-            ),
-            (t, tf), y, method=method,
-            events=[spec[1] for spec in event_specs],
-            dense_output=True, rtol=rtol, atol=atol,
-        )
+        def guarded_rhs(tau, state):
+            try:
+                return coupled_rhs(
+                    tau, state, plant, parameters, terminal_voltage_v,
+                    scenario_parameters, total_volume_rate_ml_s,
+                )
+            except Exception as exc:
+                failure_probe.clear()
+                failure_probe.update({
+                    "time_s": float(tau),
+                    "state": np.asarray(state, dtype=float).copy(),
+                    "type": type(exc).__name__,
+                    "message": str(exc),
+                })
+                raise
+
+        try:
+            sol = solve_ivp(
+                guarded_rhs,
+                (t, tf), y, method=method,
+                events=[spec[1] for spec in event_specs],
+                dense_output=True, rtol=rtol, atol=atol,
+                max_step=float(max_step_s) if max_step_s is not None else np.inf,
+            )
+        except Exception as exc:
+            success = False
+            if failure_probe:
+                message = (
+                    f"RHS failure at t={failure_probe['time_s']:.9g}s: "
+                    f"{failure_probe['type']}: {failure_probe['message']}"
+                )
+            else:
+                message = f"solver exception near t={t:.9g}s: {type(exc).__name__}: {exc}"
+            break
         nfev += int(sol.nfev)
         if not sol.success:
             success = False
@@ -323,14 +353,18 @@ def integrate_coupled(
         if np.any(~np.isfinite(requested)) or np.any(requested < t0) or np.any(requested > tf):
             raise CoupledModelError("t_eval values must be finite and within t_span")
         values = []
+        valid_times = []
         for sample_t in requested:
             candidates = [seg for seg in segments if seg[0] - 1e-10 <= sample_t <= seg[1] + 1e-10]
             if not candidates:
-                raise CoupledModelError(f"no integration segment covers t_eval={sample_t}")
+                if success:
+                    raise CoupledModelError(f"no integration segment covers t_eval={sample_t}")
+                continue
             chosen = max(candidates, key=lambda seg: seg[0])
             values.append(chosen[2].sol(float(sample_t)))
+            valid_times.append(float(sample_t))
         out_y = np.asarray(values, dtype=float).T if values else np.empty((STATE_SIZE, 0))
-        out_t = requested
+        out_t = np.asarray(valid_times, dtype=float)
     else:
         out_t_values, out_y_values = [], []
         for seg_index, (seg_start, seg_end, sol) in enumerate(segments):
@@ -346,7 +380,14 @@ def integrate_coupled(
         out_t = np.asarray(out_t_values, dtype=float)
         out_y = np.asarray(out_y_values, dtype=float).T if out_y_values else np.empty((STATE_SIZE, 0))
 
+    failure_state = failure_probe.get("state")
+    failure_time_s = failure_probe.get("time_s")
     return SimpleNamespace(
         t=out_t, y=out_y, success=success, message=message,
         nfev=nfev, events=event_log, status=0 if success else -1,
+        failure_time_s=failure_time_s,
+        failure_state=failure_state,
+        failure_type=failure_probe.get("type"),
+        failure_detail=failure_probe.get("message"),
+        last_valid_time_s=float(out_t[-1]) if out_t.size else t0,
     )
