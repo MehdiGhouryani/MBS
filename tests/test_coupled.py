@@ -172,5 +172,34 @@ class CoupledSystemTests(unittest.TestCase):
             CoupledParameters()  # type: ignore[call-arg]
 
 
+    def test_integrator_tracks_removed_volume_in_signed_external_ledger(self):
+        result = integrate_coupled(
+            FakeCVSPlant(), synthetic_parameters(), initial_state(),
+            (0.0, 2.0), terminal_voltage_v=0.0,
+            total_volume_rate_ml_s=-3.0,
+            t_eval=np.asarray([0.0, 1.0, 2.0]),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertEqual(result.y.shape, (16, 3))
+        self.assertAlmostEqual(result.initial_total_volume_ml, 10000.0, places=8)
+        self.assertAlmostEqual(result.final_total_volume_ml, 9994.0, places=7)
+        self.assertAlmostEqual(result.external_reservoir_transfer_final_ml, 6.0, places=7)
+        self.assertAlmostEqual(result.extended_mass_balance_error_ml, 0.0, places=7)
+        self.assertAlmostEqual(result.external_reservoir_transfer_ml[-1], 6.0, places=7)
+
+    def test_time_varying_source_and_sink_have_signed_mass_accounting(self):
+        rate = lambda t: -3.0 if t < 1.0 else 2.0
+        result = integrate_coupled(
+            FakeCVSPlant(), synthetic_parameters(), initial_state(),
+            (0.0, 2.0), terminal_voltage_v=0.0,
+            total_volume_rate_ml_s=rate,
+            t_eval=np.asarray([0.0, 1.0, 2.0]),
+        )
+        self.assertTrue(result.success, result.message)
+        self.assertAlmostEqual(result.final_total_volume_ml, 9999.0, places=7)
+        self.assertAlmostEqual(result.external_reservoir_transfer_final_ml, 1.0, places=7)
+        self.assertAlmostEqual(result.extended_mass_balance_error_ml, 0.0, places=7)
+
+
 if __name__ == "__main__":
     unittest.main()
