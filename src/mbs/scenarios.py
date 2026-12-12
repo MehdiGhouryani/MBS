@@ -59,12 +59,15 @@ def reference_flow_envelope_lpm(
     return mean - amplitude, mean + amplitude
 
 
+DEFAULT_REFERENCE_PHASE_RAD = -math.pi / 2.0  # Figure 4: Qr mean occurs at peak elastance.
+
+
 def reference_flow_lpm(
     t_s: float,
     scenario: str,
     exercise_interpretation: str = "methods",
     period_s: float | None = None,
-    phase_rad: float = 0.0,
+    phase_rad: float | None = None,
 ) -> float | None:
     """Return Qr(t); None when the controller is disabled.
 
@@ -80,11 +83,12 @@ def reference_flow_lpm(
     period = float(protocol["period_s"]) if period_s is None else float(period_s)
     if not math.isfinite(period) or period <= 0.0:
         raise ValueError("period_s must be finite and positive")
-    if not math.isfinite(phase_rad):
+    phase = DEFAULT_REFERENCE_PHASE_RAD if phase_rad is None else float(phase_rad)
+    if not math.isfinite(phase):
         raise ValueError("phase_rad must be finite")
     if key in {"exercise", "transition_to_exercise"}:
         if exercise_interpretation == "results_text":
             mean = 3.0
         elif exercise_interpretation != "methods":
             raise ValueError("exercise_interpretation must be 'methods' or 'results_text'")
-    return mean + amplitude * math.sin(2.0 * math.pi * float(t_s) / period + float(phase_rad))
+    return mean + amplitude * math.sin(2.0 * math.pi * float(t_s) / period + phase)

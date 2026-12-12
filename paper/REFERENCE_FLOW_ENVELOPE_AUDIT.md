@@ -54,3 +54,19 @@ and yield negative mathematical reference values. The 2015 values and the 2019 d
 signal conventions in the related literature. Neither proves the intended
 2022 amplitude or its clipping rule. The 2022 value remains unchanged in the
 implementation pending the original MATLAB model or author data.
+
+
+## Phase alignment recovered from Figure 4
+
+The target paper does not print a numeric value for phi, but Figure 4 gives a
+clear quarter-cycle relationship: elastance E(t) reaches its maximum at about
+T/4, while Qr is at its mean at that instant; Qr is at its minimum at t=0 and
+its maximum at t=T/2. For the published sine convention this corresponds to
+an image-derived phase estimate phi = -pi/2.
+
+The scenario helper now uses -pi/2 when phase_rad is omitted. An explicit
+phase_rad still overrides it. The estimate is grounded in the 550-pixel
+Figure 4 raster; exact phase precision is limited by the published raster and
+should be refined if higher-resolution artwork or the original Simulink model
+becomes available. This phase changes waveform alignment but not the
+mathematical min/max envelope.

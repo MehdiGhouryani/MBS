@@ -41,6 +41,10 @@ The sampled loop now supports an optional PWM saturation callback with controlle
 - Figure-axis digitization and uncertainty propagation.
 - Related VentrAssist motor, cannula, suction and steady-flow references, kept separate from target-human defaults.
 
+## Reference-flow phase recovered from Figure 4
+
+The target paper does not print numeric phi, but Figure 4 shows Qr at its mean when E(t) peaks at T/4, with Qr minimum at t=0 and maximum at T/2. The scenario helper now uses an image-derived default phi≈−pi/2; callers can override it. Exact phase remains approximate because the available publisher raster is 550 px.
+
 ## Direct estimator-source findings
 
 The 2015 Bakouri–Savkin–Alomari paper (reference [20] in the target article) directly confirms the two-stage estimator:

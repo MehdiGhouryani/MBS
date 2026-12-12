@@ -43,9 +43,15 @@ class TargetScenarioScheduleTests(unittest.TestCase):
 
     def test_reference_flow_period_and_phase_are_explicit(self):
         phase_shifted = reference_flow_lpm(0.0, "hf_rest", phase_rad=3.141592653589793 / 2.0)
-        period_overridden = reference_flow_lpm(0.4, "hf_rest", period_s=1.6)
+        period_overridden = reference_flow_lpm(0.4, "hf_rest", period_s=1.6, phase_rad=0.0)
         self.assertAlmostEqual(phase_shifted, 8.5)
         self.assertAlmostEqual(period_overridden, 8.5)
+
+    def test_default_reference_phase_matches_figure4_quarter_cycle_lag(self):
+        # Figure 4 shows Qr at its mean when elastance peaks at T/4.
+        self.assertAlmostEqual(reference_flow_lpm(0.2, "hf_rest", period_s=0.8), 4.5)
+        # At t=0, the same phase places Qr at its minimum.
+        self.assertAlmostEqual(reference_flow_lpm(0.0, "hf_rest", period_s=0.8), 0.5)
 
     def test_literal_reference_envelope_exposes_rest_negative_values(self):
         envelope = reference_flow_envelope_lpm(70.0, "hf_rest")
