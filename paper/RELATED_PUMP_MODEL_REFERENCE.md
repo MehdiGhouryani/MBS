@@ -158,3 +158,46 @@ electrical reference profile, 4.0 V cannot sustain even the 2800–3500 rpm
 range in the ideal no-current limit. This strengthens the need to identify
 the PWM-to-terminal-voltage map and the target motor constants before
 closed-loop waveform comparisons.
+
+
+## Lim et al. (2012): piecewise VentrAssist cannula and total-volume treatment
+
+Lim et al., *Numerical Optimization Studies of Cardiovascular–Rotary Blood
+Pump Interaction*, Artificial Organs 36(5), E112–E121 (2012),
+DOI: 10.1111/j.1525-1594.2011.01444.x.
+
+This follow-up study uses a 10-compartment CVS and the VentrAssist pump with
+five greyhounds. It reports a piecewise cannula resistance (Eq. 4):
+
+```
+Qp < 0:       R = kR,n
+0 <= Qp < Qp,r: R = kR,p
+Qp >= Qp,r:   R = kR,p + kR2,p * (Qp - Qp,r)^0.7
+DeltaP = R * Qp
+```
+
+The Appendix Table A2 gives mean greyhound values:
+- kR,n = 0.020 mmHg*s/mL.
+- kR,p = 0.007 mmHg*s/mL.
+- kR2,p = 0.007 mmHg*s^1.7/mL^1.7.
+- Qp,r = 1.40 mL/s.
+- Cannula inertance Lf = 0.054 mmHg*s^2/mL.
+
+Individual dog values vary materially: kR,p = [0.004, 0.006, 0.011, 0.008,
+0.004], kR2,p = [0.012, 0, 0, 0.010, 0.012], and Qp,r = [3, 0, 0, 3, 1]
+mL/s. The paper reports R-squared 0.94 for the proposed cannula fit. MBS
+implements this as an opt-in related-source function using mL/s inputs.
+
+The same study is important for interpreting the 50% blood-volume transition:
+actual preload changes were produced by varying the cardiotomy-suction rate;
+the model treated total circulatory volume Vtotal as a parameter shared or
+modified across operating conditions. It does not prescribe a unique
+time-resolved allocation of a 50% volume reduction among the 10 storage
+compartments. The target 2022 article also does not specify that allocation.
+Therefore, MBS's proportional external source/sink across all 10 compartments
+remains an explicit engineering assumption, not a source-recovered equation.
+
+The 2012 authors also note that patient-specific parameter optimization is
+needed, and that instantaneous LV volume data were unavailable to identify
+some ventricular/time-varying elastance parameters. Greyhound values in
+Tables A1–A3 are not target-human defaults.

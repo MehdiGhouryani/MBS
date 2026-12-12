@@ -70,6 +70,27 @@ class RelatedVentrAssistPumpModelTests(unittest.TestCase):
         with self.assertRaises(RelatedPumpModelError):
             ventrassist_2008_speed_offset(-1.0)
 
+    def test_lim2012_cannula_is_piecewise_and_flow_direction_aware(self):
+        from mbs.related_pump_models import (
+            lim2012_cannula_pressure_drop_mm_hg,
+            lim2012_cannula_resistance,
+        )
+        krn, krp, kr2, qr = 0.02, 0.007, 0.007, 1.4
+        self.assertAlmostEqual(lim2012_cannula_resistance(-10.0, krn, krp, kr2, qr), krn)
+        self.assertAlmostEqual(lim2012_cannula_resistance(1.0, krn, krp, kr2, qr), krp)
+        self.assertAlmostEqual(lim2012_cannula_resistance(qr, krn, krp, kr2, qr), krp)
+        self.assertAlmostEqual(
+            lim2012_cannula_resistance(11.4, krn, krp, kr2, qr),
+            krp + kr2 * 10.0**0.7,
+        )
+        self.assertAlmostEqual(lim2012_cannula_pressure_drop_mm_hg(-10.0, krn, krp, kr2, qr), -0.2)
+        self.assertAlmostEqual(lim2012_cannula_pressure_drop_mm_hg(0.0, krn, krp, kr2, qr), 0.0)
+
+    def test_lim2012_cannula_rejects_negative_coefficients(self):
+        from mbs.related_pump_models import lim2012_cannula_resistance
+        with self.assertRaises(RelatedPumpModelError):
+            lim2012_cannula_resistance(1.0, -0.1, 0.007, 0.007, 1.4)
+
     def test_invalid_threshold_and_time_constant_are_rejected(self):
         with self.assertRaises(RelatedPumpModelError):
             suction_resistance_steady_state_mm_hg_s_per_ml(

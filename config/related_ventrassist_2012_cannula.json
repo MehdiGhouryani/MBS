@@ -1,0 +1,60 @@
+{
+  "source": {
+    "title": "Numerical Optimization Studies of Cardiovascular-Rotary Blood Pump Interaction",
+    "authors": "Lim, Dokos, Salamonsen, Rosenfeldt, Ayre, Lovell",
+    "year": 2012,
+    "doi": "10.1111/j.1525-1594.2011.01444.x",
+    "role": "RELATED_GREYHOUND_VENTRASSIST_REFERENCE_NOT_TARGET_HUMAN_PARAMETERS"
+  },
+  "cannula_geometry": {
+    "inlet_diameter_mm": 10,
+    "inlet_length_cm": 10,
+    "outlet_diameter_mm": 10,
+    "outlet_length_cm": 20,
+    "cannula_inertance_mmHg_s2_per_ml": 0.054
+  },
+  "mean_greyhound_coefficients": {
+    "k_R_negative_mmHg_s_per_ml": 0.02,
+    "k_R_positive_mmHg_s_per_ml": 0.007,
+    "k_R2_positive_mmHg_s17_per_ml17": 0.007,
+    "transition_flow_ml_s": 1.4
+  },
+  "dog_specific": {
+    "k_R_positive": [
+      0.004,
+      0.006,
+      0.011,
+      0.008,
+      0.004
+    ],
+    "k_R2_positive": [
+      0.012,
+      0,
+      0,
+      0.01,
+      0.012
+    ],
+    "transition_flow_ml_s": [
+      3,
+      0,
+      0,
+      3,
+      1
+    ],
+    "k_R_negative": [
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+    ]
+  },
+  "source_note": "Mean and individual coefficients are from five greyhound experiments. The 2012 paper reports a 0.94 R-squared fit for the piecewise cannula model.",
+  "volume_interpretation": {
+    "experimental_method": "Cardiotomy suction rate varied to alter total circulatory volume.",
+    "model_method": "Vtotal treated as a model parameter and modified across preload conditions.",
+    "time_resolved_compartment_allocation": "not specified",
+    "mbs_proportional_sink": "engineering assumption only; not source-verified"
+  },
+  "use_policy": "Reference/sensitivity only; never promote greyhound parameters to target-human defaults."
+}

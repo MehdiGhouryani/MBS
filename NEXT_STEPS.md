@@ -17,6 +17,7 @@
 - [ ] Obtain a valid pre-transition periodic initial state for each paper scenario.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology.
 - [ ] Test solver convergence and state positivity under identified parameter sets.
+- [ ] Compare proportional external volume sink with a source-grounded Vtotal/unstressed-volume parameterization; do not choose one without evidence.
 
 ## Batch 2 — Estimator and controller
 - [x] Implement the two-stage ARX/RLS architecture and state-space coefficient mapping.

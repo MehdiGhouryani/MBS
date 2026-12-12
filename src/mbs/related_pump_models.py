@@ -129,3 +129,50 @@ def ventrassist_2008_pressure_coefficient(flow_coefficient: float) -> float:
     """Return Psi from the published cubic fit, Eq. (11)."""
     phi = _finite("flow_coefficient", flow_coefficient)
     return -170959.0 * phi**3 + 1024.0 * phi**2 - 1.7444 * phi + 0.1528
+
+
+def lim2012_cannula_resistance(
+    flow_ml_s: float,
+    k_r_negative_mm_hg_s_per_ml: float,
+    k_r_positive_mm_hg_s_per_ml: float,
+    k_r2_positive_mm_hg_s17_per_ml17: float,
+    transition_flow_ml_s: float,
+) -> float:
+    """Piecewise VentrAssist cannula resistance from Lim et al. (2012), Eq. (4).
+
+    Q<0: constant regurgitant resistance.
+    0<=Q<Qr: constant laminar forward-flow resistance.
+    Q>=Qr: increasing turbulent resistance.
+    All flow inputs use mL/s; return units are mmHg*s/mL.
+    """
+    q = _finite("flow_ml_s", flow_ml_s)
+    krn = _finite("k_r_negative_mm_hg_s_per_ml", k_r_negative_mm_hg_s_per_ml)
+    krp = _finite("k_r_positive_mm_hg_s_per_ml", k_r_positive_mm_hg_s_per_ml)
+    kr2 = _finite("k_r2_positive_mm_hg_s17_per_ml17", k_r2_positive_mm_hg_s17_per_ml17)
+    qr = _finite("transition_flow_ml_s", transition_flow_ml_s)
+    if min(krn, krp, kr2, qr) < 0.0:
+        raise RelatedPumpModelError("cannula coefficients and transition flow must be non-negative")
+    if q < 0.0:
+        return krn
+    if q < qr:
+        return krp
+    return krp + kr2 * (q - qr) ** 0.7
+
+
+def lim2012_cannula_pressure_drop_mm_hg(
+    flow_ml_s: float,
+    k_r_negative_mm_hg_s_per_ml: float,
+    k_r_positive_mm_hg_s_per_ml: float,
+    k_r2_positive_mm_hg_s17_per_ml17: float,
+    transition_flow_ml_s: float,
+) -> float:
+    """Return signed cannula pressure drop R(Q)*Q from Lim et al. (2012)."""
+    q = _finite("flow_ml_s", flow_ml_s)
+    resistance = lim2012_cannula_resistance(
+        q,
+        k_r_negative_mm_hg_s_per_ml,
+        k_r_positive_mm_hg_s_per_ml,
+        k_r2_positive_mm_hg_s17_per_ml17,
+        transition_flow_ml_s,
+    )
+    return resistance * q

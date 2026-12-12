@@ -33,6 +33,9 @@ Alonazi et al. (2014) report VentrAssist winding resistance 1.38 ohm, inductance
 
 ## Important validation distinctions
 
+Lim et al. (2012) describes preload changes through cardiotomy-suction experiments and treats Vtotal as a model parameter; it does not define a unique dynamic allocation of a 50% volume reduction across compartments. The current proportional sink is therefore an explicit, unverified assumption. The same paper's piecewise VentrAssist cannula law is implemented as a separate greyhound-reference model, not a target-human default.
+
+
 - GitHub Actions latest main run: 71 tests PASS; evidence validator: 34 anchors and 8 source conflicts.
 
 - GitHub Actions unit/evidence checks validate software contracts, not physiological accuracy.
