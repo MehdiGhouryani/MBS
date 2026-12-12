@@ -23,8 +23,8 @@
 - [ ] Recover the original V_total, unstressed-volume and compartment-volume convention from the complete CVS model lineage or original Simulink implementation; the selected V1.0.15 kernel does not implement V_total as a runtime constraint.
 - [ ] Map target-paper Table 3 parameters to the selected legacy CVS parameter names with provenance.
 - [ ] Replace the proportional external sink as the scientific default only after the V_total parameter mapping is source-verified; retain it as a labelled diagnostic comparison.
-- [ ] Build a constrained periodic-orbit solver with return-map residual, positivity, mass-balance and cycle-stability diagnostics.
-- [ ] Generate certified HF-baseline pre-transition periodic states for Constant Speed (5800 mL, selected constant pump speed), HF/Rest (5800 mL, pre-transition reference mean 4.5 L/min), and HF/Exercise (5800 mL, pre-transition reference mean 2.5 L/min). The current Healthy 5300 mL and HF/Rest 2.0 L/min smoke candidates are not accepted as transition initial states.
+- [x] Re-run the V1.0.21 Poincare fixed-point computation for Healthy, HF/Rest and HF/Exercise; all three converged and reproduced the archived candidate volumes within 8.50e-6 mL (reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md). This is a prescribed-flow numerical fixed point, not a physiological initial state or a stability proof.
+- [ ] Generate transition-specific HF-baseline pre-transition states for Constant Speed (5800 mL, selected constant speed), HF/Rest (5800 mL, pre-transition Qr mean 4.5 L/min), and HF/Exercise (5800 mL, pre-transition Qr mean 2.5 L/min). The current Table 3/Table 4 reference candidates (Healthy 5300 mL, HF/Rest Qp=2.0, HF/Exercise Qp=2.8 L/min) are reproducible but are not these transition initial states.
 - [ ] Replace synthetic motor/pump coefficients with traceable target values before interpreting long-run physiology.
 - [ ] Test solver convergence and state positivity under identified parameter sets.
 - [ ] Compare the existing proportional-sink approximation with the source-grounded V_total parameterization and quantify differences in compartment volumes and hemodynamics.
@@ -44,7 +44,8 @@
 - [x] Integrate the Lim et al. (2010) first-order suction-resistance state as an opt-in 17th state for open-loop and sampled closed-loop execution; keep the 16-state target default unchanged.
 
 ## Batch 3 — Paper scenarios and comparisons
-- [ ] Reproduce Constant Speed (HF baseline, V_total 5800 -> 5500 mL), HF/Rest (5800 -> 2900 mL) and HF/Exercise transitions from valid HF-baseline initial states; keep the Healthy 5300 mL Table 3 condition as a separate reference comparison.
+- [x] Re-run all three Table 3/Table 4 prescribed-flow reference benchmarks for 60 seconds; all returned SUCCESS with mass-balance errors below 5.1e-5 mL (reports/V1_0_21_FRESH_REEXECUTION_AUDIT.md). These are not the 60–70 s paper transitions.
+- [ ] Reproduce the actual 60–70 s Constant Speed, HF/Rest and HF/Exercise transitions from transition-specific HF-baseline initial states; keep the Healthy 5300 mL Table 3 condition as a separate reference comparison.
 - [ ] Resolve the paper's 2.5 vs 2.0 L/min lower-flow conflict and the exercise reference-flow text inconsistency.
 - [ ] Digitize Figures 5–7 with traceable source images and uncertainty.
 - [ ] Reassess the reduced parameter vector using the V1.0.20 identifiability findings; keep R_pa/R_pu split fixed unless P_pc/internal-flow data are available.
@@ -53,6 +54,6 @@
 - [ ] Report estimator MAE, regression slope and R² using the paper's stated definitions.
 
 ## Batch 4 — Final delivery
-- [ ] Produce the integrated source package and reproducible Kaggle Notebook.
+- [ ] Produce the integrated source package and reproducible Kaggle Notebook; preserve the original V1.0.21 Notebook/Core as a pinned baseline.
 - [ ] Run end-to-end validation and archive logs, metrics and plots.
 - [ ] Deliver the final Notebook and a concise scientific validation report.
