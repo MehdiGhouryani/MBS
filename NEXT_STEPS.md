@@ -1,83 +1,48 @@
 # MBS progress and next steps
 
-**Milestone:** approximate end-to-end paper simulation. All three protocols complete locally from the HF baseline through 80 s. This milestone measures executable coverage and trace export. Scientific agreement is measured by the residuals below.
-
-| Stage | Completed action | Remaining at that stage |
-|---|---|---:|
-| Preparation | Read the article, mapped sources to code, and consolidated the workflow into one notebook. | ~40% |
-| Implementation | Added a CLI, converged per-protocol starting states, and recorded actuator, estimator and volume-transfer assumptions in a shared profile. | ~25% |
-| Scenario verification | Ran Constant Speed, HF/Rest and HF/Exercise to 80 s. Checked final volumes, mass balance, fixed speed and Table 4 residuals. | ~5% |
-| Notebook and export | The notebook calls the same CLI and exports CSV traces, plots, source revision and assumptions. | 0% after ZIP verification |
+The approximate simulation runs Constant Speed, HF/Rest and HF/Exercise from the HF baseline through 80 s. The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) exports plots, CSVs and a ZIP. The [approximation profile](config/approximate_paper_simulation.json) records provisional actuator, PWM, estimator and volume-transfer inputs. See the [paper-to-code map](paper/REFERENCE.md) for source definitions.
 
 ## Run
 
 ```bash
 python scripts/run_paper_simulation.py
+python scripts/run_protocol_sensitivity.py --group protocol
+python scripts/run_protocol_sensitivity.py --group hydraulics
 ```
 
-Run the [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) to also generate the plots and ZIP. The [approximation profile](config/approximate_paper_simulation.json) uses provisional actuator and PWM settings, a fixed two-stage ARX proxy, a 0.25 L/min reference amplitude, proportional volume removal and an 85% reduction of the removed volume in the vascular unstressed-volume term. The paper does not specify that volume mapping. Kalman correction and online RLS adaptation are omitted in this profile. The Healthy Table 4 row is a separate reference.
+The sensitivity runner writes one trace and summary per case. Use `--case` to select individual cases. The [comparison module](src/mbs/paper_comparison.py) uses the 59.2–60 s and 79.2–80 s cycles with interpolated boundaries and time-weighted means. Table 4 leaves the pressure statistic unspecified, so the JSON also reports distance to the sampled cycle range.
 
-## First execution
+## Verified baseline
 
-| Protocol | End (s) | Final volume (mL) | Speed before → after (rpm) | Mean pump flow after (L/min) |
+| Scenario | End (s) | Final volume (mL) | Speed before → after (rpm) | Final-cycle pump flow (L/min) |
 |---|---:|---:|---:|---:|
 | Constant Speed | 80 | 5500.000 | 2950 → 2950 | 3.75 |
 | HF/Rest | 80 | 2900.001 | 3356 → 1891 | 2.53 |
-| HF/Exercise | 80 | 5800.000 | 2009 → 2292 | 4.11 |
+| HF/Exercise | 80 | 5800.000 | 2006 → 2292 | 4.11 |
 
-Absolute mass-balance residuals were below 0.000001 mL. Pressure values below are **last-cycle mean minus Table 4 target**. Table 4 does not define its pressure statistic. The JSON also reports cycle minima and maxima.
+- **HF/Rest volume test:** 70%, 85% and 95% compensation gave mean aortic pressures of 63.60, 67.13 and 69.30 mmHg. The move from 85% to 95% also increased left atrial pressure from 16.69 to 18.91 mmHg, against the 15 mmHg table value.
+- **HF/Exercise trend:** systemic flow rose by 1.393 L/min. Holding resistance, reference mean and LV/RV elastance individually reduced the rise to 0.474, 1.077 and 1.149 L/min respectively. [Figure 7a](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007a-550.jpg) shows a decrease. Estimator MAE against actual flow was 0.371 L/min in Rest and 1.121 L/min in Exercise.
+- Absolute mass-balance residuals stayed below 0.000001 mL in the baseline and prior sensitivity runs. The original [comparison and protocol review](https://github.com/MehdiGhouryani/MBS/blob/efdff079ec0f17e495e03f58fa9bad93b8bb5aea/NEXT_STEPS.md) retains the detailed tables.
 
-| Protocol | ΔP_la (mmHg) | ΔP_ao (mmHg) | ΔP_lv (mmHg) | ΔQp (L/min) |
-|---|---:|---:|---:|---:|
-| HF/Rest | +1.70 | −32.85 | −60.21 | +0.53 |
-| HF/Exercise | +8.93 | −7.81 | −40.30 | +1.31 |
-
-Rest speed falls and Exercise speed rises as in the article. The model’s systemic flow rises during Exercise, while §3.3 reports a decrease.
-
-## Comparison review
+## HF/Rest hydraulic review
 
 | Stage | Completed action | Remaining at that stage |
 |---|---|---:|
-| Review | Verified the previous CI run, the 80 s traces and the article’s reported speed and systemic-flow endpoints. | ~70% |
-| Improve | Defined pre/post windows at 59.2–60 s and 79.2–80 s for the 0.8 s model cycle. Added interpolated boundaries, time-weighted means, and separate tracking and estimation MAE. | ~35% |
-| Verify | Recomputed comparisons on all three traces, checked Figure 7a directly and added tests for off-grid boundaries and incomplete trace coverage. | 0% for the comparison review |
+| Review and organize | Moved paper comparisons into `src/mbs/paper_comparison.py`, made experiment definitions explicit, and passed all 106 tests. | ~35% |
+| Compare | Ran four hydraulic variations at the same 85% volume compensation through 80 s. | ~10% |
+| Verify | Checked three hemodynamic targets, mass residuals, and the single notebook source pin. | 0% for this review |
 
-The previous table shows the first execution. The reviewed comparison uses the same approximation profile and verifies the results against the sampled cycle range. Table 4 does not define its pressure statistic. Figure 6–7 reference endpoints are taken from the article narrative. [Article](https://doi.org/10.3390/app122211537)
+| Variant | Mean aortic pressure (mmHg) | Mean left atrial pressure (mmHg) | Mean pump flow (L/min) |
+|---|---:|---:|---:|
+| Baseline | 67.13 | 16.69 | 2.53 |
+| Pump head offset −10 mmHg | 60.80 | 18.02 | 2.26 |
+| Pump head offset +30 mmHg | 85.54 | 13.32 | 3.32 |
+| Cannula resistance ×0.5 | 70.26 | 16.09 | 2.66 |
+| Cannula resistance ×1.5 | 64.50 | 17.19 | 2.42 |
+| Table 4 reference | 100 | 15 | 2.00 |
 
-| Scenario | Largest distance outside Table 4 pressure range | Estimation MAE (L/min) | Estimated-vs-reference MAE (L/min) |
-|---|---|---:|---:|
-| HF/Rest | Aortic pressure, 32.29 mmHg below target | 0.371 | 0.475 |
-| HF/Exercise | Aortic pressure, 7.19 mmHg below target | 1.121 | 0.281 |
-
-The exercise LV pressure target of 80 mmHg lies inside the modeled sampled range of 10.36–110.90 mmHg. The exercise systemic-flow change is +1.39 L/min in the model and −0.7 L/min in the paper narrative. Figure 7a also shows a decrease, with a peak near 3.5 L/min around 50 s and a visual estimate near 2.3 L/min at 80 s. The figure and narrative support the direction as a comparison target. Their endpoint values and timing differ. [Figure 7a](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007a-550.jpg)
-
-## Protocol sensitivity
-
-| Stage | Completed action | Remaining at that stage |
-|---|---|---:|
-| Set up | Added a reproducible sensitivity runner using the existing solver and comparison windows. Started five one-at-a-time perturbations. | ~40% |
-| First results | Verified both Rest perturbations and the Exercise resistance and reference perturbations through 80 s. | ~15% |
-| Verify | Verified the Exercise elastance perturbation, compared all five runs with the existing 85% baseline, and passed all 106 tests. | 0% for this sensitivity study |
-
-Run `python scripts/run_protocol_sensitivity.py` to reproduce the baseline and perturbations. Use `--case` to select one or more cases. The script writes a trace and summary to each case directory. Each run starts from its own periodic HF state. The 60–70 s total-volume schedule and proportional compartment sink are the same in the Rest cases. The varied fraction weights only how much of the removed volume is reflected in the vascular unstressed-volume term.
-
-| HF/Rest compensation | Post-cycle mean aortic pressure (mmHg) | Post-cycle mean left atrial pressure (mmHg) |
-|---|---:|---:|
-| 70% | 63.60 | 13.19 |
-| 85%, baseline | 67.13 | 16.69 |
-| 95% | 69.30 | 18.91 |
-
-Increasing compensation from 85% to 95% raises mean aortic pressure by 2.17 mmHg but also moves mean left atrial pressure farther from the Table 4 reference. The aortic target of 100 mmHg still lies outside the simulated cycle.
-
-| HF/Exercise perturbation | Systemic flow change (L/min) |
-|---|---:|
-| Published schedule, approximate model baseline | +1.393 |
-| Hold systemic vascular resistance at 1.11 mmHg·s/mL | +0.474 |
-| Hold mean reference flow at 2.5 L/min | +1.077 |
-| Hold LV/RV elastances at HF baselines | +1.149 |
-
-The resistance change has the largest effect of these individual perturbations. None of the tested changes reproduce the decreasing systemic flow seen in Figure 7a. Each perturbation reached 80 s with absolute mass residual below 0.000001 mL. The production approximation still uses 85% compensation and the full Exercise schedule.
+Higher pump head brings aortic and left atrial pressure closer to the reference but raises pump flow farther above 2 L/min. More cannula resistance brings flow closer to 2 L/min but lowers aortic pressure. All four variations finished at 80 s with absolute mass residual below 0.000001 mL. Keep the baseline profile for the main notebook and use the hydraulic group for these experimental settings.
 
 ## Next stage
 
-Test pressure–flow coupling in HF/Rest at the same volume schedule. Compare pump head and cannula resistance variants using both aortic pressure and pump flow, with left atrial pressure as an additional check. Keep the paper’s Exercise resistance ramp and check the direction of systemic flow as a separate criterion.
+Audit the HF/Rest pressure drop across the systemic circulation at the observed pump flows. Use that audit to test whether resistance or vascular pressure–volume assumptions can reduce the aortic-pressure gap without increasing pump flow. Keep the article’s protocol schedule and report any alternative vascular settings as explicit experiments.
