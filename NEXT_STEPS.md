@@ -92,14 +92,30 @@ The 550 px publisher images yielded 216 two-second windows from 12 panels. The m
 
 The raster comparison and Table 4 use separate evidence. The 74–76 s HF/Rest raster pressure center lies above the Table 4 scalar reference of 100 mmHg. The pressure statistic for Table 4 is unspecified. The digitization does not resolve that difference.
 
+## Fit and temporal holdout review
+
+Used 14 two-second windows from 42–70 s for fitting and three windows from 72–78 s for late-time assessment. The 70–72 s window is omitted. Compare pressure, speed and systemic flow separately. These windows come from the same figures and assess time transfer within a scenario. All four trial runs reached 80 s. The Constant Speed regression also reached 80 s.
+
+Run the fixed trial set with `python scripts/run_protocol_sensitivity.py --group fit`. The HF/Rest trials raise the head intercept by 30 mmHg, arterial resistance by 50% over the ramp, or both. The HF/Exercise trial lowers the intercept by 15 mmHg, the squared-speed head coefficient by 45%, and the estimator input gain by 25%. These engineering trials are recorded independently of the baseline profile.
+
+| Trial | Fit aortic MAE (mmHg) | Holdout aortic MAE (mmHg) | Holdout systemic flow MAE (L/min) | Holdout speed MAE (rpm) |
+|---|---:|---:|---:|---:|
+| HF/Rest baseline | 22.18 | 66.95 | 0.12 | 7.53 |
+| HF/Rest head | 27.73 | 48.07 | 0.85 | 7.53 |
+| HF/Rest resistance | 21.44 | 62.43 | 0.41 | 7.53 |
+| HF/Rest head and resistance | 26.70 | 41.21 | 0.23 | 7.53 |
+| HF/Exercise baseline | 22.70 | 15.91 | 1.75 | 768.65 |
+| HF/Exercise speed and flow adjustment | 11.72 | 8.77 | 1.30 | 8.52 |
+
+The combined Rest trial improves holdout pressure accuracy at the expense of fit-window pressure accuracy and holdout flow. The Exercise trial improves speed, systemic flow and aortic pressure on holdout, while systemic-flow fit MAE rises from 0.72 to 0.90 L/min and mean systemic flow still rises by 1.42 L/min across the protocol. The notebook continues to use the common baseline profile and shows fit/holdout scores per signal. The clean test run passed 110 tests.
+
 ## Remaining to the final research deliverable
 
-**Approximately 18% remains** for a documented and quantitatively compared approximation. This is an estimate of remaining work.
+**Approximately 8% remains** for a documented and quantitatively compared approximation. This estimate reflects delivery tasks.
 
 | Remaining work | Approximate share |
 |---|---:|
-| Finalize fit and holdout windows, document ambiguous overlays and Figure 5 ordering. | 3% |
-| Fit and test a pressure/flow and estimator approximation on separate windows with all three scenarios. | 10% |
-| Verify the final pinned notebook and bundle in the intended runtime, and record the release. | 5% |
+| Make a final, bounded calibration decision. Resolve the HF/Exercise flow-direction gap if the evidence supports it, or record it as a limitation of the release profile. | 3% |
+| Run the final pinned notebook and check its exported bundle in the intended runtime. Record the release and limitations. | 5% |
 
-Next, establish fit and holdout windows for the digitized signals and choose explicit pressure objectives before modifying the approximation. Preserve the published protocol and label alternative actuator, vascular and estimator settings as experiments.
+Next, use the full 80 s baseline profile as the release candidate, preserve the experimental comparisons, and verify the end-to-end notebook bundle in the target runtime.
