@@ -1,6 +1,6 @@
 """Sampled-data closed-loop runner for the MBS CVS–pump–estimator–controller chain.
 
-The estimator receives only the applied PWM command. The true pump-flow state
+The default estimator uses PWM. The optional observer uses motor telemetry. The true pump-flow state
 is never passed to the estimator during inference. The PWM-to-terminal-voltage
 mapping is an explicit caller-supplied function because the target article does
 not publish its numerical conversion or actuator saturation.
@@ -48,6 +48,36 @@ class ClosedLoopTrace:
     nfev: int
 
 
+class MotorLoadObserver:
+    """Infer interval flow from the motor residual under a held voltage."""
+
+    def __init__(self, electrical, mechanical, kt, step):
+        from scipy.linalg import expm
+
+        if mechanical.a or mechanical.d or mechanical.b <= 0 or step <= 0:
+            raise ValueError("Observer requires b > 0, a = d = 0 and a positive step")
+        j, inductance = mechanical.inertia_kg_m2, electrical.inductance_h
+        dynamics = np.array([
+            [-mechanical.c/j, kt/j, 0, -1/j],
+            [-electrical.k_emf_v_s/inductance, -electrical.resistance_ohm/inductance, 1/inductance, 0],
+            [0, 0, 0, 0], [0, 0, 0, 0],
+        ])
+        self.response = expm(dynamics * step)[0]
+        self.b = mechanical.b
+        self.previous = None
+
+    def update(self, omega, current, voltage, initial_estimate):
+        if omega <= 0 or not np.isfinite([omega, current, voltage]).all():
+            raise CoupledModelError("Motor observer requires positive speed and finite telemetry")
+        previous, self.previous = self.previous, (omega, current)
+        if previous is None:
+            return initial_estimate
+        w0, i0 = previous
+        unloaded = self.response[:3] @ [w0, i0, voltage]
+        torque = (omega - unloaded) / self.response[3]
+        return max(0.0, torque / (self.b * ((w0 + omega) / 2)**2))
+
+
 def simulate_sampled_closed_loop(
     plant: CVSPlant,
     physical_parameters: CoupledParameters,
@@ -67,10 +97,11 @@ def simulate_sampled_closed_loop(
     pwm_saturation: Callable[[float], float] | None = None,
     dynamic_suction_parameters: DynamicSuctionParameters | None = None,
     max_step_s: float | None = None,
+    motor_observer: MotorLoadObserver | None = None,
 ) -> ClosedLoopTrace:
     """Run sampled feedback with zero-order-held terminal voltage.
 
-    Each sample estimates average flow from the previously applied PWM command,
+    Each sample estimates flow from PWM or the optional motor observer,
     computes the new Fuzzy-PI command, optionally applies caller-supplied PWM
     saturation/back-calculation, converts applied PWM to terminal voltage, then
     integrates the coupled ODE to the next sample. No target PWM limits are
@@ -122,9 +153,12 @@ def simulate_sampled_closed_loop(
         if not np.isfinite(q_ref):
             raise CoupledModelError("reference_flow returned a non-finite value")
 
-        # Sensorless inference: only PWM is provided. Qp is recorded separately
-        # for post-run validation and never passed to the estimator/controller.
-        _, q_hat = estimator.step(applied_pwm)
+        if motor_observer is None:
+            _, q_hat = estimator.step(applied_pwm)
+        else:
+            q_hat = motor_observer.update(
+                y[14], y[15], voltage_values[-1] if voltage_values else 0.0, estimator.stage2.y_history[0]
+            )
         control = controller.step(q_ref, q_hat)
         requested_pwm = float(control.pwm_command)
         applied_pwm = (
