@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .control_audit import sampled_control_metrics
 from .vascular_audit import SYSTEMIC_PRESSURE_TERMS
 
 PRESSURES = ("P_la", "P_ao", "P_lv")
@@ -43,6 +44,12 @@ def compare_trace(trace, scenario, targets, period, end_s):
         terms = {key: cycle_statistics(trace, key, *post)["cycle_mean"] for key in SYSTEMIC_PRESSURE_TERMS}
         result["post_systemic_pressure_budget"] = {
             **terms, "closure_error_mmHg": sum(terms.values()) - result["post_mean"]["P_ao_mmHg"],
+        }
+
+    if "requested_pwm_duty" in trace:
+        result["control_diagnostics"] = {
+            name: sampled_control_metrics(trace, *window)
+            for name, window in {"pre": pre, "transition": (60.0, 70.0), "post": post}.items()
         }
 
     if "estimated_flow_lpm" in trace:

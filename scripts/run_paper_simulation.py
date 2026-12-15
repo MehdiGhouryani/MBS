@@ -143,6 +143,7 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
         trace["reference_flow_lpm"] = result.reference_flow_lpm
         trace["estimated_flow_lpm"] = result.estimated_flow_lpm
         trace["pwm_duty"] = result.pwm_command / scale
+        trace["requested_pwm_duty"] = result.requested_pwm_command / scale
         if not len(times) or end_time > times[-1] + 1e-9:
             final = make_trace(plant, schedule, [end_time], [result.final_state])
             final["reference_flow_lpm"] = reference(end_time)
@@ -187,6 +188,7 @@ def main():
         records.append(result)
         print(json.dumps({key: value for key, value in result.items() if key not in (
             "pre_mean", "post_mean", "table4", "figure_text", "comparison_windows_s",
+            "control_diagnostics", "post_systemic_pressure_budget",
         )}), flush=True)
 
     report = {"mode": "ENGINEERING_APPROXIMATION", "profile": config, "scenarios": records}

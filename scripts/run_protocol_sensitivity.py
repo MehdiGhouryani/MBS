@@ -18,6 +18,8 @@ class Experiment:
     cannula_resistance_factor: float | None = None
     systemic_resistance_factor: float = 1.0
     arterial_elastance_factor: float = 1.0
+    lower_pwm_duty: float | None = None
+    estimator_input_gain_factor: float = 1.0
 
 
 PROTOCOL_CASES = {
@@ -41,7 +43,15 @@ VASCULAR_CASES = {
     "rest_systemic_resistance_high": Experiment("hf_rest", systemic_resistance_factor=1.5),
     "rest_arterial_elastance_high": Experiment("hf_rest", arterial_elastance_factor=1.5),
 }
-GROUPS = {"protocol": PROTOCOL_CASES, "hydraulics": HYDRAULIC_CASES, "vascular": VASCULAR_CASES}
+CONTROL_CASES = {
+    "rest_baseline": PROTOCOL_CASES["rest_baseline"],
+    "rest_lower_pwm_floor": Experiment("hf_rest", lower_pwm_duty=0.35),
+    "rest_lower_estimator_gain": Experiment("hf_rest", estimator_input_gain_factor=0.9),
+}
+GROUPS = {
+    "protocol": PROTOCOL_CASES, "hydraulics": HYDRAULIC_CASES,
+    "vascular": VASCULAR_CASES, "control": CONTROL_CASES,
+}
 CASES = {case: experiment for group in GROUPS.values() for case, experiment in group.items()}
 
 
@@ -53,6 +63,10 @@ def experiment_profile(config, experiment):
         profile["pump_head"]["e_mm_hg"] += experiment.head_offset_mmHg
     if experiment.cannula_resistance_factor is not None:
         profile["coupling"]["cannula_resistance_coefficient"] *= experiment.cannula_resistance_factor
+    if experiment.lower_pwm_duty is not None:
+        profile["duty_bounds"][0] = experiment.lower_pwm_duty
+    if experiment.estimator_input_gain_factor != 1.0:
+        profile["estimator"]["proxy_to_flow_arx"][1] *= experiment.estimator_input_gain_factor
     return profile
 
 
