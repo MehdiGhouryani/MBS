@@ -34,13 +34,14 @@
   },
   "github_runner_notebook": {
     "path": "notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb",
-    "committed": true,
+    "committed": false,
     "code_cells": 6,
     "pinned_code_commit": "e5529def7ef95af65eb409458bf616824fcc78d1",
     "ci_validation": "PASS_SOURCE_PIN_VERIFIED_AND_SAFE_BOOTSTRAP",
     "ci_run_url": "https://github.com/MehdiGhouryani/MBS/actions/runs/49004693334",
     "ci_result": "100 tests PASS; both full coupled smoke scenarios converge; evidence validation, notebook compilation and Core package checks PASS",
-    "bootstrap": "Never deletes a pre-existing non-empty directory; always fetches and verifies exact commit"
+    "bootstrap": "Never deletes a pre-existing non-empty directory; always fetches and verifies exact commit",
+    "last_repository_commit": "e591c24cab2b528550e6163c222b597a88e86dd3"
   },
   "vtotal_allocation_sensitivity_screen": {
     "script": "scripts/audit_vtotal_allocation_sensitivity.py",
@@ -80,7 +81,7 @@
     "scope": "81 cardiac phases; instantaneous static allocation only; no ODE transition, pump/motor/controller dynamics, or V0 re-identification"
   },
   "end_to_end_research_notebook": {
-    "path": "notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb",
+    "path": "notebooks/MBS_PAPER_SIMULATION.ipynb",
     "committed": true,
     "nbformat": 4,
     "total_cells": 32,

@@ -11,10 +11,7 @@ from pathlib import Path
 import nbformat
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOKS = (
-    ROOT / "notebooks" / "MBS_GITHUB_REPRODUCTION_RUNNER.ipynb",
-    ROOT / "notebooks" / "MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb",
-)
+NOTEBOOK = ROOT / "notebooks" / "MBS_PAPER_SIMULATION.ipynb"
 PIN_RE = re.compile(r'(?m)^\s*(?:REPO_COMMIT|PINNED_COMMIT)\s*=\s*["\']([0-9a-f]{40})["\']')
 
 
@@ -50,11 +47,10 @@ def validate_notebook(path: Path) -> None:
     if not match:
         raise AssertionError(f"{path.name}: a 40-character source commit pin is required")
 
-    if path.name == "MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb":
-        if "RUN_SOURCE_CALIBRATED_60_70S_TRANSITION = False" not in all_source:
-            raise AssertionError("The scientific transition gate must remain disabled by default.")
-        if "if RUN_SOURCE_CALIBRATED_60_70S_TRANSITION:" not in all_source:
-            raise AssertionError("The blocked scientific transition must fail closed.")
+    if "RUN_SOURCE_CALIBRATED_60_70S_TRANSITION = False" not in all_source:
+        raise AssertionError("The scientific transition gate must remain disabled by default.")
+    if "if RUN_SOURCE_CALIBRATED_60_70S_TRANSITION:" not in all_source:
+        raise AssertionError("The blocked scientific transition must fail closed.")
 
     print(
         f"PASS: {path.relative_to(ROOT)} — {len(notebook.cells)} cells, "
@@ -63,8 +59,7 @@ def validate_notebook(path: Path) -> None:
 
 
 def main() -> None:
-    for path in NOTEBOOKS:
-        validate_notebook(path)
+    validate_notebook(NOTEBOOK)
 
 
 if __name__ == "__main__":

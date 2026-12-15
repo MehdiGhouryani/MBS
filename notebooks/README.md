@@ -1,8 +1,8 @@
 # Research Notebooks
 
-## Primary: End-to-End Research Notebook
+## MBS Paper Simulation
 
-[Open `MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb`](MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb)
+[Open `MBS_PAPER_SIMULATION.ipynb`](MBS_PAPER_SIMULATION.ipynb)
 
 - 32 cells, including 16 Python code cells.
 - Pinned source snapshot: `e5529def7ef95af65eb409458bf616824fcc78d1`.
@@ -18,12 +18,6 @@
 5. Download `MBS_END_TO_END_RESULTS.zip` from the Kaggle working directory.
 
 The latest GitHub-hosted end-to-end execution passed in [Actions run 49010251599](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599). Its result bundle is [artifact 16632476335](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599/artifacts/16632476335). Kaggle execution is still a separate pending check.
-
-## Compact: GitHub Reproduction Runner
-
-[Open `MBS_GITHUB_REPRODUCTION_RUNNER.ipynb`](MBS_GITHUB_REPRODUCTION_RUNNER.ipynb)
-
-This smaller notebook runs evidence/tests, short CVS–pump and sampled closed-loop smoke checks, and the full 16-state periodic software smoke runner. It shares the primary Notebook's source pin. It is not the primary analysis notebook.
 
 ## Notebook contract
 

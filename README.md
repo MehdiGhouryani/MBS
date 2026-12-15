@@ -15,7 +15,7 @@ A modular research implementation of the cardiovascular system (CVS), rotary blo
 
 ### Main research Notebook
 
-[**MBS End-to-End Kaggle Research Notebook**](notebooks/MBS_END_TO_END_KAGGLE_NOTEBOOK.ipynb)
+[**MBS Paper Simulation Notebook**](notebooks/MBS_PAPER_SIMULATION.ipynb)
 
 This is the primary interactive execution and analysis entry point. It pins a source commit and performs:
 
@@ -32,10 +32,6 @@ The Notebook has executed successfully in GitHub Actions (run [49010251599](http
 
 For Kaggle: open the Notebook, enable Internet for the initial source clone, select a CPU runtime, and run all cells. Outputs are written under `/kaggle/working/MBS_END_TO_END_OUTPUTS` and `/kaggle/working/MBS_END_TO_END_RESULTS.zip`.
 
-### Compact smoke runner
-
-[MBS GitHub Reproduction Runner](notebooks/MBS_GITHUB_REPRODUCTION_RUNNER.ipynb) is a smaller diagnostic notebook for source bootstrap, evidence/tests, short integration checks, and the full coupled periodic smoke script. It is not the primary analysis Notebook.
-
 ## Repository map
 
 | Path | Purpose |
@@ -47,7 +43,7 @@ For Kaggle: open the Notebook, enable Internet for the initial source clone, sel
 | `config/` | Target-paper schedules, provenance records and clearly labelled smoke/reference fixtures |
 | `paper/` | Equation, parameter, source and paper-evidence audits |
 | `reports/` | Curated, dated scientific and software audit reports |
-| `notebooks/` | Primary research Notebook and compact smoke runner |
+| `notebooks/` | Paper simulation notebook for Kaggle and CI |
 | `legacy/` | Compressed, SHA-verified selected V1.0.15 CVS source |
 | `artifacts/` | Portable V1.0.21 provenance and integrity manifest |
 
@@ -75,7 +71,7 @@ The end-to-end Notebook is executed headlessly in GitHub Actions using `nbclient
 - The recovered V1.0.21 portable Core archive contains 90 source files and passed its recorded 199/199 package QA, but the full archive and its self-contained original Notebook are not yet committed as separate source files here.
 - A passing software test, converged smoke run or executable Notebook does not establish physiological validity or reproduce the target paper's 60–70 s transitions.
 
-Current state and scientific blockers: [PROJECT_STATUS.md](PROJECT_STATUS.md) and [NEXT_STEPS.md](NEXT_STEPS.md). Development constraints: [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md).
+Approximate simulation milestones and scientific status: [NEXT_STEPS.md](NEXT_STEPS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md). Development constraints: [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md).
 
 ## Reuse and citation
 
