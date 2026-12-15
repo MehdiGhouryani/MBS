@@ -22,6 +22,7 @@ from mbs.paper_comparison import PRESSURES, compare_raster_windows, compare_trac
 from mbs.periodic_coupled import solve_periodic_coupled_state
 from mbs.pump_motor import MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters
 from mbs.scenarios import DEFAULT_REFERENCE_PHASE_RAD, scenario_parameter_provider, total_volume_rate_provider
+from mbs.speed_replay import endpoint_speed_voltage
 from mbs.target_baselines import load_target_table3_baseline
 from mbs.vascular_audit import ApproximateVolumePlant, SYSTEMIC_PRESSURE_TERMS, systemic_pressure_terms
 
@@ -72,7 +73,7 @@ def make_trace(plant, schedule, times, states):
     ])
 
 
-def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=None):
+def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=None, speed_replay=False):
     baseline = load_target_table3_baseline("heart_failure")
     plant = ApproximateVolumePlant(baseline, config["vascular_unstressed_reduction_fraction"])
     if schedule is None:
@@ -85,7 +86,11 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
     )
     candidate_key = "hf_exercise" if scenario == "hf_exercise" else "hf_rest"
     candidate = candidates[f"{candidate_key}_pretransition_proxy"]
-    omega = config["baseline_speed_rpm"][scenario] * math.tau / 60
+    open_loop = scenario == "constant_speed" or speed_replay
+    start_rpm = config["baseline_speed_rpm"][scenario]
+    if speed_replay and scenario != "constant_speed":
+        start_rpm, end_rpm = targets["figure_text_targets"][scenario]["speed_rpm"]
+    omega = start_rpm * math.tau / 60
     current = mechanical.c * omega / parameters.torque_constant_nm_per_a
     voltage = electrical.k_emf_v_s * omega + electrical.resistance_ohm * current
     initial = pack_state(
@@ -109,9 +114,10 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
         "total_volume_rate_breakpoints_s": (60.0, 70.0), "method": "Radau",
         "rtol": 1e-5, "atol": 1e-7, "max_step_s": 0.025,
     }
-    if scenario == "constant_speed":
+    if open_loop:
+        command = endpoint_speed_voltage(parameters, start_rpm, end_rpm) if scenario != "constant_speed" else voltage
         result = integrate_coupled(
-            plant, parameters, orbit["periodic_state"], (0.0, END_TIME_S), voltage,
+            plant, parameters, orbit["periodic_state"], (0.0, END_TIME_S), command,
             t_eval=np.linspace(0.0, END_TIME_S, round(END_TIME_S / step) + 1), **solver,
         )
         times, states = result.t, result.y.T
@@ -150,7 +156,7 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
             final["reference_flow_lpm"] = reference(end_time)
             trace = pd.concat([trace, final], ignore_index=True)
 
-    if scenario == "constant_speed":
+    if open_loop:
         trace = make_trace(plant, schedule, times, states)
 
     trace.to_csv(output_dir / f"{scenario}.csv", index=False)
@@ -185,6 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
     parser.add_argument("--pump-head", choices=("baseline", "ventrassist-bench"), default="baseline")
+    parser.add_argument("--speed-replay", action="store_true", help="Open loop at the reported speed endpoints.")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/paper_simulation"))
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -200,14 +207,14 @@ def main():
     scenarios = SCENARIOS if args.scenario == "all" else (args.scenario,)
     records = []
     for scenario in scenarios:
-        result = run_scenario(scenario, config, candidates, targets, args.output_dir)
+        result = run_scenario(scenario, config, candidates, targets, args.output_dir, speed_replay=args.speed_replay)
         records.append(result)
         print(json.dumps({key: value for key, value in result.items() if key not in (
             "pre_mean", "post_mean", "table4", "figure_text", "comparison_windows_s",
             "control_diagnostics", "post_systemic_pressure_budget", "figure_window_mae",
         )}), flush=True)
 
-    report = {"mode": "ENGINEERING_APPROXIMATION", "profile": config, "scenarios": records}
+    report = {"mode": "SPEED_ENDPOINT_DIAGNOSTIC" if args.speed_replay else "ENGINEERING_APPROXIMATION", "profile": config, "scenarios": records}
     (args.output_dir / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return int(any(result["status"] != "COMPLETE" for result in records))
 
