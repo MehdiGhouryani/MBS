@@ -35,6 +35,19 @@
       "Qp_lpm": 2.8
     }
   },
+  "figure_text_targets": {
+    "source": "Bakouri et al. (2022), Sections 3.2–3.3 and Figures 6–7; narrative endpoints, with no averaging windows specified",
+    "hf_rest": {
+      "speed_rpm": [2950, 2100],
+      "systemic_flow_lpm": [4.5, 2.0],
+      "estimate_vs_actual_mae_lpm": 0.2637
+    },
+    "hf_exercise": {
+      "speed_rpm": [2800, 3500],
+      "systemic_flow_lpm": [3.5, 2.8],
+      "estimate_vs_actual_mae_lpm": 0.243
+    }
+  },
   "exercise_derivation": {
     "Ees_lv_multiplier": 1.2,
     "Ees_rv_multiplier": 1.2,
