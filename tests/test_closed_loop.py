@@ -2,13 +2,30 @@ import unittest
 from pathlib import Path
 import numpy as np
 
-from mbs.closed_loop import simulate_sampled_closed_loop
+from mbs.closed_loop import MotorLoadObserver, simulate_sampled_closed_loop
 from mbs.coupled import STORAGE_NODES, VALVE_IDS, CoupledParameters, pack_state
 from mbs.estimator import ARXStructure, RecursiveARX, TwoStageARXFlowEstimator
 from mbs.fuzzy import FuzzyPIController, load_fis_vertex_config
 from mbs.pump_motor import (
     MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters,
 )
+
+
+class MotorObserverTests(unittest.TestCase):
+    def test_recovers_distinct_steady_loads_at_equal_speed(self):
+        electrical = MotorElectricalParameters(0.01, 1.0, 0.01)
+        m = MotorMechanicalParameters(0.001, 0, 1.456e-8, 0.001, 0)
+        for flow in (2, 4):
+            w = 250.0
+            current = (m.c*w + m.b*flow*w**2) / 0.2
+            voltage = electrical.k_emf_v_s*w + current*electrical.resistance_ohm
+            observer = MotorLoadObserver(electrical, m, 0.2, 0.1)
+            self.assertEqual(observer.update(w, current, 0.0, 3.0), 3.0)
+            self.assertAlmostEqual(observer.update(w, current, voltage, 3.0), flow)
+
+    def test_rejects_flow_independent_motor(self):
+        with self.assertRaises(ValueError):
+            MotorLoadObserver(params().motor_electrical, params().motor_mechanical, 0.5, 0.1)
 
 
 class FakeCVSPlant:
