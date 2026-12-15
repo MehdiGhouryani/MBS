@@ -75,7 +75,10 @@ def make_trace(plant, schedule, times, states):
 
 def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=None, speed_replay=False):
     baseline = load_target_table3_baseline("heart_failure")
-    plant = ApproximateVolumePlant(baseline, config["vascular_unstressed_reduction_fraction"])
+    plant = ApproximateVolumePlant(
+        baseline, config["vascular_unstressed_reduction_fraction"],
+        thoracic_mmHg=config.get("thoracic_mmHg", 0.0),
+    )
     if schedule is None:
         schedule = scenario_parameter_provider(scenario)
     volume_rate = total_volume_rate_provider(scenario)
@@ -191,12 +194,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
     parser.add_argument("--pump-head", choices=("baseline", "ventrassist-bench"), default="baseline")
+    parser.add_argument("--end-expiration", action="store_true", help="Lim closed-chest sensitivity at -4 mmHg.")
     parser.add_argument("--paper-reference", action="store_true", help="Use the literal section 2.5 sinusoid (4 L/min).")
     parser.add_argument("--speed-replay", action="store_true", help="Open loop at the reported speed endpoints.")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/paper_simulation"))
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     config = read_config("approximate_paper_simulation.json")
+    if args.end_expiration:
+        config["thoracic_mmHg"] = -4.0
+        config["thoracic_source"] = "Lim 2010 Eq. 2, fixed end-expiration sensitivity, doi:10.1109/TBME.2009.2031629"
     if args.paper_reference:
         if args.speed_replay:
             parser.error("--paper-reference requires closed-loop control")
