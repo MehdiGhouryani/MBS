@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from scripts.run_paper_simulation import cycle_statistics
+from mbs.paper_comparison import cycle_statistics
 
 
 class PaperSimulationComparisonTests(unittest.TestCase):
