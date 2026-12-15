@@ -88,7 +88,7 @@ class AxisCalibration:
         if sigma_px.ndim > 0 and sigma_px.shape != coordinates.shape:
             raise DigitizationError("uncertainty array must match the pixel coordinate shape")
         if self.scale == "linear":
-            sigma_value = abs(self.slope) * sigma_px
+            sigma_value = np.broadcast_to(abs(self.slope) * sigma_px, coordinates.shape)
         else:
             # First-order propagation through value = exp(slope*pixel + intercept).
             sigma_value = value * abs(self.slope) * sigma_px

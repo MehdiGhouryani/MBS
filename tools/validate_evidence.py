@@ -19,7 +19,7 @@ def main() -> int:
     evidence = read_rows(EVIDENCE)
     conflicts = read_rows(CONFLICTS)
     assert len(evidence) == 34, f"expected 34 evidence anchors, got {len(evidence)}"
-    assert len(conflicts) == 9, f"expected 9 source conflicts, got {len(conflicts)}"
+    assert len(conflicts) == 10, f"expected 10 source conflicts, got {len(conflicts)}"
     required = {"id", "scenario", "signal", "value", "unit", "evidence_type", "source", "objective_role"}
     assert required.issubset(evidence[0]), "evidence schema is incomplete"
     ids = [row["id"] for row in evidence]

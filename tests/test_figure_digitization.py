@@ -32,6 +32,8 @@ class FigureDigitizationTests(unittest.TestCase):
         trace = digitize_trace([(0, 100), (50, 50), (100, 0)], x_axis, y_axis, (1.0, 2.0))
         np.testing.assert_allclose(trace.x, [0, 5, 10], atol=1e-12)
         np.testing.assert_allclose(trace.y, [0, 10, 20], atol=1e-12)
+        self.assertEqual(trace.sigma_x.shape, trace.x.shape)
+        self.assertEqual(trace.sigma_y.shape, trace.y.shape)
         np.testing.assert_allclose(trace.sigma_x, [0.1, 0.1, 0.1], atol=1e-12)
         np.testing.assert_allclose(trace.sigma_y, [0.4, 0.4, 0.4], atol=1e-12)
 

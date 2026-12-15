@@ -1,4 +1,4 @@
-# Figure 6/7 digitization protocol
+# Figure 5–7 digitization protocol
 
 ## Publisher sources
 
@@ -12,10 +12,13 @@ The publisher HTML exposes the figures as split raster panels:
 - Figure 7, panels (a)–(b): https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007a-550.jpg
 - Figure 7, panels (c)–(h): https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007b-550.jpg
 
-The available HTML rasters are 550-pixel-wide composites. They support panel
-identification and qualitative direction checks, but are not yet accepted as
-a sufficiently precise source for raw time-series extraction. No points from
-these rasters are currently stored as measured paper data.
+The 550-pixel publisher composites are the source of the [raster calibration](evidence/figure_raster_calibration.json), [reference windows](evidence/figure_reference_windows.csv), and [Figure 5 loop bounds](evidence/figure5_pv_bounds.csv). The manifest stores the exact URLs, SHA-256 hashes, labelled tick coordinates, masks and thresholds. Preserve each source as `<asset>-550.jpg` in one directory and run:
+
+```bash
+python scripts/digitize_paper_figures.py --source-dir path/to/rasters
+```
+
+The raster center for each window is the mean of the per-column medians of retained ink. The min/max describe the retained raster band. The two-pixel uncertainty is an axis-resolution allowance. Line overlaps, phase and raster threshold selection add uncertainty. The 6g/7g values describe the combined ink of the two curves and are excluded from per-signal comparisons. Figure 5 keeps the printed legend labels. Its labelled before loop spans about 10–84 mL and its labelled after loop about 417–461 mL. Section 3.1 describes a leftward shift. The signed shift is excluded from fitting.
 
 ## Traceable extraction procedure
 

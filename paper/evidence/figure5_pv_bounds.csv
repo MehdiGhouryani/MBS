@@ -1,0 +1,3 @@
+panel,curve,lv_volume_min_ml,lv_volume_max_ml,lv_pressure_min_mmHg,lv_pressure_max_mmHg,volume_pixel_uncertainty_ml,pressure_pixel_uncertainty_mmHg
+5,legend_before,9.68088,83.96006,-0.09784,71.21405,2.06331,1.10561
+5,legend_after,417.18473,460.51425,18.69754,117.09689,2.06331,1.10561

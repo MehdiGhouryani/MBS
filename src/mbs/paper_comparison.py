@@ -88,3 +88,19 @@ def compare_trace(trace, scenario, targets, period, end_s):
             "trend": trends, "paper_estimate_vs_actual_mae_lpm": figure_targets["estimate_vs_actual_mae_lpm"],
         }
     return result
+
+
+def compare_raster_windows(trace, reference):
+    """Compare like-for-like signals on the raster's original time axis."""
+    for row in reference:
+        signal = row["signal"]
+        if signal not in trace:
+            continue
+        model = cycle_statistics(trace, signal, row["start_s"], row["end_s"])
+        yield {
+            **row,
+            "model_mean": model["cycle_mean"],
+            "model_min": model["cycle_min"],
+            "model_max": model["cycle_max"],
+            "model_mean_minus_raster_center": model["cycle_mean"] - row["center_mean"],
+        }

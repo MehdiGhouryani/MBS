@@ -17,7 +17,7 @@ from mbs.closed_loop import simulate_sampled_closed_loop
 from mbs.coupled import CoupledParameters, STORAGE_NODES, integrate_coupled, pack_state
 from mbs.estimator import ARXStructure, RecursiveARX, TwoStageARXFlowEstimator
 from mbs.fuzzy import FuzzyPIController, load_fis_vertex_config
-from mbs.paper_comparison import PRESSURES, compare_trace
+from mbs.paper_comparison import PRESSURES, compare_raster_windows, compare_trace
 from mbs.periodic_coupled import solve_periodic_coupled_state
 from mbs.pump_motor import MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters
 from mbs.scenarios import DEFAULT_REFERENCE_PHASE_RAD, scenario_parameter_provider, total_volume_rate_provider
@@ -169,6 +169,13 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
     summary["aortic_pressure_range_mmHg"] = [float(trace["P_ao_mmHg"].min()), float(trace["P_ao_mmHg"].max())]
     if summary["status"] == "COMPLETE":
         summary.update(compare_trace(trace, scenario, targets, period, end_time))
+        references = pd.read_csv(ROOT / "paper/evidence/figure_reference_windows.csv")
+        reference = references[references["scenario"] == scenario].to_dict("records")
+        comparisons = list(compare_raster_windows(trace, reference))
+        if comparisons:
+            path = output_dir / f"{scenario}_figure_comparison.csv"
+            pd.DataFrame(comparisons).to_csv(path, index=False, float_format="%.5f")
+            summary["figure_comparison_csv"] = path.name
     return summary
 
 
