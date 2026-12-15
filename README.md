@@ -9,7 +9,7 @@ Research reconstruction of:
 
 Run [MBS Paper Simulation](notebooks/MBS_PAPER_SIMULATION.ipynb), the repository’s single notebook. In Kaggle, enable Internet, select a CPU runtime and run all cells. Each run places its diagnostics in a fresh directory under `MBS_END_TO_END_OUTPUTS/` and writes `MBS_END_TO_END_RESULTS.zip`.
 
-The notebook verifies the pinned model, shows the paper baselines and schedules, and runs open-loop, sampled closed-loop and periodic smoke checks. It also runs Constant Speed, HF/Rest and HF/Exercise through 80 s with a documented engineering approximation. The CLI equivalent is `python scripts/run_paper_simulation.py`.
+The notebook verifies the pinned model, shows the paper baselines and schedules, and runs open-loop and sampled closed-loop smoke checks. It also runs Constant Speed, HF/Rest and HF/Exercise through 80 s with a documented engineering approximation. The selected engineering trial prioritizes Rest pressure and Exercise flow. Exercise flow still changes in the wrong direction. Read `paper_comparison.csv` in the ZIP. The CLI equivalent is `python scripts/run_paper_simulation.py --motor-observer --paper-reference --shared-aortic-trial`. The unflagged CLI retains the original baseline.
 
 For the verified Kaggle status and new-chat handoff, start with [NEXT_STEPS.md](NEXT_STEPS.md). See the [paper-to-code map](paper/REFERENCE.md), [reference data](paper/REFERENCE_DATA.md) and [runtime map](PROJECT_STATUS.md).
 
