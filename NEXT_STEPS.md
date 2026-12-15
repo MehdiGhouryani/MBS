@@ -4,6 +4,19 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## Motor feedback and endpoint compatibility
+
+The notebook exports `paper_simulation/drive_check.csv` for completed sampled HF cases. Tested against the two saved end-expiration runs without integration. The fixed ARX estimator sees only applied PWM. With a = b = d = 0, pump flow cannot affect motor speed or current. For the provisional drive the steady duty at mechanical speed ω is (0.01 + 1 × 0.001 / 0.2) × ω / 6. The two stages give 5 L/min per unit duty.
+
+| Case | Narrative rpm | Steady duty | Implied estimate (L/min) | Table Qp (L/min) | Required steady Pao − Plv (mmHg) |
+|---|---:|---:|---:|---:|---:|
+| Rest | 2100 | 0.550 | 2.75 | 2.0 | 43.13 |
+| Exercise | 3500 | 0.916 | 4.58 | 2.8 | 106.56 |
+
+These are conditional steady calculations using the provisional head and cannula. The paper does not establish simultaneous steady endpoints. In the saved Exercise run, sampled flow bias shifted from −0.12 to −1.15 L/min. A single gain change cannot match both endpoint pairs. The speed increase follows the scheduled reference via PWM. The model cannot respond to an independent hydraulic disturbance through that feedback path.
+
+Prioritize paired load, speed and current measurements to identify flow-dependent torque and synchronized PWM and flow for the estimator. Avoid fitting the two endpoints as calibration data. Retain the simulated pump flow for evaluation only.
+
 ## 2026-12-15 · Figure and endpoint audit
 
 Visually checked publisher panels [6a–f](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g006a-550.jpg), [7a–b](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007a-550.jpg) and [7c–h](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007b-550.jpg) at 550 px. The visible scales support the existing approximate readings. No higher-resolution re-extraction was available.
