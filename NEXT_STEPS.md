@@ -120,3 +120,20 @@ The pinned notebook ran end to end on Python 3.12.16. All 110 tests passed. The 
 ## Kaggle notebook preparation
 
 The notebook fetches the exact source commit into a temporary directory, shows per-scenario progress, and includes a simulation log in the export. Failed runs export a separate partial ZIP. See the [Kaggle run instructions](notebooks/README.md). The [preceding GitHub Actions run](https://github.com/MehdiGhouryani/MBS/actions/runs/49518937956) verified the pinned model and baseline bundle on Python 3.11.
+
+## Kaggle evidence and correction runs
+
+The supplied Kaggle run completed all three 80 s scenarios and 110 tests. Its 19-file archive passed CRC validation on review. The source pin was `9de64dea0ec208a10f946cff0e7df275ddfe7e57` and the archive SHA-256 was `96ecd380d4789bcce97b72364f524e0e6619b8d1b14489eb1bab607d318487e3`.
+
+Run the baseline and four local trials with `python scripts/run_protocol_sensitivity.py --group corrections`. In the notebook, `RUN_CORRECTION_EXPERIMENTS = True` adds the selected Rest and Exercise trials while retaining the baseline run. The trial outputs are exported under `correction_experiments/`. All four local trials reached 80 s with absolute volume-balance residual under 0.000001 mL.
+
+| Trial | Holdout aortic MAE (mmHg) | Holdout systemic flow MAE (L/min) | Last-cycle left atrial pressure (mmHg) | Pre-to-post systemic flow change (L/min) |
+|---|---:|---:|---:|---:|
+| HF/Rest Kaggle baseline | 66.95 | 0.12 | 16.69 | −1.70 |
+| HF/Rest pressure–flow trial | 23.19 | 0.20 | 15.17 | −3.02 |
+| HF/Rest high afterload | 9.43 | 0.21 | 14.45 | −3.35 |
+| HF/Exercise Kaggle baseline | 15.91 | 1.75 | 18.94 | +1.39 |
+| HF/Exercise low-flow trial | 25.06 | 0.04 | 26.36 | +0.13 |
+| HF/Exercise high afterload | 28.10 | 0.33 | 27.42 | −0.16 |
+
+The notebook selects the moderate Rest trial to balance the last-cycle aortic pressure (111.80 mmHg), atrial pressure (15.17 mmHg), and pump flow (2.37 L/min). The higher-afterload Rest trial gives a closer late raster pressure but increases the fit-window aortic MAE to 34.84 mmHg versus 22.18 for the baseline. The selected Exercise trial reproduces the sign of the systemic flow change with a smaller decline than the raster, and it moves left atrial pressure farther from the paper reference. The final Exercise resistance for that trial is 1.9425 mmHg·s/mL. This overrides the article's nominal 0.555 value as a sensitivity experiment. The common paper-schedule profile remains the default.
