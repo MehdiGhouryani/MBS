@@ -9,6 +9,7 @@ python scripts/run_paper_simulation.py
 python scripts/run_protocol_sensitivity.py --group protocol
 python scripts/run_protocol_sensitivity.py --group hydraulics
 python scripts/run_protocol_sensitivity.py --group vascular
+python scripts/run_protocol_sensitivity.py --group control
 ```
 
 The sensitivity runner writes one trace and summary per case. Use `--case` to select individual cases. The [comparison module](src/mbs/paper_comparison.py) uses the 59.2–60 s and 79.2–80 s cycles with interpolated boundaries and time-weighted means. Table 4 leaves the pressure statistic unspecified, so the JSON also reports distance to the sampled cycle range.
@@ -61,6 +62,30 @@ Higher pump head brings aortic and left atrial pressure closer to the reference 
 
 The last baseline cycle decomposes mean aortic pressure into 10.43 mmHg central venous pressure and drops of 7.96 (aorta to systemic artery), 43.49 (artery to capillary), 4.70 (capillary to vein) and 0.55 (vein to vena cava). Raising resistance increases the dominant drop to 51.80 mmHg, while systemic flow falls from 2.35 to 1.87 L/min. Pressure and pump flow move toward their references, while left atrial pressure moves away. The production profile uses the article’s HF/Rest resistance schedule. The alternate resistance and elastance settings are explicit sensitivity experiments.
 
-## Next stage
+## HF/Rest controller review
 
-Inspect the HF/Rest balance between actual and estimated pump flow, reference tracking, and PWM saturation. Compare these errors on the same cardiac windows and use the pressure budget to judge whether a controller or estimator change improves the three targets together. Keep the original protocol as the regression baseline.
+| Stage | Completed action | Remaining at that stage |
+|---|---|---:|
+| Instrument | Recorded requested and applied duty separately. Added duration-weighted estimation, tracking and clipping metrics before, during and after the ramp. | ~35% |
+| Run | Replayed baseline, lowered the PWM floor from 45% to 35%, and reduced estimator input gain by 10% in separate trials. All reached 80 s. | ~10% |
+| Verify | Passed 109 tests and regenerated the controller table in the notebook from the verified trace. | 0% for this review |
+
+| HF/Rest trial | Transition estimation bias (L/min) | Transition actual tracking MAE (L/min) | Last-cycle lower clipping | Mean aortic pressure (mmHg) | Mean pump flow (L/min) |
+|---|---:|---:|---:|---:|---:|
+| Baseline | +0.967 | 0.830 | 25.0% | 67.13 | 2.53 |
+| Lower PWM floor | +0.990 | 0.888 | 12.5% | 61.94 | 2.32 |
+| Lower estimator gain | +0.539 | 0.547 | 25.0% | 67.89 | 2.56 |
+
+Baseline transition bias is positive, while last-cycle bias is −0.056 L/min. A single gain reduction improves transition tracking but increases last-cycle estimation MAE from 0.373 to 0.426 L/min on these sampled windows. Lowering the PWM floor reduces clipping and brings pump flow closer to Table 4, while worsening aortic and left atrial pressure. Keep the baseline controller settings in the production approximation.
+
+## Remaining to the final research deliverable
+
+**Approximately 25% remains** for a documented and quantitatively compared approximation. The executable approximation is complete. This estimate tracks remaining deliverables rather than physiological accuracy.
+
+| Remaining work | Share of total |
+|---|---:|
+| Identify a pressure/flow and estimator approximation using separate fit and holdout windows, then retest all three scenarios. Preserve the paper protocol and label engineering assumptions. | ~10% |
+| Extract usable reference traces from Figures 5–7 and report comparable windows, errors and uncertainty for each scenario. | ~10% |
+| Verify the final pinned notebook and exported bundle in the intended runtime and record the reproducible release. | ~5% |
+
+Next, extract the reference windows and traces before further tuning. Start with Figures 6a/b/g and 7a/b/g so speed, systemic flow and estimated/reference flow can be compared separately. Exact source-equivalent reproduction still depends on unpublished parameters and raw traces.
