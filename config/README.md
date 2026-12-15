@@ -22,3 +22,5 @@ The `related_*.json` files document values or structures from related estimator,
 - Do not silently promote a related-paper value or synthetic fixture to a target parameter.
 - Preserve source, unit, scenario, uncertainty and status metadata.
 - Update the corresponding evidence note under `paper/` when a configuration value changes.
+
+- [approximate_paper_simulation.json](approximate_paper_simulation.json) records the provisional profile for the three executable paper protocols.

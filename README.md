@@ -9,7 +9,7 @@ Research reconstruction of:
 
 Run [MBS Paper Simulation](notebooks/MBS_PAPER_SIMULATION.ipynb), the repository’s single notebook. In Kaggle, enable Internet, select a CPU runtime and run all cells. Each run places its diagnostics in a fresh directory under `MBS_END_TO_END_OUTPUTS/` and writes `MBS_END_TO_END_RESULTS.zip`.
 
-The notebook verifies the pinned model, shows the paper baselines and schedules, and runs open-loop, sampled closed-loop and periodic smoke checks. The next milestone is a complete approximate run of Constant Speed, HF/Rest and HF/Exercise through the 60–70 s transition.
+The notebook verifies the pinned model, shows the paper baselines and schedules, and runs open-loop, sampled closed-loop and periodic smoke checks. It also runs Constant Speed, HF/Rest and HF/Exercise through 80 s with a documented engineering approximation. The CLI equivalent is `python scripts/run_paper_simulation.py`.
 
 Read the [paper-to-code map](paper/REFERENCE.md), [current implementation status](PROJECT_STATUS.md) and [implementation queue](NEXT_STEPS.md).
 

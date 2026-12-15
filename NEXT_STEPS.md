@@ -1,10 +1,39 @@
-# Next steps
+# MBS progress and next steps
 
-## First complete approximate simulation
+**Milestone:** approximate end-to-end paper simulation. All three protocols complete locally from the HF baseline through 80 s. This milestone measures executable coverage and trace export. Scientific agreement is measured by the residuals below.
 
-1. Add one CLI runner for Constant Speed, HF/Rest and HF/Exercise. Reuse the existing schedules, 16-state integrator, periodic initializer and sampled controller. Start each run from its HF baseline and integrate through the 60–70 s transition to at least 80 s. Keep the Healthy Table 3 benchmark separate.
-2. Put provisional pump/motor and PWM settings, estimator coefficients and the V_total transfer rule in an explicit approximation profile with units and provenance. Use fixed rotor speed for Constant Speed and the existing ARX/Fuzzy-PI loop for HF/Rest and HF/Exercise. Record any omitted Kalman correction and document the provisional choices.
-3. Run all three protocols before refining individual parameters. Save time series for pump speed, reference/estimated/actual pump flow, pressures and total volume. Print one diagnostic summary per scenario with status, end time, flow/pressure ranges and mass-balance error. Preserve partial traces and report the first failure. The current proportional sink has previously failed near 69.57 s in HF/Rest, so verify this transition first when selecting the approximate transfer rule.
-4. Call the same runner from [MBS Paper Simulation](notebooks/MBS_PAPER_SIMULATION.ipynb). Export the traces and compare the paper's available Table 4 statistics and Figure 6/7 trends. Record residuals with the chosen statistic conventions and mark the run as an engineering approximation.
+| Stage | Completed action | Remaining at that stage |
+|---|---|---:|
+| Preparation | Read the article, mapped sources to code, and consolidated the workflow into one notebook. | ~40% |
+| Implementation | Added a CLI, converged per-protocol starting states, and recorded actuator, estimator and volume-transfer assumptions in a shared profile. | ~25% |
+| Scenario verification | Ran Constant Speed, HF/Rest and HF/Exercise to 80 s. Checked final volumes, mass balance, fixed speed and Table 4 residuals. | ~5% |
+| Notebook and export | The notebook calls the same CLI and exports CSV traces, plots, source revision and assumptions. | 0% after ZIP verification |
 
-The first milestone is three executable, repeatable transitions with inspectable traces. Source-calibrated reproduction is a separate milestone covering the pump/motor parameters, V_total mapping, estimator/Kalman and PWM settings, and source-based comparison tolerances. See [project status](PROJECT_STATUS.md) and the [previous research backlog](https://github.com/MehdiGhouryani/MBS/blob/e591c24cab2b528550e6163c222b597a88e86dd3/NEXT_STEPS.md).
+## Run
+
+```bash
+python scripts/run_paper_simulation.py
+```
+
+Run the [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) to also generate the plots and ZIP. The [approximation profile](config/approximate_paper_simulation.json) uses provisional actuator and PWM settings, a fixed two-stage ARX proxy, a 0.25 L/min reference amplitude, proportional volume removal and an 85% reduction of the removed volume in the vascular unstressed-volume term. The paper does not specify that volume mapping. Kalman correction and online RLS adaptation are omitted in this profile. The Healthy Table 4 row is a separate reference.
+
+## First execution
+
+| Protocol | End (s) | Final volume (mL) | Speed before → after (rpm) | Mean pump flow after (L/min) |
+|---|---:|---:|---:|---:|
+| Constant Speed | 80 | 5500.000 | 2950 → 2950 | 3.75 |
+| HF/Rest | 80 | 2900.001 | 3356 → 1891 | 2.53 |
+| HF/Exercise | 80 | 5800.000 | 2009 → 2292 | 4.11 |
+
+Absolute mass-balance residuals were below 0.000001 mL. Pressure values below are **last-cycle mean minus Table 4 target**. Table 4 does not define its pressure statistic. The JSON also reports cycle minima and maxima.
+
+| Protocol | ΔP_la (mmHg) | ΔP_ao (mmHg) | ΔP_lv (mmHg) | ΔQp (L/min) |
+|---|---:|---:|---:|---:|
+| HF/Rest | +1.70 | −32.85 | −60.21 | +0.53 |
+| HF/Exercise | +8.93 | −7.81 | −40.30 | +1.31 |
+
+Rest speed falls and Exercise speed rises as in the article. The model’s systemic flow rises during Exercise, while §3.3 reports a decrease.
+
+## Next stage
+
+Use the Figure 6–7 speed, flow and pressure traces to establish comparison windows and pressure statistics. Then refine the shared pump/estimator profile and the HF/Rest volume treatment against those observables, and rerun all three scenarios with the same CLI. See the [paper-to-code map](paper/REFERENCE.md).
