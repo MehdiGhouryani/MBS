@@ -78,14 +78,28 @@ The last baseline cycle decomposes mean aortic pressure into 10.43 mmHg central 
 
 Baseline transition bias is positive, while last-cycle bias is −0.056 L/min. A single gain reduction improves transition tracking but increases last-cycle estimation MAE from 0.373 to 0.426 L/min on these sampled windows. Lowering the PWM floor reduces clipping and brings pump flow closer to Table 4, while worsening aortic and left atrial pressure. Keep the baseline controller settings in the production approximation.
 
+## Raster comparisons from Figures 5–7
+
+The 550 px publisher images yielded 216 two-second windows from 12 panels. The model exports 90 like-for-like windows per controlled scenario, preserving the printed time axis. The panels for estimated and desired flow (6g/7g) are stored as combined raster envelopes because the traces overlap. Figure 5 loop bounds preserve the legend order, which conflicts with the direction in the text. See [calibration and regeneration](paper/FIGURE_DIGITIZATION_PROTOCOL.md).
+
+| Signal at 74–76 s | Raster center | Baseline model mean |
+|---|---:|---:|
+| HF/Rest systemic flow (L/min) | 2.15 | 2.24 |
+| HF/Rest speed (rpm) | 1901 | 1902 |
+| HF/Rest aortic pressure (mmHg) | 131.93 | 65.25 |
+| HF/Exercise systemic flow (L/min) | 2.28 | 4.03 |
+| HF/Exercise speed (rpm) | 3080 | 2306 |
+
+The raster comparison and Table 4 use separate evidence. The 74–76 s HF/Rest raster pressure center lies above the Table 4 scalar reference of 100 mmHg. The pressure statistic for Table 4 is unspecified. The digitization does not resolve that difference.
+
 ## Remaining to the final research deliverable
 
-**Approximately 25% remains** for a documented and quantitatively compared approximation. The executable approximation is complete. This estimate tracks remaining deliverables rather than physiological accuracy.
+**Approximately 18% remains** for a documented and quantitatively compared approximation. This is an estimate of remaining work.
 
-| Remaining work | Share of total |
+| Remaining work | Approximate share |
 |---|---:|
-| Identify a pressure/flow and estimator approximation using separate fit and holdout windows, then retest all three scenarios. Preserve the paper protocol and label engineering assumptions. | ~10% |
-| Extract usable reference traces from Figures 5–7 and report comparable windows, errors and uncertainty for each scenario. | ~10% |
-| Verify the final pinned notebook and exported bundle in the intended runtime and record the reproducible release. | ~5% |
+| Finalize fit and holdout windows, document ambiguous overlays and Figure 5 ordering. | 3% |
+| Fit and test a pressure/flow and estimator approximation on separate windows with all three scenarios. | 10% |
+| Verify the final pinned notebook and bundle in the intended runtime, and record the release. | 5% |
 
-Next, extract the reference windows and traces before further tuning. Start with Figures 6a/b/g and 7a/b/g so speed, systemic flow and estimated/reference flow can be compared separately. Exact source-equivalent reproduction still depends on unpublished parameters and raw traces.
+Next, establish fit and holdout windows for the digitized signals and choose explicit pressure objectives before modifying the approximation. Preserve the published protocol and label alternative actuator, vascular and estimator settings as experiments.
