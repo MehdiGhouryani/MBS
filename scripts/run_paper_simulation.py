@@ -93,8 +93,34 @@ def make_trace(plant, schedule, times, states):
     ])
 
 
+def shared_aortic_trial():
+    """One effective resistance from the last fitting window, ignoring storage."""
+    windows = pd.read_csv(ROOT / "paper/evidence/figure_reference_windows.csv")
+    rows = windows[(windows.start_s == 68) & (windows.end_s == 70)]
+    data = rows.pivot(index="scenario", columns="signal", values="center_mean")
+    # Sample means at 0.1 s including both endpoints, observer run b9b9559.
+    pvc = {"hf_rest": 11.741813, "hf_exercise": 12.687741}
+    r = load_target_table3_baseline("hf").plant.base_resistances
+    xx = xy = 0.0
+    implied = {}
+    for case, pressure in pvc.items():
+        q = float(data.loc[case, "systemic_flow_lpm"]) / 0.06
+        rsa = scenario_parameter_provider(case)(69.0)["R_sa"]
+        drop = float(data.loc[case, "P_ao_mmHg"]) - pressure - q * (rsa + r["R_sv"] + r["R_vc"])
+        implied[case] = drop / q
+        xx += q*q
+        xy += q*drop
+    if not np.isfinite(xy) or xy <= 0 or xx <= 0:
+        raise ValueError("Invalid effective aortic resistance")
+    return dict(R_ao=xy/xx, units="mmHg s/mL", original=r["R_ao"], implied=implied,
+                window_s=[68, 70], simulated_Pvc_mmHg=pvc,
+                source="Engineering sensitivity only, Figures 6/7 and observer b9b9559; quasi-steady")
+
+
 def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=None, speed_replay=False):
     baseline = load_target_table3_baseline("heart_failure")
+    if scenario != "constant_speed" and "shared_aortic_trial" in config:
+        baseline.plant.base_resistances["R_ao"] = config["shared_aortic_trial"]["R_ao"]
     plant = ApproximateVolumePlant(
         baseline, config["vascular_unstressed_reduction_fraction"],
         thoracic_mmHg=config.get("thoracic_mmHg", 0.0),
@@ -220,6 +246,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
     parser.add_argument("--pump-head", choices=("baseline", "ventrassist-bench"), default="baseline")
+    parser.add_argument("--shared-aortic-trial", action="store_true", help="HF-only effective aortic resistance sensitivity.")
     parser.add_argument("--motor-observer", action="store_true", help="Bench hydraulic torque proxy and motor residual observer.")
     parser.add_argument("--end-expiration", action="store_true", help="Lim closed-chest sensitivity at -4 mmHg.")
     parser.add_argument("--paper-reference", action="store_true", help="Use the literal section 2.5 sinusoid (4 L/min).")
@@ -228,6 +255,11 @@ def main():
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     config = read_config("approximate_paper_simulation.json")
+    if args.shared_aortic_trial:
+        if not (args.motor_observer and args.paper_reference) or args.end_expiration or args.pump_head != "baseline":
+            parser.error("Shared trial requires --motor-observer --paper-reference, baseline head and zero thoracic offset")
+        config["shared_aortic_trial"] = shared_aortic_trial()
+        print(json.dumps(config["shared_aortic_trial"]), flush=True)
     if args.motor_observer:
         if args.speed_replay:
             parser.error("Motor observer requires closed-loop control")
