@@ -4,6 +4,15 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## 2026-12-15 · Feasibility before any more runs
+
+The notebook now exports `vascular_feasibility.csv` before integration. For periodic averages the kernel has zero net P_sa compartment storage, so AO_TO_SA and SA_TO_SC agree. The capillary node has no storage. Assuming Qs denotes that main path, Psv = Pao − (Rao + Rsa + Rsv) × Qs / 0.06 for L/min. The linear venous law with nonnegative effective V0 requires Vsv ≥ Psv / Esv. Model priors are Rao 0.2, Rsv 0.12 mmHg·s/mL and Esv 0.013 mmHg/mL. See the [kernel](legacy/MBS_TARGET_PLANT_V1_0_15.py.gz) and [figure readings](paper/evidence/figure_reference_windows.csv).
+
+* Rest 72–78 s centers imply at least 6179 mL in systemic veins alone, versus 2900 mL total. Even averaging raster minima for pressure and maxima for flow requires 5632 mL. This is conditional on periodic means and signal mapping. Figure centers can differ from time averages. The result does not invalidate the publication or apply directly to Table 4.
+* Exercise centers require at least 1798 of 5800 mL, an inconclusive bound. Using the prior literal run's final-cycle pressure drops, AO_TO_SA = 13.290 × 0.06 / 0.2 = 3.99 L/min and SC_TO_SV = 7.988 × 0.06 / 0.12 = 3.99 L/min. Changing between those outputs cannot explain the gap to 2.8.
+
+**Decision.** Avoid tuning PWM or unstressed volume alone against paired Rest figure centers. Obtain the original Qs measurement location, pressure statistic and human vascular pressure–volume law before changing priors. Keep published schedules and report figure and table errors separately. No additional integration for this screen.
+
 ## 2026-12-15 · Closed-loop reference comparison
 
 Local runner [a65cf9b](https://github.com/MehdiGhouryani/MBS/commit/a65cf9bdbc1c338e448e25afd1aaec53a411db7f), baseline head, `--paper-reference` (notebook `PAPER_REFERENCE = True`). Both HF cases completed 80 s with volume schedule errors below 0.002 mL. Only the commanded sinusoid amplitude changed from 0.25 to 4 L/min per §2.5. This allows negative commands. Exercise follows Methods (mean 2.5 → 3), contractility +20%, R_sa 1.11 → 0.555 over 60–70 s. Keep the verified default for regression. No further Kaggle replay needed for this check.
