@@ -51,6 +51,33 @@ The previous table shows the first execution. The reviewed comparison uses the s
 
 The exercise LV pressure target of 80 mmHg lies inside the modeled sampled range of 10.36–110.90 mmHg. The exercise systemic-flow change is +1.39 L/min in the model and −0.7 L/min in the paper narrative. Figure 7a also shows a decrease, with a peak near 3.5 L/min around 50 s and a visual estimate near 2.3 L/min at 80 s. The figure and narrative support the direction as a comparison target. Their endpoint values and timing differ. [Figure 7a](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007a-550.jpg)
 
+## Protocol sensitivity
+
+| Stage | Completed action | Remaining at that stage |
+|---|---|---:|
+| Set up | Added a reproducible sensitivity runner using the existing solver and comparison windows. Started five one-at-a-time perturbations. | ~40% |
+| First results | Verified both Rest perturbations and the Exercise resistance and reference perturbations through 80 s. | ~15% |
+| Verify | Verified the Exercise elastance perturbation, compared all five runs with the existing 85% baseline, and passed all 106 tests. | 0% for this sensitivity study |
+
+Run `python scripts/run_protocol_sensitivity.py` to reproduce the baseline and perturbations. Use `--case` to select one or more cases. The script writes a trace and summary to each case directory. Each run starts from its own periodic HF state. The 60–70 s total-volume schedule and proportional compartment sink are the same in the Rest cases. The varied fraction weights only how much of the removed volume is reflected in the vascular unstressed-volume term.
+
+| HF/Rest compensation | Post-cycle mean aortic pressure (mmHg) | Post-cycle mean left atrial pressure (mmHg) |
+|---|---:|---:|
+| 70% | 63.60 | 13.19 |
+| 85%, baseline | 67.13 | 16.69 |
+| 95% | 69.30 | 18.91 |
+
+Increasing compensation from 85% to 95% raises mean aortic pressure by 2.17 mmHg but also moves mean left atrial pressure farther from the Table 4 reference. The aortic target of 100 mmHg still lies outside the simulated cycle.
+
+| HF/Exercise perturbation | Systemic flow change (L/min) |
+|---|---:|
+| Published schedule, approximate model baseline | +1.393 |
+| Hold systemic vascular resistance at 1.11 mmHg·s/mL | +0.474 |
+| Hold mean reference flow at 2.5 L/min | +1.077 |
+| Hold LV/RV elastances at HF baselines | +1.149 |
+
+The resistance change has the largest effect of these individual perturbations. None of the tested changes reproduce the decreasing systemic flow seen in Figure 7a. Each perturbation reached 80 s with absolute mass residual below 0.000001 mL. The production approximation still uses 85% compensation and the full Exercise schedule.
+
 ## Next stage
 
-Test the sensitivity of HF/Rest aortic pressure to the volume-allocation assumption. Then identify which terms in the Exercise schedule drive the wrong systemic-flow direction, using Figure 7a for direction until its timing and target windows are reconciled. Keep all three 80 s runs as the regression baseline. See the [paper-to-code map](paper/REFERENCE.md).
+Test pressure–flow coupling in HF/Rest at the same volume schedule. Compare pump head and cannula resistance variants using both aortic pressure and pump flow, with left atrial pressure as an additional check. Keep the paper’s Exercise resistance ramp and check the direction of systemic flow as a separate criterion.

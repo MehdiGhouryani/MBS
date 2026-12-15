@@ -161,10 +161,11 @@ def compare_trace(trace, scenario, targets, period, end_s):
     return result
 
 
-def run_scenario(scenario, config, candidates, targets, output_dir):
+def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=None):
     baseline = load_target_table3_baseline("heart_failure")
     plant = ApproximateVolumePlant(baseline, config["vascular_unstressed_reduction_fraction"])
-    schedule = scenario_parameter_provider(scenario)
+    if schedule is None:
+        schedule = scenario_parameter_provider(scenario)
     volume_rate = total_volume_rate_provider(scenario)
     electrical = MotorElectricalParameters(**config["motor_electrical"])
     mechanical = MotorMechanicalParameters(**config["motor_mechanical"])
