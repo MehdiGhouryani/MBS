@@ -34,3 +34,5 @@ These references can inform model structure and plausibility checks but must not
 - `evidence/source_conflicts_v1_0_21.csv`: explicitly retained source conflicts.
 
 Run `python tools/validate_evidence.py` after editing the evidence register. Current validation reports 34 anchors and 10 registered source conflicts.
+
+[Reference data and same-device pump fit](REFERENCE_DATA.md)

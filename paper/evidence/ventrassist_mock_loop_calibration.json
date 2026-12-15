@@ -1,0 +1,58 @@
+{
+  "source": {
+    "title": "Hydrodynamics of axial-flow and centrifugal-flow left ventricular assist devices",
+    "author": "James Ryan Stanfield",
+    "year": 2012,
+    "url": "https://collections.lib.utah.edu/dl_files/fe/9b/fe9b5da528b30c4ef810b1fd60b6253e044fd407.pdf",
+    "sha256": "2fd0fbed87436ac8e6979b210bde026116b9975e6fa281eaa9884001ca8365c2",
+    "pdf_page": 40,
+    "figure": "2.2, Centrifugal 2",
+    "device_mapping_doi": "10.1115/1.4023525"
+  },
+  "coordinates": "Embedded figure image rotated 90 degrees clockwise; positions are in the full 2404 x 1654 pixel raster. Each picked y is a local midpoint of the visible line or dash near the specified x.",
+  "flow_ticks": [
+    [
+      1398,
+      0
+    ],
+    [
+      1717,
+      5
+    ],
+    [
+      2037,
+      10
+    ],
+    [
+      2357,
+      15
+    ]
+  ],
+  "head_ticks": [
+    [
+      1468,
+      0
+    ],
+    [
+      1315,
+      50
+    ],
+    [
+      1162,
+      100
+    ],
+    [
+      1009,
+      150
+    ],
+    [
+      856,
+      200
+    ]
+  ],
+  "holdout_rpm": [
+    2200,
+    2800
+  ],
+  "head_digitization_allowance_mmHg": 2.0
+}

@@ -137,3 +137,7 @@ Run the baseline and four local trials with `python scripts/run_protocol_sensiti
 | HF/Exercise high afterload | 28.10 | 0.33 | 27.42 | −0.16 |
 
 The notebook selects the moderate Rest trial to balance the last-cycle aortic pressure (111.80 mmHg), atrial pressure (15.17 mmHg), and pump flow (2.37 L/min). The higher-afterload Rest trial gives a closer late raster pressure but increases the fit-window aortic MAE to 34.84 mmHg versus 22.18 for the baseline. The selected Exercise trial reproduces the sign of the systemic flow change with a smaller decline than the raster, and it moves left atrial pressure farther from the paper reference. The final Exercise resistance for that trial is 1.9425 mmHg·s/mL. This overrides the article's nominal 0.555 value as a sensitivity experiment. The common paper-schedule profile remains the default.
+
+## Same-device data
+
+Added [VentrAssist reference data and evidence](paper/REFERENCE_DATA.md): 37 mock-loop pressure–flow readings with whole-speed holdout, plus 14 canine measured-flow cycle envelopes for external comparison. The optical digitization and held-out fit are recorded. The opt-in bench-head integration completes Constant Speed and HF/Exercise, while HF/Rest stops at 3.24 s. The next input should be pressure/pump flow/cannula-loss information and synchronized PWM/speed/flow recordings for duty-to-flow identification. Further coefficient changes based solely on Table 4 targets remain experimental. The existing paper-schedule profile stays the default.

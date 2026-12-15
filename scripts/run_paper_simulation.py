@@ -13,6 +13,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from mbs.bench_head import fit_bench_head
 from mbs.closed_loop import simulate_sampled_closed_loop
 from mbs.coupled import CoupledParameters, STORAGE_NODES, integrate_coupled, pack_state
 from mbs.estimator import ARXStructure, RecursiveARX, TwoStageARXFlowEstimator
@@ -183,10 +184,17 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
+    parser.add_argument("--pump-head", choices=("baseline", "ventrassist-bench"), default="baseline")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/paper_simulation"))
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     config = read_config("approximate_paper_simulation.json")
+    if args.pump_head == "ventrassist-bench":
+        fit = fit_bench_head(ROOT / "paper/evidence/ventrassist_mock_loop_head.csv", config["pump_head"])
+        config["pump_head"] = fit["parameters"]
+        config["pump_head_evidence"] = fit
+        (args.output_dir / "ventrassist_head_fit.json").write_text(json.dumps(fit, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"pump_head": args.pump_head, **fit["partition_metrics"]}), flush=True)
     candidates = read_config("transition_initial_state_candidates_v1_0_21.json")["scenarios"]
     targets = read_config("target_paper_scenarios_v1_0_17.json")
     scenarios = SCENARIOS if args.scenario == "all" else (args.scenario,)
