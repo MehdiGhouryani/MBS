@@ -4,6 +4,28 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## Paired motor observer experiment
+
+[Notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) with MOTOR_OBSERVER and PAPER_REFERENCE enabled, baseline head, replay and end-expiration off. [Runner](https://github.com/MehdiGhouryani/MBS/commit/b9b95592ca321224315fcfaed4e0cf3068672a18) flags `--motor-observer --paper-reference`. Both local HF runs completed 80 s, maximum volume schedule error 0.0011 mL. Constant-speed was not rerun. Keep the original default.
+
+| Metric | Literal reference PWM | Motor observer |
+|---|---:|---:|
+| Rest final-cycle estimate MAE (L/min) | 0.363 | 0.131 |
+| Exercise final-cycle estimate MAE (L/min) | 1.123 | 0.167 |
+| Rest last-cycle mean Pao (mmHg) | 69.18 | 68.70 |
+| Rest late figure Pao MAE (mmHg) | 64.92 | 60.68 |
+| Rest late figure Qs MAE (L/min) | 0.15 | 0.36 |
+| Exercise late figure Qs MAE (L/min) | 1.75 | 1.37 |
+| Exercise Qs change (L/min) | +1.38 | +0.99 |
+| Exercise last-cycle mean Qs (L/min) | 3.99 | 3.63 |
+| Exercise last-cycle mean speed (rpm) | 2292 | 1970 |
+
+The optional Eq. 2 coefficient b = 1.45597e−8 Nm / ((L/min)(rad/s)²) projects hydraulic output torque (head × flow / angular speed in SI) onto Qω² using 27 [bench readings](paper/REFERENCE_DATA.md). Ten held-out points give 0.321 mNm MAE against the same proxy. Actual shaft torque and efficiency remain unknown. The legacy linear drag is retained.
+
+After PWM initialization the observer uses motor speed, current and the previous held voltage to solve for constant equivalent torque over each interval. Division by b times squared midpoint speed estimates flow. This engineering alternative replaces the ARX predictor and shares exact motor parameters with the simulator. Accuracy is conditional on noiseless telemetry. Six closed-loop tests passed. Replaying both CSVs with the final observer from the initial estimate reproduced subsequent estimates within 3e−12 L/min.
+
+The observer reduces Exercise flow error but speed moves farther from the paper. Rest mean pressure remains low. Avoid promoting this profile as a reproduction. Prioritize independent motor/load measurements before further controller tuning.
+
 ## Motor feedback and endpoint compatibility
 
 The notebook exports `paper_simulation/drive_check.csv` for completed sampled HF cases. Tested against the two saved end-expiration runs without integration. The fixed ARX estimator sees only applied PWM. With a = b = d = 0, pump flow cannot affect motor speed or current. For the provisional drive the steady duty at mechanical speed ω is (0.01 + 1 × 0.001 / 0.2) × ω / 6. The two stages give 5 L/min per unit duty.
