@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mbs.bench_head import fit_bench_head
-from mbs.closed_loop import simulate_sampled_closed_loop
+from mbs.closed_loop import MotorLoadObserver, simulate_sampled_closed_loop
 from mbs.coupled import CoupledParameters, STORAGE_NODES, integrate_coupled, pack_state
 from mbs.estimator import ARXStructure, RecursiveARX, TwoStageARXFlowEstimator
 from mbs.fuzzy import FuzzyPIController, load_fis_vertex_config
@@ -32,6 +32,26 @@ END_TIME_S = 80.0
 
 def read_config(name):
     return json.loads((ROOT / "config" / name).read_text(encoding="utf-8"))
+
+
+
+def hydraulic_load_fit(path):
+    """Project hydraulic output torque onto b Q omega². Shaft losses are unknown."""
+    data = pd.read_csv(path)
+    w = data.rpm.to_numpy() * math.tau / 60
+    q = data.flow_lpm.to_numpy()
+    torque = data.head_mmHg.to_numpy() * 133.322 * q / 60000 / w
+    x = q * w**2
+    fit = data.split.eq("fit").to_numpy()
+    test = data.split.eq("holdout").to_numpy()
+    if not fit.any() or not test.any() or set(w[fit]) & set(w[test]):
+        raise ValueError("Separate bench speed groups required")
+    b = float(x[fit] @ torque[fit] / (x[fit] @ x[fit]))
+    if not math.isfinite(b) or b <= 0:
+        raise ValueError("Invalid hydraulic load slope")
+    return dict(b=b, units="Nm / ((L/min) (rad/s)^2)", fit_points=int(fit.sum()),
+                holdout_points=int(test.sum()), source="Stanfield Fig 2.2 C2, hydraulic power proxy only",
+                holdout_mae_Nm=float(np.abs(torque[test] - b*x[test]).mean()))
 
 
 def make_estimator(config, initial_command):
@@ -94,7 +114,8 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
     if speed_replay and scenario != "constant_speed":
         start_rpm, end_rpm = targets["figure_text_targets"][scenario]["speed_rpm"]
     omega = start_rpm * math.tau / 60
-    current = mechanical.c * omega / parameters.torque_constant_nm_per_a
+    current = (mechanical.c * omega + mechanical.b * candidate["prescribed_Qp_lpm_proxy"] * omega**2
+               ) / parameters.torque_constant_nm_per_a
     voltage = electrical.k_emf_v_s * omega + electrical.resistance_ohm * current
     initial = pack_state(
         candidate["compartment_volumes_ml"], candidate["valve_flows_ml_s"],
@@ -142,14 +163,19 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
             initial_error_lpm=reference(0.0) - estimator.stage2.y_history[0], clip_fis_inputs=True,
         )
         bound_low, bound_high = (duty * scale for duty in config["duty_bounds"])
+        observer = None
+        if config.get("hydraulic_load_fit"):
+            observer = MotorLoadObserver(electrical, mechanical, parameters.torque_constant_nm_per_a, step)
         result = simulate_sampled_closed_loop(
             plant, parameters, orbit["periodic_state"], estimator, controller, reference,
             lambda command: supply * command / scale, (0.0, END_TIME_S), step,
+            motor_observer=observer,
             pwm_saturation=lambda command: float(np.clip(command, bound_low, bound_high)), **solver,
         )
         times, states = result.sample_times_s, result.states_at_sample
         end_time = result.final_time_s
         trace = make_trace(plant, schedule, times, states)
+        trace["motor_current_A"] = states[:, 15]
         trace["reference_flow_lpm"] = result.reference_flow_lpm
         trace["estimated_flow_lpm"] = result.estimated_flow_lpm
         trace["pwm_duty"] = result.pwm_command / scale
@@ -194,6 +220,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
     parser.add_argument("--pump-head", choices=("baseline", "ventrassist-bench"), default="baseline")
+    parser.add_argument("--motor-observer", action="store_true", help="Bench hydraulic torque proxy and motor residual observer.")
     parser.add_argument("--end-expiration", action="store_true", help="Lim closed-chest sensitivity at -4 mmHg.")
     parser.add_argument("--paper-reference", action="store_true", help="Use the literal section 2.5 sinusoid (4 L/min).")
     parser.add_argument("--speed-replay", action="store_true", help="Open loop at the reported speed endpoints.")
@@ -201,6 +228,14 @@ def main():
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     config = read_config("approximate_paper_simulation.json")
+    if args.motor_observer:
+        if args.speed_replay:
+            parser.error("Motor observer requires closed-loop control")
+        load = hydraulic_load_fit(ROOT / "paper/evidence/ventrassist_mock_loop_head.csv")
+        config["hydraulic_load_fit"] = load
+        config["motor_mechanical"]["b"] = load["b"]
+        config["feedback"] = "Motor residual after PWM-based initialization; ideal simulated speed and current"
+        print(json.dumps(load), flush=True)
     if args.end_expiration:
         config["thoracic_mmHg"] = -4.0
         config["thoracic_source"] = "Lim 2010 Eq. 2, fixed end-expiration sensitivity, doi:10.1109/TBME.2009.2031629"
