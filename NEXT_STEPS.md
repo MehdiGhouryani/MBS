@@ -4,6 +4,21 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## 2026-12-15 · Closed-loop reference comparison
+
+Local runner [a65cf9b](https://github.com/MehdiGhouryani/MBS/commit/a65cf9bdbc1c338e448e25afd1aaec53a411db7f), baseline head, `--paper-reference` (notebook `PAPER_REFERENCE = True`). Both HF cases completed 80 s with volume schedule errors below 0.002 mL. Only the commanded sinusoid amplitude changed from 0.25 to 4 L/min per §2.5. This allows negative commands. Exercise follows Methods (mean 2.5 → 3), contractility +20%, R_sa 1.11 → 0.555 over 60–70 s. Keep the verified default for regression. No further Kaggle replay needed for this check.
+
+| Metric | [Recorded Kaggle baseline](https://github.com/MehdiGhouryani/MBS/blob/a0a351def1f041076fa16cf5226d9de044e1ed6a/NEXT_STEPS.md) | Literal amplitude |
+|---|---:|---:|
+| Rest Pao figure MAE, 72–78 s (mmHg) | 66.95 | 64.92 |
+| Rest systemic flow figure MAE (L/min) | 0.12 | 0.15 |
+| Exercise systemic flow figure MAE (L/min) | 1.75 | 1.75 |
+| Exercise systemic flow change (L/min) | +1.39 | +1.38 |
+
+Rest final-cycle mean Pao was 69.18 mmHg (Table 4 reports 100, statistic unspecified). Figure 6e digitized centers average 131.83 mmHg over 72–78 s. Keep these comparisons separate. Final pump flows were 2.62 and 4.11 L/min versus Table 4 values of 2 and 2.8.
+
+**Next decision.** Verify which branch Figure 7a measures before fitting feedback. With the current SA_TO_SC definition, ΔP = Qs × R_sa / 0.06. The narrative 3.5 → 2.8 L/min requires arterial-to-capillary gradients of 64.75 → 25.90 mmHg. The model gives 48.31 → 36.94 (2.61 → 3.99 L/min). Check the downstream vascular parameters and Rest unstressed-volume assumption against original CVS inputs. Exercise estimated flow undershoots actual pump flow by 1.11 L/min in the last sampled cycle, but the prior speed replay also missed the trend. Prioritize synchronized load and pump data over a controller sweep. Do not promote the resistance overrides.
+
 ## Verified state
 
 | Run | Result |
