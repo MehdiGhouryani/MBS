@@ -8,6 +8,7 @@ The approximate simulation runs Constant Speed, HF/Rest and HF/Exercise from the
 python scripts/run_paper_simulation.py
 python scripts/run_protocol_sensitivity.py --group protocol
 python scripts/run_protocol_sensitivity.py --group hydraulics
+python scripts/run_protocol_sensitivity.py --group vascular
 ```
 
 The sensitivity runner writes one trace and summary per case. Use `--case` to select individual cases. The [comparison module](src/mbs/paper_comparison.py) uses the 59.2–60 s and 79.2–80 s cycles with interpolated boundaries and time-weighted means. Table 4 leaves the pressure statistic unspecified, so the JSON also reports distance to the sampled cycle range.
@@ -43,6 +44,23 @@ The sensitivity runner writes one trace and summary per case. Use `--case` to se
 
 Higher pump head brings aortic and left atrial pressure closer to the reference but raises pump flow farther above 2 L/min. More cannula resistance brings flow closer to 2 L/min but lowers aortic pressure. All four variations finished at 80 s with absolute mass residual below 0.000001 mL. Keep the baseline profile for the main notebook and use the hydraulic group for these experimental settings.
 
+## HF/Rest vascular audit
+
+| Stage | Completed action | Remaining at that stage |
+|---|---|---:|
+| Review and organize | Moved vascular pressure evaluation and pressure-budget terms into `src/mbs/vascular_audit.py`. Added per-branch trace fields and a last-cycle budget in the notebook. | ~35% |
+| Run | Replayed the baseline and raised systemic arterial resistance or arterial elastance by 50% during the 60–70 s ramp. | ~10% |
+| Verify | All three reached 80 s. Checked 108 tests, budget closure below 1e−9 mmHg, mass residual below 1e−6 mL and the notebook output locally. | 0% for this audit |
+
+| Setting | Mean aortic pressure (mmHg) | Mean left atrial pressure (mmHg) | Mean pump flow (L/min) |
+|---|---:|---:|---:|
+| Baseline | 67.13 | 16.69 | 2.53 |
+| Resistance ×1.5 | 72.28 | 18.11 | 2.08 |
+| Aortic and systemic arterial elastance ×1.5 | 68.03 | 17.52 | 2.53 |
+| Table 4 reference | 100 | 15 | 2.00 |
+
+The last baseline cycle decomposes mean aortic pressure into 10.43 mmHg central venous pressure and drops of 7.96 (aorta to systemic artery), 43.49 (artery to capillary), 4.70 (capillary to vein) and 0.55 (vein to vena cava). Raising resistance increases the dominant drop to 51.80 mmHg, while systemic flow falls from 2.35 to 1.87 L/min. Pressure and pump flow move toward their references, while left atrial pressure moves away. The production profile uses the article’s HF/Rest resistance schedule. The alternate resistance and elastance settings are explicit sensitivity experiments.
+
 ## Next stage
 
-Audit the HF/Rest pressure drop across the systemic circulation at the observed pump flows. Use that audit to test whether resistance or vascular pressure–volume assumptions can reduce the aortic-pressure gap without increasing pump flow. Keep the article’s protocol schedule and report any alternative vascular settings as explicit experiments.
+Inspect the HF/Rest balance between actual and estimated pump flow, reference tracking, and PWM saturation. Compare these errors on the same cardiac windows and use the pressure budget to judge whether a controller or estimator change improves the three targets together. Keep the original protocol as the regression baseline.
