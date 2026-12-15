@@ -191,11 +191,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
     parser.add_argument("--pump-head", choices=("baseline", "ventrassist-bench"), default="baseline")
+    parser.add_argument("--paper-reference", action="store_true", help="Use the literal section 2.5 sinusoid (4 L/min).")
     parser.add_argument("--speed-replay", action="store_true", help="Open loop at the reported speed endpoints.")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/paper_simulation"))
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     config = read_config("approximate_paper_simulation.json")
+    if args.paper_reference:
+        if args.speed_replay:
+            parser.error("--paper-reference requires closed-loop control")
+        config["reference_amplitude_lpm"] = scenario_parameter_provider("hf_rest")(60)["reference_amplitude_lpm"]
+        config["reference_source"] = "Bakouri et al. (2022), section 2.5, unclipped Qr"
     if args.pump_head == "ventrassist-bench":
         fit = fit_bench_head(ROOT / "paper/evidence/ventrassist_mock_loop_head.csv", config["pump_head"])
         config["pump_head"] = fit["parameters"]
