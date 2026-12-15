@@ -109,13 +109,10 @@ Run the fixed trial set with `python scripts/run_protocol_sensitivity.py --group
 
 The combined Rest trial improves holdout pressure accuracy at the expense of fit-window pressure accuracy and holdout flow. The Exercise trial improves speed, systemic flow and aortic pressure on holdout, while systemic-flow fit MAE rises from 0.72 to 0.90 L/min and mean systemic flow still rises by 1.42 L/min across the protocol. The notebook continues to use the common baseline profile and shows fit/holdout scores per signal. The clean test run passed 110 tests.
 
-## Remaining to the final research deliverable
+## Verified approximation package
 
-**Approximately 8% remains** for a documented and quantitatively compared approximation. This estimate reflects delivery tasks.
+The common baseline profile remains the deliverable. The parameter trials are preserved as experiments. The main gaps are HF/Rest aortic pressure and the direction of systemic flow in HF/Exercise. Figure 5 ordering and the overlapping curves in Figures 6g and 7g remain explicitly unresolved. Exact reproduction depends on unpublished inputs and raw traces.
 
-| Remaining work | Approximate share |
-|---|---:|
-| Make a final, bounded calibration decision. Resolve the HF/Exercise flow-direction gap if the evidence supports it, or record it as a limitation of the release profile. | 3% |
-| Run the final pinned notebook and check its exported bundle in the intended runtime. Record the release and limitations. | 5% |
+The pinned notebook ran end to end on Python 3.12.16. All 110 tests passed. The verified ZIP contained 18 files, including the three 80-second traces and their plots, both controlled-scenario comparison CSVs, the fit/holdout scores, and the run manifest. The local archive SHA-256 was `5ec19b948332c19ffd231345ea5256a42dec7021acdd7a458816e947b638684e`. Its source pin was `9de64dea0ec208a10f946cff0e7df275ddfe7e57`.
 
-Next, use the full 80 s baseline profile as the release candidate, preserve the experimental comparisons, and verify the end-to-end notebook bundle in the target runtime.
+**Remaining for the local approximate deliverable: 0%.** Kaggle execution has not been verified. The [GitHub Actions run](https://github.com/MehdiGhouryani/MBS/actions/runs/49518937956) tracks end-to-end verification on Python 3.11.
