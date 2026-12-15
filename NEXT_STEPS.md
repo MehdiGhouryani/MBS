@@ -4,6 +4,22 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## 2026-12-15 · Fixed thoracic pressure sensitivity
+
+[Lim et al. 2010, Eq. 2 and accompanying text](https://doi.org/10.1109/TBME.2009.2031629) includes external pressure. The closed-chest end-expiration value of −4 mmHg was applied to the aorta, vena cava, cardiac chambers and pulmonary compartments. Systemic peripheral and venous external pressures stay at zero. This tests one boundary condition without respiration or a change in resistance laws. Bakouri 2022 does not establish the offset.
+
+Local [runner](https://github.com/MehdiGhouryani/MBS/commit/8c11927ae99d307854b14f0698109b3752c20797) with `--paper-reference --end-expiration`, baseline head. Both HF cases reached 80 s with volume schedule errors below 0.002 mL. Three vascular tests passed.
+
+| Metric | 0 mmHg | −4 mmHg |
+|---|---:|---:|
+| Rest last-cycle Pao (mmHg) | 69.18 | 67.49 |
+| Rest Pao MAE 72–78 s (mmHg) | 64.92 | 66.83 |
+| Exercise last-cycle Qs (L/min) | 3.99 | 4.03 |
+| Exercise change in Qs (L/min) | +1.38 | +1.40 |
+| Exercise Qs MAE 72–78 s (L/min) | 1.75 | 1.78 |
+
+Leave END_EXPIRATION disabled. Both primary errors increased. Recheck figure axis calibration and pressure statistic against high-resolution originals before another model change. No further pressure-offset sweep warranted.
+
 ## 2026-12-15 · Feasibility before any more runs
 
 The notebook now exports `vascular_feasibility.csv` before integration. For periodic averages the kernel has zero net P_sa compartment storage, so AO_TO_SA and SA_TO_SC agree. The capillary node has no storage. Assuming Qs denotes that main path, Psv = Pao − (Rao + Rsa + Rsv) × Qs / 0.06 for L/min. The linear venous law with nonnegative effective V0 requires Vsv ≥ Psv / Esv. Model priors are Rao 0.2, Rsv 0.12 mmHg·s/mL and Esv 0.013 mmHg/mL. See the [kernel](legacy/MBS_TARGET_PLANT_V1_0_15.py.gz) and [figure readings](paper/evidence/figure_reference_windows.csv).
