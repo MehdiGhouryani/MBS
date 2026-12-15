@@ -12,6 +12,12 @@ Raw files land in a new run directory under `/kaggle/working/MBS_END_TO_END_OUTP
 
 The notebook verifies the exact model commit, shows Tables 3 and 4 and the protocol schedules, runs software smoke tests and exports the three approximate 0–80 s transition traces, plots and comparison summaries. For local reuse, `MBS_REPO_DIR` can point to a clean checkout already at the pinned commit. The notebook records the source revision, execution switches and environment in the result manifest.
 
+## Reference data
+
+Setup fetches the five required reference files with the pinned GitHub revision, so Kaggle **Add Input** is unnecessary. The result archive includes the CSVs and calibration records under `reference_data/`, with file hashes in `run_manifest.json`.
+
+`PUMP_HEAD_PROFILE = "baseline"` runs the existing three-scenario baseline. To fit the pump head from the same-device VentrAssist bench curves and try it across the three scenarios, set `PUMP_HEAD_PROFILE = "ventrassist-bench"`. That experimental profile can stop HF/Rest before the transition and export the separate partial bundle. [Data and validation](../paper/REFERENCE_DATA.md)
+
 Keep reusable model code in `src/mbs/`, command-line workflows in `scripts/` and notebook outputs clear before committing. Validate with `python tools/validate_notebooks.py`.
 
 For implementation work, see the [paper-to-code map](../paper/REFERENCE.md) and [next steps](../NEXT_STEPS.md).
