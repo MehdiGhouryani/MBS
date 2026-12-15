@@ -1,50 +1,41 @@
-# MBS — Model-Based Simulation of a Rotary Blood Pump
+# MBS · Rotary blood pump simulation
 
-Research reconstruction of:
+MBS couples a cardiovascular model with a rotary blood pump, a motor observer and a fuzzy PI controller. The simulation follows the scenarios described by [Bakouri et al. (2022), Applied Sciences 12, 11537](https://doi.org/10.3390/app122211537).
 
-> Bakouri et al. (2022), *In Silico Evaluation of a Physiological Controller for a Rotary Blood Pump Based on a Sensorless Estimator*, Applied Sciences 12(22), 11537.  
-> DOI: https://doi.org/10.3390/app122211537
+[Simulation notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) · [Kaggle results](results/2026-12-15/) · [Download the full run](https://raw.githubusercontent.com/MehdiGhouryani/MBS/main/results/2026-12-15/MBS_Kaggle_Results.zip)
 
-## Start here
+## Simulation protocol
 
-Run [MBS Paper Simulation](notebooks/MBS_PAPER_SIMULATION.ipynb), the repository’s single notebook. In Kaggle, enable Internet, select a CPU runtime and run all cells. Each run places its diagnostics in a fresh directory under `MBS_END_TO_END_OUTPUTS/` and writes `MBS_END_TO_END_RESULTS.zip`.
+Each scenario runs for 80 seconds. The transition starts at 60 seconds and ends at 70 seconds.
 
-The notebook verifies the pinned model, shows the paper baselines and schedules, and runs open-loop and sampled closed-loop smoke checks. It also runs Constant Speed, HF/Rest and HF/Exercise through 80 s with a documented engineering approximation. The selected engineering trial prioritizes Rest pressure and Exercise flow. Exercise flow still changes in the wrong direction. Read `paper_comparison.csv` in the ZIP. The CLI equivalent is `python scripts/run_paper_simulation.py --motor-observer --paper-reference --shared-aortic-trial`. The unflagged CLI retains the original baseline.
+| Scenario | Scheduled change | Output |
+|---|---|---|
+| Constant speed | Reduce total blood volume by 300 mL | [Time series and pressure–volume loops](results/2026-12-15/figures/constant_speed.png) |
+| Rest | Reduce total blood volume from 5800 to 2900 mL | [Rest plots](results/2026-12-15/figures/hf_rest.png) |
+| Exercise | Increase ventricular contractility by 20% and halve systemic arterial resistance | [Exercise plots](results/2026-12-15/figures/hf_exercise.png) |
 
-For the verified Kaggle status and new-chat handoff, start with [NEXT_STEPS.md](NEXT_STEPS.md). See the [paper-to-code map](paper/REFERENCE.md), [reference data](paper/REFERENCE_DATA.md) and [runtime map](PROJECT_STATUS.md).
+## Run on Kaggle
 
-## Repository map
+Import [MBS_PAPER_SIMULATION.ipynb](notebooks/MBS_PAPER_SIMULATION.ipynb), enable Internet, choose a CPU session and select **Run All**. The notebook downloads the pinned model and five reference files. The final cell exports a ZIP containing plots, time series, summary tables and the run configuration.
 
-| Path | Purpose |
+The default configuration is an engineering reconstruction. It estimates flow from simulated motor signals and uses one effective aortic resistance for both heart failure scenarios. See the [method](docs/MODEL.md) and [data sources](paper/REFERENCE_DATA.md).
+
+## Project guide
+
+| Area | Contents |
 |---|---|
-| `src/mbs/` | Reusable model, estimator, controller, integration and scenario modules |
-| `scripts/` | Command-line research diagnostics and simulation runners |
-| `tests/` | Unit and integration regression tests |
-| `tools/` | Evidence and Notebook validation utilities |
-| `config/` | Target-paper schedules, provenance records and clearly labelled smoke/reference fixtures |
-| `paper/` | Equation, parameter, source and paper-evidence audits |
-| `reports/` | Curated, dated scientific and software audit reports |
-| `notebooks/` | Paper simulation notebook for Kaggle and CI |
-| `legacy/` | Compressed, SHA-verified selected V1.0.15 CVS source |
-| `artifacts/` | Portable V1.0.21 provenance and integrity manifest |
+| [Notebook guide](notebooks/README.md) | Execution options and output files |
+| [Model](src/mbs/) · [Configuration](config/) | Cardiovascular equations, pump, controller and parameters |
+| [Paper](paper/README.md) · [Reports](reports/README.md) | Equations, source records and experiments |
+| [Development](docs/DEVELOPMENT_RULES.md) · [Tests](tests/) | Implementation guidelines and verification |
 
-See the README files inside `config/`, `paper/`, `reports/` and `notebooks/` for the detailed indexes.
+## Local execution
 
-## Local setup and checks
-
-Python 3.11 is the CI reference runtime.
+Run these commands from the repository root in a Python virtual environment.
 
 ```bash
-python -m venv .venv
-# Activate the environment, then:
 python -m pip install -r requirements-dev.txt
-python tools/validate_evidence.py
-python tools/validate_notebooks.py
-PYTHONPATH=src python -m unittest discover -s tests -v
+python scripts/run_paper_simulation.py --motor-observer --paper-reference --shared-aortic-trial
 ```
 
-The end-to-end Notebook is executed headlessly in GitHub Actions using `nbclient`. The CI workflow also stores generated diagnostics and the result bundle as run artifacts.
-
-## Reuse and citation
-
-The repository currently has no `LICENSE` file. No open-source reuse license is implied; add an explicit license only after the repository owner selects one. Cite the target article above when discussing the scientific method being reconstructed.
+The command runs all three scenarios. The notebook also generates the report, figures and download archive.

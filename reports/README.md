@@ -1,6 +1,6 @@
 # Curated research and execution reports
 
-This directory stores durable Markdown audit reports. Runtime-generated JSON diagnostics and Notebook exports are intentionally excluded from version control and are retained as local outputs or GitHub Actions artifacts instead.
+[Kaggle results](../results/2026-12-15/) · [Model](../docs/MODEL.md) · [Experiment record](EXPERIMENTS_2026-12-15.md)
 
 ## Baselines and package provenance
 
@@ -24,7 +24,3 @@ This directory stores durable Markdown audit reports. Runtime-generated JSON dia
 - `REAL_CVS_COUPLING_SMOKE_TEST.md`
 - `V1_0_21_FULL_COUPLED_POINCARE_SOLVER.md`
 - `V1_0_21_VTOTAL_ALLOCATION_SENSITIVITY.md`
-
-## Reading rule
-
-Reports are dated evidence snapshots, not interchangeable current-status summaries. For the current implementation state and remaining scientific blockers, start with the root `PROJECT_STATUS.md`; for the active work queue, use `NEXT_STEPS.md`. A successful software run is not a physiological validation claim.

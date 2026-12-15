@@ -1,0 +1,101 @@
+{
+  "engineering_profile": "shared_aortic_trial",
+  "notebook": "MBS_PAPER_SIMULATION.ipynb",
+  "created_utc": "2026-12-15T18:54:56.348279+00:00",
+  "repository_url": "https://github.com/MehdiGhouryani/MBS.git",
+  "pinned_commit": "9f58b2d9f73525c74a37778f7e75d8f066d56e98",
+  "actual_commit": "9f58b2d9f73525c74a37778f7e75d8f066d56e98",
+  "source_revision_status": "PINNED_AND_VERIFIED",
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.0",
+    "legacy_kernel_version": "1.0.15",
+    "legacy_kernel_sha256": "1ce938e851034e12d08427e36c3c1c4b3fa89de41e5e73ae5fa89f9d245c90b3",
+    "source_revision": "9f58b2d9f73525c74a37778f7e75d8f066d56e98",
+    "source_revision_status": "PINNED_AND_VERIFIED"
+  },
+  "pump_head_profile": "baseline",
+  "reference_data": {
+    "ventrassist_mock_loop_head.csv": {
+      "bytes": 1477,
+      "sha256": "f46853f18e2e4c04f8c3b23ba1220c794858108c6effc544733e613ff56c8e6e"
+    },
+    "ventrassist_mock_loop_calibration.json": {
+      "bytes": 1109,
+      "sha256": "d7d75eed226bf6d45ac0104b1b51a8a7d42e4f605f92cb5628fb0ebbcef1f018"
+    },
+    "bakouri_canine_flow_extrema.csv": {
+      "bytes": 996,
+      "sha256": "537c27301f70bb7b09b0545661b03d223bc611cf48a3ae8704c00d4ac8a974d1"
+    },
+    "bakouri_canine_flow_calibration.json": {
+      "bytes": 1403,
+      "sha256": "4698750b3ef1e3a5fcd4b83a2736eaf54c94d1c2bf97d74022ff579d066fc62c"
+    },
+    "figure_reference_windows.csv": {
+      "bytes": 18452,
+      "sha256": "35e1edd835ad938a263312f12272220fa47723c9f5a769c1d7e9e14cf157597e"
+    }
+  },
+  "qa_results": {
+    "evidence_validation": "PASS",
+    "unit_tests": "PASS",
+    "unit_test_summary": "Ran 115 tests in 38.663s",
+    "short_open_loop_smoke": "PASS",
+    "short_sampled_closed_loop_smoke": "PASS",
+    "approximate_paper_simulation": "PASS"
+  },
+  "full_16_state_smoke_results": [],
+  "vtotal_static_screen_profiles": [
+    {
+      "allocation profile": "proportional_all_storage",
+      "status": "NEGATIVE_PRESSURE_IN_STATIC_SCREEN",
+      "minimum compartment (mL)": 66.35176264703573,
+      "negative pressure nodes": "P_ao, P_sv, P_sc",
+      "mass accounting error (mL)": 0.0
+    },
+    {
+      "allocation profile": "venous_only_stress_test",
+      "status": "NEGATIVE_PRESSURE_IN_STATIC_SCREEN",
+      "minimum compartment (mL)": 117.3547641804198,
+      "negative pressure nodes": "P_sv, P_vc, P_sc",
+      "mass accounting error (mL)": 0.0
+    },
+    {
+      "allocation profile": "vascular_only_stress_test",
+      "status": "NEGATIVE_PRESSURE_IN_STATIC_SCREEN",
+      "minimum compartment (mL)": 103.24643411488958,
+      "negative pressure nodes": "P_ao, P_sa, P_sv, P_sc",
+      "mass accounting error (mL)": 4.547473508864641e-13
+    }
+  ],
+  "execution_switches": {
+    "RUN_EVIDENCE_VALIDATION": true,
+    "RUN_UNIT_TESTS": true,
+    "RUN_VTOTAL_SENSITIVITY": true,
+    "RUN_SHORT_OPEN_LOOP_SMOKE": true,
+    "RUN_SHORT_SAMPLED_CLOSED_LOOP_SMOKE": true,
+    "RUN_FULL_16_STATE_PERIODIC_SMOKE": false,
+    "RUN_APPROXIMATE_PAPER_SIMULATION": true,
+    "SHARED_AORTIC_TRIAL": true,
+    "MOTOR_OBSERVER": true,
+    "END_EXPIRATION": false,
+    "PAPER_REFERENCE": true,
+    "RUN_SPEED_REPLAY": false,
+    "RUN_CORRECTION_EXPERIMENTS": false,
+    "RUN_SOURCE_CALIBRATED_60_70S_TRANSITION": false
+  },
+  "scientific_validation": "NOT_ESTABLISHED",
+  "known_blockers": [
+    "Source-grounded V_total-to-compartment transition mapping",
+    "Target motor inertia and pump/pump-head coefficients",
+    "Target ARX/RLS and Kalman parameters",
+    "PWM-to-terminal-voltage mapping",
+    "Source-calibrated full 16-state pre-transition initial conditions",
+    "Quantitative waveform/statistic reconciliation"
+  ]
+}

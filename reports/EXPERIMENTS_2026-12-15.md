@@ -1,14 +1,16 @@
-# MBS handoff and next steps
+# Experiment record · 15 December 2026
+
+This development record predates the [completed Kaggle run](../results/2026-12-15/).
 
 **Goal.** Reconstruct Bakouri et al. (2022), DOI [10.3390/app122211537](https://doi.org/10.3390/app122211537), using one Kaggle notebook and the published protocols. Use the nearest traceable data when original inputs are unavailable.
 
-**Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
+**Start here.** The [single notebook](../notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](../notebooks/README.md), [runtime map](../docs/MODEL.md), and [data and provenance](../paper/REFERENCE_DATA.md).
 
 ## Shared aortic resistance trial · 2026-12-15
 
-The delivery preset uses `SHARED_AORTIC_TRIAL = True` in the [notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) with other defaults. This enables motor observation and the literal reference. [Runner](https://github.com/MehdiGhouryani/MBS/commit/9f58b2d9f73525c74a37778f7e75d8f066d56e98) flags `--shared-aortic-trial --motor-observer --paper-reference`. The two HF cases completed locally to 80 s with volume schedule errors below 0.0013 mL. Constant Speed also completed locally to 80 s with 5500 mL final volume. All three local traces used the same profile. The selected version awaits Kaggle confirmation. All 115 unit tests passed. The comparison and export cells were replayed locally on the three completed traces. Exercise speed fell 171 rpm versus a reported 700 rpm rise.
+The delivery preset uses `SHARED_AORTIC_TRIAL = True` in the [notebook](../notebooks/MBS_PAPER_SIMULATION.ipynb) with other defaults. This enables motor observation and the literal reference. [Runner](https://github.com/MehdiGhouryani/MBS/commit/9f58b2d9f73525c74a37778f7e75d8f066d56e98) flags `--shared-aortic-trial --motor-observer --paper-reference`. The two HF cases completed locally to 80 s with volume schedule errors below 0.0013 mL. Constant Speed also completed locally to 80 s with 5500 mL final volume. All three local traces used the same profile. The selected version awaits Kaggle confirmation. All 115 unit tests passed. The comparison and export cells were replayed locally on the three completed traces. Exercise speed fell 171 rpm versus a reported 700 rpm rise.
 
-**Engineering assumption.** Use one fixed effective R_ao throughout both HF runs. Approximate the 68–70 s pressure drop from the [figure centers](paper/evidence/figure_reference_windows.csv), q = Qs/0.06 in mL/s and Pvc from the previous observer traces (21 samples, 0.1 s apart). Fit Pao − Pvc − q(Rsa + Rsv + Rvc) ≈ q Rao by least squares, with Rsa at 69 s. This ignores transient storage. The individual estimates disagree (1.548 Rest and 0.385 Exercise). The pooled 1.010 mmHg s/mL replaces the 0.2 prior in this trial only. This is not a measured human coefficient. Rsa retains its full schedule including 1.11 → 0.555 in Exercise.
+**Engineering assumption.** Use one fixed effective R_ao throughout both HF runs. Approximate the 68–70 s pressure drop from the [figure centers](../paper/evidence/figure_reference_windows.csv), q = Qs/0.06 in mL/s and Pvc from the previous observer traces (21 samples, 0.1 s apart). Fit Pao − Pvc − q(Rsa + Rsv + Rvc) ≈ q Rao by least squares, with Rsa at 69 s. This ignores transient storage. The individual estimates disagree (1.548 Rest and 0.385 Exercise). The pooled 1.010 mmHg s/mL replaces the 0.2 prior in this trial only. This is not a measured human coefficient. Rsa retains its full schedule including 1.11 → 0.555 in Exercise.
 
 | Metric | Observer | Shared trial |
 |---|---:|---:|
@@ -30,7 +32,7 @@ The notes below refer to settings at the time of each experiment. The delivery p
 
 ### Paired motor observer experiment
 
-[Notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) with MOTOR_OBSERVER and PAPER_REFERENCE enabled, baseline head, replay and end-expiration off. [Runner](https://github.com/MehdiGhouryani/MBS/commit/b9b95592ca321224315fcfaed4e0cf3068672a18) flags `--motor-observer --paper-reference`. Both local HF runs completed 80 s, maximum volume schedule error 0.0011 mL. Constant-speed was not rerun. Keep the original default.
+[Notebook](../notebooks/MBS_PAPER_SIMULATION.ipynb) with MOTOR_OBSERVER and PAPER_REFERENCE enabled, baseline head, replay and end-expiration off. [Runner](https://github.com/MehdiGhouryani/MBS/commit/b9b95592ca321224315fcfaed4e0cf3068672a18) flags `--motor-observer --paper-reference`. Both local HF runs completed 80 s, maximum volume schedule error 0.0011 mL. Constant-speed was not rerun. Keep the original default.
 
 | Metric | Literal reference PWM | Motor observer |
 |---|---:|---:|
@@ -44,7 +46,7 @@ The notes below refer to settings at the time of each experiment. The delivery p
 | Exercise last-cycle mean Qs (L/min) | 3.99 | 3.63 |
 | Exercise last-cycle mean speed (rpm) | 2292 | 1970 |
 
-The optional Eq. 2 coefficient b = 1.45597e−8 Nm / ((L/min)(rad/s)²) projects hydraulic output torque (head × flow / angular speed in SI) onto Qω² using 27 [bench readings](paper/REFERENCE_DATA.md). Ten held-out points give 0.321 mNm MAE against the same proxy. Actual shaft torque and efficiency remain unknown. The legacy linear drag is retained.
+The optional Eq. 2 coefficient b = 1.45597e−8 Nm / ((L/min)(rad/s)²) projects hydraulic output torque (head × flow / angular speed in SI) onto Qω² using 27 [bench readings](../paper/REFERENCE_DATA.md). Ten held-out points give 0.321 mNm MAE against the same proxy. Actual shaft torque and efficiency remain unknown. The legacy linear drag is retained.
 
 After PWM initialization the observer uses motor speed, current and the previous held voltage to solve for constant equivalent torque over each interval. Division by b times squared midpoint speed estimates flow. This engineering alternative replaces the ARX predictor and shares exact motor parameters with the simulator. Accuracy is conditional on noiseless telemetry. Six closed-loop tests passed. Replaying both CSVs with the final observer from the initial estimate reproduced subsequent estimates within 3e−12 L/min.
 
@@ -95,7 +97,7 @@ Leave END_EXPIRATION disabled. Both primary errors increased. Recheck figure axi
 
 ## 2026-12-15 · Feasibility before any more runs
 
-The notebook now exports `vascular_feasibility.csv` before integration. For periodic averages the kernel has zero net P_sa compartment storage, so AO_TO_SA and SA_TO_SC agree. The capillary node has no storage. Assuming Qs denotes that main path, Psv = Pao − (Rao + Rsa + Rsv) × Qs / 0.06 for L/min. The linear venous law with nonnegative effective V0 requires Vsv ≥ Psv / Esv. Model priors are Rao 0.2, Rsv 0.12 mmHg·s/mL and Esv 0.013 mmHg/mL. See the [kernel](legacy/MBS_TARGET_PLANT_V1_0_15.py.gz) and [figure readings](paper/evidence/figure_reference_windows.csv).
+The notebook now exports `vascular_feasibility.csv` before integration. For periodic averages the kernel has zero net P_sa compartment storage, so AO_TO_SA and SA_TO_SC agree. The capillary node has no storage. Assuming Qs denotes that main path, Psv = Pao − (Rao + Rsa + Rsv) × Qs / 0.06 for L/min. The linear venous law with nonnegative effective V0 requires Vsv ≥ Psv / Esv. Model priors are Rao 0.2, Rsv 0.12 mmHg·s/mL and Esv 0.013 mmHg/mL. See the [kernel](../legacy/MBS_TARGET_PLANT_V1_0_15.py.gz) and [figure readings](../paper/evidence/figure_reference_windows.csv).
 
 * Rest 72–78 s centers imply at least 6179 mL in systemic veins alone, versus 2900 mL total. Even averaging raster minima for pressure and maxima for flow requires 5632 mL. This is conditional on periodic means and signal mapping. Figure centers can differ from time averages. The result does not invalidate the publication or apply directly to Table 4.
 * Exercise centers require at least 1798 of 5800 mL, an inconclusive bound. Using the prior literal run's final-cycle pressure drops, AO_TO_SA = 13.290 × 0.06 / 0.2 = 3.99 L/min and SC_TO_SV = 7.988 × 0.06 / 0.12 = 3.99 L/min. Changing between those outputs cannot explain the gap to 2.8.
@@ -133,6 +135,6 @@ The latest Kaggle run used the default closed-loop baseline. Speed replay and th
 2. Seek the original Simulink model, parameter and initial-state files, and synchronized pressure, flow, rotor speed, motor current and PWM. Publicly located evidence includes a VentrAssist head fit and canine flow envelopes. The latter lack the aligned signals needed to identify the article's estimator.
 3. With usable source data, constrain the cannula and motor against physical measurements before fitting the controller. Compare pressure, speed and pump/systemic flow on the published figure windows and report Table 4 separately because its pressure statistics are unspecified.
 
-**New-chat starting point:** Continue the MBS project on `main` from this file. Preserve `notebooks/MBS_PAPER_SIMULATION.ipynb` as the single Kaggle notebook. The baseline is confirmed on Kaggle. Use the [reference data audit](paper/REFERENCE_DATA.md) to identify a source-backed change that addresses Rest pressure and Exercise flow without changing the published schedule.
+**New-chat starting point:** Continue the MBS project on `main` from this file. Preserve `notebooks/MBS_PAPER_SIMULATION.ipynb` as the single Kaggle notebook. The baseline is confirmed on Kaggle. Use the [reference data audit](../paper/REFERENCE_DATA.md) to identify a source-backed change that addresses Rest pressure and Exercise flow without changing the published schedule.
 
 [Detailed history, test measurements and experiments](https://github.com/MehdiGhouryani/MBS/blob/a0a351def1f041076fa16cf5226d9de044e1ed6a/NEXT_STEPS.md)
