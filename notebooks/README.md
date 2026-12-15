@@ -18,6 +18,8 @@ Setup fetches the five required reference files with the pinned GitHub revision,
 
 `PUMP_HEAD_PROFILE = "baseline"` runs the existing three-scenario baseline. To fit the pump head from the same-device VentrAssist bench curves and try it across the three scenarios, set `PUMP_HEAD_PROFILE = "ventrassist-bench"`. That experimental profile can stop HF/Rest before the transition and export the separate partial bundle. [Data and validation](../paper/REFERENCE_DATA.md)
 
+`RUN_SPEED_REPLAY = True` selects the open-loop speed endpoint diagnostic for the session. See the [verified run and diagnostic results](../NEXT_STEPS.md).
+
 Keep reusable model code in `src/mbs/`, command-line workflows in `scripts/` and notebook outputs clear before committing. Validate with `python tools/validate_notebooks.py`.
 
 For implementation work, see the [paper-to-code map](../paper/REFERENCE.md) and [next steps](../NEXT_STEPS.md).

@@ -1,6 +1,6 @@
 # Project status
 
-All three approximate paper protocols execute through 80 s and export traces and Table 4 comparisons. The [progress record](NEXT_STEPS.md) contains the first run’s residuals. Start with the [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb), the [paper-to-code map](paper/REFERENCE.md) and the [implementation queue](NEXT_STEPS.md).
+All three approximate protocols reached 80 s in the verified Kaggle baseline. See the [handoff](NEXT_STEPS.md) for the run evidence, remaining scientific gaps, and next work.
 
 ## Runtime map
 

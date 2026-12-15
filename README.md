@@ -11,7 +11,7 @@ Run [MBS Paper Simulation](notebooks/MBS_PAPER_SIMULATION.ipynb), the repository
 
 The notebook verifies the pinned model, shows the paper baselines and schedules, and runs open-loop, sampled closed-loop and periodic smoke checks. It also runs Constant Speed, HF/Rest and HF/Exercise through 80 s with a documented engineering approximation. The CLI equivalent is `python scripts/run_paper_simulation.py`.
 
-Read the [paper-to-code map](paper/REFERENCE.md), [current implementation status](PROJECT_STATUS.md) and [implementation queue](NEXT_STEPS.md).
+For the verified Kaggle status and new-chat handoff, start with [NEXT_STEPS.md](NEXT_STEPS.md). See the [paper-to-code map](paper/REFERENCE.md), [reference data](paper/REFERENCE_DATA.md) and [runtime map](PROJECT_STATUS.md).
 
 ## Repository map
 
