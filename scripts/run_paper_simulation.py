@@ -17,7 +17,7 @@ from mbs.closed_loop import simulate_sampled_closed_loop
 from mbs.coupled import CoupledParameters, STORAGE_NODES, integrate_coupled, pack_state
 from mbs.estimator import ARXStructure, RecursiveARX, TwoStageARXFlowEstimator
 from mbs.fuzzy import FuzzyPIController, load_fis_vertex_config
-from mbs.paper_comparison import PRESSURES, compare_raster_windows, compare_trace
+from mbs.paper_comparison import PRESSURES, compare_raster_windows, compare_trace, raster_window_errors
 from mbs.periodic_coupled import solve_periodic_coupled_state
 from mbs.pump_motor import MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters
 from mbs.scenarios import DEFAULT_REFERENCE_PHASE_RAD, scenario_parameter_provider, total_volume_rate_provider
@@ -176,6 +176,7 @@ def run_scenario(scenario, config, candidates, targets, output_dir, *, schedule=
             path = output_dir / f"{scenario}_figure_comparison.csv"
             pd.DataFrame(comparisons).to_csv(path, index=False, float_format="%.5f")
             summary["figure_comparison_csv"] = path.name
+            summary["figure_window_mae"] = raster_window_errors(comparisons)
     return summary
 
 
@@ -195,7 +196,7 @@ def main():
         records.append(result)
         print(json.dumps({key: value for key, value in result.items() if key not in (
             "pre_mean", "post_mean", "table4", "figure_text", "comparison_windows_s",
-            "control_diagnostics", "post_systemic_pressure_budget",
+            "control_diagnostics", "post_systemic_pressure_budget", "figure_window_mae",
         )}), flush=True)
 
     report = {"mode": "ENGINEERING_APPROXIMATION", "profile": config, "scenarios": records}

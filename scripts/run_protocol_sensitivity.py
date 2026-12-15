@@ -15,6 +15,7 @@ class Experiment:
     frozen_fields: tuple[str, ...] = ()
     fraction: float | None = None
     head_offset_mmHg: float | None = None
+    speed_head_factor: float = 1.0
     cannula_resistance_factor: float | None = None
     systemic_resistance_factor: float = 1.0
     arterial_elastance_factor: float = 1.0
@@ -48,9 +49,19 @@ CONTROL_CASES = {
     "rest_lower_pwm_floor": Experiment("hf_rest", lower_pwm_duty=0.35),
     "rest_lower_estimator_gain": Experiment("hf_rest", estimator_input_gain_factor=0.9),
 }
+FIT_CASES = {
+    "rest_baseline": PROTOCOL_CASES["rest_baseline"],
+    "rest_head_high": HYDRAULIC_CASES["rest_head_high"],
+    "rest_systemic_resistance_high": VASCULAR_CASES["rest_systemic_resistance_high"],
+    "rest_head_and_resistance": Experiment("hf_rest", head_offset_mmHg=30.0, systemic_resistance_factor=1.5),
+    "exercise_baseline": PROTOCOL_CASES["exercise_baseline"],
+    "exercise_speed_flow_adjustment": Experiment(
+        "hf_exercise", head_offset_mmHg=-15.0, speed_head_factor=0.55, estimator_input_gain_factor=0.75,
+    ),
+}
 GROUPS = {
     "protocol": PROTOCOL_CASES, "hydraulics": HYDRAULIC_CASES,
-    "vascular": VASCULAR_CASES, "control": CONTROL_CASES,
+    "vascular": VASCULAR_CASES, "control": CONTROL_CASES, "fit": FIT_CASES,
 }
 CASES = {case: experiment for group in GROUPS.values() for case, experiment in group.items()}
 
@@ -61,6 +72,7 @@ def experiment_profile(config, experiment):
         profile["vascular_unstressed_reduction_fraction"] = experiment.fraction
     if experiment.head_offset_mmHg is not None:
         profile["pump_head"]["e_mm_hg"] += experiment.head_offset_mmHg
+    profile["pump_head"]["g_mm_hg_per_rad_s2"] *= experiment.speed_head_factor
     if experiment.cannula_resistance_factor is not None:
         profile["coupling"]["cannula_resistance_coefficient"] *= experiment.cannula_resistance_factor
     if experiment.lower_pwm_duty is not None:

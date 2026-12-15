@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from mbs.paper_comparison import cycle_statistics
+from mbs.paper_comparison import cycle_statistics, raster_window_errors
 
 
 class PaperSimulationComparisonTests(unittest.TestCase):
@@ -17,6 +17,16 @@ class PaperSimulationComparisonTests(unittest.TestCase):
         trace = pd.DataFrame({"time_s": [0.0, 0.5], "pressure": [0.0, 1.0]})
         with self.assertRaisesRegex(ValueError, "missing samples"):
             cycle_statistics(trace, "pressure", 0.0, 1.0)
+
+    def test_fit_and_holdout_scores_do_not_use_the_gap(self):
+        rows = [
+            {"signal": "speed_rpm", "start_s": start, "end_s": end,
+             "model_mean_minus_raster_center": error}
+            for start, end, error in [(42, 44, -3), (68, 70, 5), (70, 72, 100), (72, 74, -2)]
+        ]
+        result = raster_window_errors(rows)
+        self.assertEqual(result["fit"]["speed_rpm"], {"mae": 4.0, "windows": 2})
+        self.assertEqual(result["holdout"]["speed_rpm"], {"mae": 2.0, "windows": 1})
 
 
 if __name__ == "__main__":

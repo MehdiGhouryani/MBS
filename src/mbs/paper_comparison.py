@@ -104,3 +104,23 @@ def compare_raster_windows(trace, reference):
             "model_max": model["cycle_max"],
             "model_mean_minus_raster_center": model["cycle_mean"] - row["center_mean"],
         }
+
+
+RASTER_SCORE_WINDOWS_S = {"fit": (42.0, 70.0), "holdout": (72.0, 78.0)}
+
+
+def raster_window_errors(comparisons):
+    """Report per-signal MAE on disjoint fit and late-time holdout windows."""
+    scores = {}
+    for split, (start, end) in RASTER_SCORE_WINDOWS_S.items():
+        split_errors = {}
+        for row in comparisons:
+            if start <= row["start_s"] and row["end_s"] <= end:
+                split_errors.setdefault(row["signal"], []).append(
+                    abs(row["model_mean_minus_raster_center"])
+                )
+        scores[split] = {
+            signal: {"mae": float(np.mean(errors)), "windows": len(errors)}
+            for signal, errors in split_errors.items()
+        }
+    return scores
