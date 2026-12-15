@@ -141,3 +141,22 @@ The notebook selects the moderate Rest trial to balance the last-cycle aortic pr
 ## Same-device data
 
 Added [VentrAssist reference data and evidence](paper/REFERENCE_DATA.md): 37 mock-loop pressure–flow readings with whole-speed holdout, plus 14 canine measured-flow cycle envelopes for external comparison. The optical digitization and held-out fit are recorded. The opt-in bench-head integration completes Constant Speed and HF/Exercise, while HF/Rest stops at 3.24 s. The next input should be pressure/pump flow/cannula-loss information and synchronized PWM/speed/flow recordings for duty-to-flow identification. Further coefficient changes based solely on Table 4 targets remain experimental. The existing paper-schedule profile stays the default.
+
+## Speed-endpoint diagnostic
+
+The verified Kaggle baseline remains the delivery profile. The diagnostic removes estimator/controller feedback while retaining each published volume, elastance and resistance schedule. It uses the reported speed endpoints, connected by a smooth engineering ramp over 60–70 s. The related-device head fit uses digitized data through 3000 rpm; the 3500 rpm Exercise endpoint extrapolates it.
+
+```bash
+python scripts/run_paper_simulation.py --speed-replay --pump-head ventrassist-bench --output-dir outputs/bench_speed_replay
+```
+
+| Open-loop diagnostic | End | Last-cycle aortic pressure (mmHg) | Last-cycle pump flow (L/min) | Systemic flow change (L/min), pre → post |
+|---|---:|---:|---:|---:|
+| HF/Rest, provisional head | 80 s | 71.72 | 2.73 | −1.02 |
+| HF/Rest, bench head | 80 s | 94.10 | 3.68 | −1.66 |
+| HF/Exercise, provisional head | 80 s | 95.25 | 5.67 | +2.10 |
+| HF/Exercise, bench head | 80 s | 100.42 | 6.00 (cap) | +1.02 |
+
+Bench-head Rest completes in open loop, compared with a stop at 3.24 s for the old PWM-only closed loop. Its late aortic raster MAE falls from 62.12 mmHg (provisional head, open loop) to 39.10 mmHg but pump flow stays above the 2.0 L/min scalar table reference. Exercise still gives the opposite systemic-flow direction under the published resistance reduction, even at the reported 3500 rpm. Both head profiles require physical-model work before closed-loop tuning can establish reproduction.
+
+The related greyhound cannula fit is not a substitute human parameter set. Its steady drop at 6 L/min is about 18.11 mmHg versus 50 mmHg for the provisional quadratic cannula, so copying it does not supply extra steady loss to counter the current over-flow. The same-device bench head has no paired supply/load data for this human-model protocol. Obtain the original scenario parameter file and aligned pump-flow, arterial/ventricular pressures, PWM, speed and motor current, or equivalent independently measured load and cannula curves, before identifying those coefficients. A numerical fit to only the published endpoints cannot independently identify those effects.
