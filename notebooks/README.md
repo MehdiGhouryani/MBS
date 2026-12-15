@@ -2,7 +2,13 @@
 
 [MBS_PAPER_SIMULATION.ipynb](MBS_PAPER_SIMULATION.ipynb) is the repository’s single notebook for Kaggle, local execution and CI.
 
-In Kaggle, enable Internet, select a CPU runtime and run all cells. Download `MBS_END_TO_END_RESULTS.zip`. Raw run outputs are retained in a fresh subdirectory of `MBS_END_TO_END_OUTPUTS/`.
+## Run on Kaggle
+
+1. Import the notebook. In **Session options**, set **Accelerator** to **None** and **Internet** to **On**. Start a fresh session to avoid already-imported packages.
+2. Run all cells. The notebook fetches the pinned Git revision and prints a status line for each completed scenario.
+3. Wait for `run status=PASS`. Download `MBS_END_TO_END_RESULTS.zip` from the final cell or the Output pane. To retain outputs on Kaggle, use **Save Version → Save & Run All**.
+
+Raw files land in a new run directory under `/kaggle/working/MBS_END_TO_END_OUTPUTS/`. On a scenario failure the notebook uses `MBS_END_TO_END_RESULTS_PARTIAL.zip`. The ZIP contains `paper_simulation/simulation.log` when the simulation is enabled. If the source fetch fails, check Internet access and rerun setup.
 
 The notebook verifies the exact model commit, shows Tables 3 and 4 and the protocol schedules, runs software smoke tests and exports the three approximate 0–80 s transition traces, plots and comparison summaries. For local reuse, `MBS_REPO_DIR` can point to a clean checkout already at the pinned commit. The notebook records the source revision, execution switches and environment in the result manifest.
 

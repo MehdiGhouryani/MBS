@@ -116,3 +116,7 @@ The common baseline profile remains the deliverable. The parameter trials are pr
 The pinned notebook ran end to end on Python 3.12.16. All 110 tests passed. The verified ZIP contained 18 files, including the three 80-second traces and their plots, both controlled-scenario comparison CSVs, the fit/holdout scores, and the run manifest. The local archive SHA-256 was `5ec19b948332c19ffd231345ea5256a42dec7021acdd7a458816e947b638684e`. Its source pin was `9de64dea0ec208a10f946cff0e7df275ddfe7e57`.
 
 **Remaining for the local approximate deliverable: 0%.** Kaggle execution has not been verified. The [GitHub Actions run](https://github.com/MehdiGhouryani/MBS/actions/runs/49518937956) tracks end-to-end verification on Python 3.11.
+
+## Kaggle notebook preparation
+
+The notebook fetches the exact source commit into a temporary directory, shows per-scenario progress, and includes a simulation log in the export. Failed runs export a separate partial ZIP. See the [Kaggle run instructions](notebooks/README.md). The [preceding GitHub Actions run](https://github.com/MehdiGhouryani/MBS/actions/runs/49518937956) verified the pinned model and baseline bundle on Python 3.11.
