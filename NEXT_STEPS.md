@@ -4,6 +4,20 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## 2026-12-15 · Figure and endpoint audit
+
+Visually checked publisher panels [6a–f](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g006a-550.jpg), [7a–b](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007a-550.jpg) and [7c–h](https://mdpi-res.com/applsci/applsci-12-11537/article_deploy/html/images/applsci-12-11537-g007b-550.jpg) at 550 px. The visible scales support the existing approximate readings. No higher-resolution re-extraction was available.
+
+The notebook now exports `paper_anchor_check.csv` before simulation. Seven of ten scalar references lie outside the 72–78 s retained pixel bands after expanding by two pixels. This is window-specific. The paper does not specify equivalent endpoint windows or pressure statistics.
+
+| Signal | Published scalar | Late raster center | Expanded band |
+|---|---:|---:|---:|
+| Rest Pao (mmHg) | 100 | 131.83 | 122.93–143.73 |
+| Exercise Pao (mmHg) | 80 | 56.65 | 48.62–64.17 |
+| Exercise Qs (L/min) | 2.8 | 2.28 | 2.23–2.34 |
+
+Figure 7a falls from 3.49 at 50–52 s to 2.90 at 56–58 s, ahead of the Methods ramp. Preserve 60–70 s. Use the text for direction, figure windows for waveform error and Table 4 for separate cycle comparisons. Keep the wrong Exercise direction as an unresolved model error. Avoid optimizing a pooled score or shifting traces. The prior request to check axes is complete at publisher HTML resolution.
+
 ## 2026-12-15 · Fixed thoracic pressure sensitivity
 
 [Lim et al. 2010, Eq. 2 and accompanying text](https://doi.org/10.1109/TBME.2009.2031629) includes external pressure. The closed-chest end-expiration value of −4 mmHg was applied to the aorta, vena cava, cardiac chambers and pulmonary compartments. Systemic peripheral and venous external pressures stay at zero. This tests one boundary condition without respiration or a change in resistance laws. Bakouri 2022 does not establish the offset.
