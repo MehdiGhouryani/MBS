@@ -22,6 +22,7 @@ from mbs.periodic_coupled import solve_periodic_coupled_state
 from mbs.pump_motor import MotorElectricalParameters, MotorMechanicalParameters, PumpHeadParameters
 from mbs.scenarios import DEFAULT_REFERENCE_PHASE_RAD, scenario_parameter_provider, total_volume_rate_provider
 from mbs.target_baselines import load_target_table3_baseline
+from mbs.vascular_audit import ApproximateVolumePlant, SYSTEMIC_PRESSURE_TERMS, systemic_pressure_terms
 
 SCENARIOS = ("constant_speed", "hf_rest", "hf_exercise")
 END_TIME_S = 80.0
@@ -29,30 +30,6 @@ END_TIME_S = 80.0
 
 def read_config(name):
     return json.loads((ROOT / "config" / name).read_text(encoding="utf-8"))
-
-
-class ApproximateVolumePlant:
-    def __init__(self, baseline, reduction_fraction):
-        self.plant = baseline.plant
-        self.baseline_volume_ml = baseline.v_total_ml
-        self.storage_nodes = self.plant.storage_nodes
-        self.volume_rhs = self.plant.volume_rhs
-        self.valve_flow_rhs = self.plant.valve_flow_rhs
-        self.passive_flows = self.plant.passive_flows
-        self.vascular_offsets = {
-            node: values["V0"] for node, values in self.plant.base_vessels.items()
-        }
-        self.unstressed_total = sum(self.vascular_offsets.values())
-        self.reduction_fraction = reduction_fraction
-
-    def pressure_state(self, volumes_ml, time_s, scenario):
-        removed = self.baseline_volume_ml - scenario["V_total_ml"]
-        adjustment = min(self.reduction_fraction * max(removed, 0.0), self.unstressed_total)
-        if adjustment:
-            volumes_ml = dict(volumes_ml)
-            for node, unstressed in self.vascular_offsets.items():
-                volumes_ml[node] += adjustment * unstressed / self.unstressed_total
-        return self.plant.pressure_state(volumes_ml, time_s, scenario)
 
 
 def make_estimator(config, initial_command):
@@ -85,10 +62,12 @@ def make_trace(plant, schedule, times, states):
             "total_volume_ml": sum(volumes.values()),
             "scheduled_total_volume_ml": scenario["V_total_ml"],
             **{f"{key}_mmHg": pressures[key] for key in PRESSURES},
+            **systemic_pressure_terms(pressures),
         })
     return pd.DataFrame.from_records(records, columns=[
         "time_s", "speed_rpm", "pump_flow_lpm", "systemic_flow_lpm", "lv_volume_ml",
         "total_volume_ml", "scheduled_total_volume_ml", *[f"{key}_mmHg" for key in PRESSURES],
+        *SYSTEMIC_PRESSURE_TERMS,
     ])
 
 

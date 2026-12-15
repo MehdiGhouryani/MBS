@@ -16,6 +16,8 @@ class Experiment:
     fraction: float | None = None
     head_offset_mmHg: float | None = None
     cannula_resistance_factor: float | None = None
+    systemic_resistance_factor: float = 1.0
+    arterial_elastance_factor: float = 1.0
 
 
 PROTOCOL_CASES = {
@@ -34,7 +36,13 @@ HYDRAULIC_CASES = {
     "rest_cannula_low": Experiment("hf_rest", cannula_resistance_factor=0.5),
     "rest_cannula_high": Experiment("hf_rest", cannula_resistance_factor=1.5),
 }
-CASES = {**PROTOCOL_CASES, **HYDRAULIC_CASES}
+VASCULAR_CASES = {
+    "rest_baseline": PROTOCOL_CASES["rest_baseline"],
+    "rest_systemic_resistance_high": Experiment("hf_rest", systemic_resistance_factor=1.5),
+    "rest_arterial_elastance_high": Experiment("hf_rest", arterial_elastance_factor=1.5),
+}
+GROUPS = {"protocol": PROTOCOL_CASES, "hydraulics": HYDRAULIC_CASES, "vascular": VASCULAR_CASES}
+CASES = {case: experiment for group in GROUPS.values() for case, experiment in group.items()}
 
 
 def experiment_profile(config, experiment):
@@ -51,7 +59,7 @@ def experiment_profile(config, experiment):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--group", choices=("protocol", "hydraulics"), default="protocol")
+    selection.add_argument("--group", choices=GROUPS, default="protocol")
     selection.add_argument("--case", choices=CASES, action="append", help="Repeat to select multiple cases.")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/protocol_sensitivity"))
     args = parser.parse_args()
@@ -59,7 +67,7 @@ def main():
     candidates = read_config("transition_initial_state_candidates_v1_0_21.json")["scenarios"]
     targets = read_config("target_paper_scenarios_v1_0_17.json")
     failed = False
-    group = HYDRAULIC_CASES if args.group == "hydraulics" else PROTOCOL_CASES
+    group = GROUPS[args.group]
     for case in dict.fromkeys(args.case or group):
         experiment = CASES[case]
         scenario = experiment.scenario
@@ -68,12 +76,23 @@ def main():
         frozen = {field: protocol(0.0)[field] for field in experiment.frozen_fields}
 
         def schedule(time_s):
-            return {**protocol(time_s), **frozen}
+            values = {**protocol(time_s), **frozen}
+            ramp = values["ramp_fraction"]
+            values["R_sa"] *= 1.0 + ramp * (experiment.systemic_resistance_factor - 1.0)
+            if experiment.arterial_elastance_factor != 1.0:
+                values["experimental_arterial_elastance_factor"] = (
+                    1.0 + ramp * (experiment.arterial_elastance_factor - 1.0)
+                )
+            return values
 
         out = args.output_dir / case
         out.mkdir(parents=True, exist_ok=True)
         report = run_scenario(scenario, profile, candidates, targets, out, schedule=schedule)
-        report.update(case=case, frozen_inputs=frozen, profile=profile)
+        report.update(
+            case=case, frozen_inputs=frozen, profile=profile,
+            final_systemic_resistance_factor=experiment.systemic_resistance_factor,
+            final_arterial_elastance_factor=experiment.arterial_elastance_factor,
+        )
         (out / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         failed |= report["status"] != "COMPLETE"
         trend = report.get("figure_text", {}).get("trend", {}).get("systemic_flow_lpm", {})
