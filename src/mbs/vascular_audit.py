@@ -19,7 +19,8 @@ def systemic_pressure_terms(pressures):
 
 
 class ApproximateVolumePlant:
-    def __init__(self, baseline, reduction_fraction):
+    def __init__(self, baseline, reduction_fraction, *, thoracic_mmHg=0.0):
+        self.thoracic_mmHg = thoracic_mmHg
         self.plant = baseline.plant
         self.baseline_volume_ml = baseline.v_total_ml
         self.storage_nodes = self.plant.storage_nodes
@@ -45,4 +46,8 @@ class ApproximateVolumePlant:
             for node in ("P_ao", "P_sa"):
                 unstressed = self.vascular_offsets[node]
                 volumes_ml[node] += (arterial_factor - 1.0) * (volumes_ml[node] - unstressed)
-        return self.plant.pressure_state(volumes_ml, time_s, scenario)
+        pressures = self.plant.pressure_state(volumes_ml, time_s, scenario)
+        if self.thoracic_mmHg:
+            for node in ("P_ao", "P_vc", "P_la", "P_lv", "P_ra", "P_rv", "P_pa", "P_pc", "P_pu"):
+                pressures[node] += self.thoracic_mmHg
+        return pressures
