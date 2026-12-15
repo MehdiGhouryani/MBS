@@ -59,9 +59,24 @@ FIT_CASES = {
         "hf_exercise", head_offset_mmHg=-15.0, speed_head_factor=0.55, estimator_input_gain_factor=0.75,
     ),
 }
+CORRECTION_CASES = {
+    "rest_baseline": PROTOCOL_CASES["rest_baseline"],
+    "rest_pressure_flow_trial": Experiment("hf_rest", head_offset_mmHg=45.0, systemic_resistance_factor=2.4),
+    "rest_high_afterload_trial": Experiment("hf_rest", head_offset_mmHg=60.0, systemic_resistance_factor=2.8),
+    "exercise_baseline": PROTOCOL_CASES["exercise_baseline"],
+    "exercise_flow_direction_trial": Experiment(
+        "hf_exercise", head_offset_mmHg=-15.0, speed_head_factor=0.55,
+        estimator_input_gain_factor=0.75, systemic_resistance_factor=2.8,
+    ),
+    "exercise_high_afterload_trial": Experiment(
+        "hf_exercise", head_offset_mmHg=-15.0, speed_head_factor=0.55,
+        estimator_input_gain_factor=0.75, systemic_resistance_factor=3.5,
+    ),
+}
 GROUPS = {
     "protocol": PROTOCOL_CASES, "hydraulics": HYDRAULIC_CASES,
     "vascular": VASCULAR_CASES, "control": CONTROL_CASES, "fit": FIT_CASES,
+    "corrections": CORRECTION_CASES,
 }
 CASES = {case: experiment for group in GROUPS.values() for case, experiment in group.items()}
 
