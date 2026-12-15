@@ -1,29 +1,11 @@
-# Research Notebooks
+# MBS Paper Simulation
 
-## MBS Paper Simulation
+[MBS_PAPER_SIMULATION.ipynb](MBS_PAPER_SIMULATION.ipynb) is the repository’s single notebook for Kaggle, local execution and CI.
 
-[Open `MBS_PAPER_SIMULATION.ipynb`](MBS_PAPER_SIMULATION.ipynb)
+In Kaggle, enable Internet, select a CPU runtime and run all cells. Download `MBS_END_TO_END_RESULTS.zip`. Raw run outputs are retained in a fresh subdirectory of `MBS_END_TO_END_OUTPUTS/`.
 
-- 32 cells, including 16 Python code cells.
-- Pinned source snapshot: `e5529def7ef95af65eb409458bf616824fcc78d1`.
-- Orchestrates environment setup, source integrity, evidence validation, unit tests, Table 3/4 references, scenario and initial-state audits, V_total sensitivity, open-/closed-loop software checks, 16-state periodic smoke tests, plots and result export.
-- The source-calibrated 60–70 s transition is explicitly disabled and guarded because essential source parameters and accepted full-system initial states are unresolved.
+The notebook verifies the exact model commit, shows Tables 3 and 4 and the protocol schedules, and runs software smoke tests. For local reuse, `MBS_REPO_DIR` can point to a clean checkout already at the pinned commit. The notebook records the source revision, execution switches and environment in the result manifest.
 
-### Execution
+Keep reusable model code in `src/mbs/`, command-line workflows in `scripts/` and notebook outputs clear before committing. Validate with `python tools/validate_notebooks.py`.
 
-1. Open the Notebook in Kaggle.
-2. Enable Internet for the initial GitHub clone.
-3. Select a CPU runtime; no GPU is required by the current model.
-4. Run all cells from top to bottom.
-5. Download `MBS_END_TO_END_RESULTS.zip` from the Kaggle working directory.
-
-The latest GitHub-hosted end-to-end execution passed in [Actions run 49010251599](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599). Its result bundle is [artifact 16632476335](https://github.com/MehdiGhouryani/MBS/actions/runs/49010251599/artifacts/16632476335). Kaggle execution is still a separate pending check.
-
-## Notebook contract
-
-- Keep model logic in `src/mbs/` and reusable command-line routines in `scripts/`.
-- Keep code-cell outputs and execution counts empty in committed notebooks.
-- Give every cell a stable ID and keep code cells independently compilable.
-- Record the exact source commit and Python/library versions in each run manifest.
-- Write generated files to the runtime output directory; do not commit transient plots, JSON smoke outputs or result ZIPs.
-- Preserve the distinction between software verification and scientific validation.
+For implementation work, see the [paper-to-code map](../paper/REFERENCE.md) and [next steps](../NEXT_STEPS.md).

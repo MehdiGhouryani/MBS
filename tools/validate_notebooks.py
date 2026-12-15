@@ -59,6 +59,11 @@ def validate_notebook(path: Path) -> None:
 
 
 def main() -> None:
+    notebooks = set(NOTEBOOK.parent.rglob("*.ipynb"))
+    unexpected = sorted(path for path in notebooks - {NOTEBOOK} if ".ipynb_checkpoints" not in path.parts)
+    if unexpected:
+        paths = ", ".join(str(path.relative_to(ROOT)) for path in unexpected)
+        raise AssertionError(f"Unexpected notebooks: {paths}")
     validate_notebook(NOTEBOOK)
 
 

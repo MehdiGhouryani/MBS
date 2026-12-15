@@ -4,7 +4,7 @@ This directory contains the paper-to-implementation crosswalks, equation reviews
 
 ## Target-paper reconstruction
 
-- `REFERENCE.md`: target article citation.
+- `REFERENCE.md`: target article and paper-to-code reading map.
 - `SCENARIO_EVIDENCE.md`: source evidence for the three scenario protocols.
 - `EQUATIONS_AND_PARAMETER_GAPS.md`: published equation forms and unresolved numeric inputs.
 - `TABLE3_RUNTIME_PARAMETER_CROSSWALK.md`: Table 3 values mapped to the selected CVS runtime.
@@ -33,4 +33,4 @@ These references can inform model structure and plausibility checks but must not
 - `evidence/paper_evidence_v1_0_21.csv`: evidence anchors.
 - `evidence/source_conflicts_v1_0_21.csv`: explicitly retained source conflicts.
 
-Run `python tools/validate_evidence.py` after editing the evidence register. Current validation reports 34 anchors and 8 registered source conflicts.
+Run `python tools/validate_evidence.py` after editing the evidence register. Current validation reports 34 anchors and 9 registered source conflicts.

@@ -26,8 +26,7 @@ minimum, maximum, peak, and whether the Table 4 value lies in the cycle range.
 
 Section 2.5 explicitly states that the HF condition in Table 3 is the baseline of the system and that Ees_lv, Ees_rv, R_sa and V_total are varied to generate the scenarios. Accordingly, the three transition protocols below start from the HF baseline (V_total=5800 mL), not the Healthy Table 3 row.
 
-- Constant-speed scenario: reduce total blood volume from 5800 to 5500 mL (300 mL) over the transition; controller disabled.
-
+- Constant-speed scenario: reduce total blood volume from 5800 to 5500 mL (300 mL) over the transition; controller disabled and rotor speed fixed. Retain pump flow as an output.
 - HF/Rest: reduce total blood volume by 50% (5800 to 2900 mL) over the transition.
 - HF/Exercise: increase LV and RV contractility by 20% and reduce systemic
   arterial resistance by 50% relative to HF baseline.
@@ -43,7 +42,8 @@ Section 2.5 explicitly states that the HF condition in Table 3 is the baseline o
    Both interpretations must remain explicit until the original trace resolves it.
 3. Table 4 does not specify whether pressure values are cycle means, peaks,
    or another statistic.
-4. The article does not publish state-wise initial compartment volumes.
+4. §3.1 describes constant pump flow, then describes a flow reduction. Use fixed rotor speed from §2.5 as the protocol definition and retain the wording conflict in the evidence register.
+5. The article does not publish state-wise initial compartment volumes.
 
 The Healthy row in Table 3/4 remains a separate baseline/reference comparison; it must not be silently used as the pre-transition state for the Constant Speed protocol. The 5300 mL Healthy state in config/poincare_candidates_v1_0_19_smoke.json is a software smoke fixture, not a certified Constant Speed initial state.
 
