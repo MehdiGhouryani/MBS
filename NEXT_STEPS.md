@@ -4,6 +4,26 @@
 
 **Start here.** The [single notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) fetches the pinned model and five reference files automatically. See the [Kaggle instructions](notebooks/README.md), [runtime map](PROJECT_STATUS.md), and [data and provenance](paper/REFERENCE_DATA.md).
 
+## Shared aortic resistance trial · 2026-12-15
+
+Set only `SHARED_AORTIC_TRIAL = True` in the [notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) with other defaults. This enables motor observation and the literal reference. [Runner](https://github.com/MehdiGhouryani/MBS/commit/9f58b2d9f73525c74a37778f7e75d8f066d56e98) flags `--shared-aortic-trial --motor-observer --paper-reference`. The two HF cases completed locally to 80 s with volume schedule errors below 0.0013 mL. Constant Speed was not rerun.
+
+**Engineering assumption.** Use one fixed effective R_ao throughout both HF runs. Approximate the 68–70 s pressure drop from the [figure centers](paper/evidence/figure_reference_windows.csv), q = Qs/0.06 in mL/s and Pvc from the previous observer traces (21 samples, 0.1 s apart). Fit Pao − Pvc − q(Rsa + Rsv + Rvc) ≈ q Rao by least squares, with Rsa at 69 s. This ignores transient storage. The individual estimates disagree (1.548 Rest and 0.385 Exercise). The pooled 1.010 mmHg s/mL replaces the 0.2 prior in this trial only. This is not a measured human coefficient. Rsa retains its full schedule including 1.11 → 0.555 in Exercise.
+
+| Metric | Observer | Shared trial |
+|---|---:|---:|
+| Rest last-cycle Pao (mmHg) | 68.70 | 86.34 |
+| Rest last-cycle Qp (L/min) | 2.57 | 1.84 |
+| Rest late figure Pao MAE (mmHg) | 60.68 | 37.18 |
+| Exercise last-cycle Qs (L/min) | 3.63 | 2.96 |
+| Exercise last-cycle Qp (L/min) | 3.75 | 3.12 |
+| Exercise Qs change (L/min) | +0.99 | +0.56 |
+| Exercise late figure Qs MAE (L/min) | 1.375 | 0.750 |
+| Exercise last-cycle Pao (mmHg) | 66.63 | 95.67 |
+| Exercise late figure Pao MAE (mmHg) | 10.18 | 40.48 |
+
+Late windows are 72–78 s. These windows were inspected previously and are not a blind validation. The pressure and flow targets improve selectively. Exercise Qs still rises from 2.40 to 2.96 while the narrative reports a fall from 3.5 to 2.8. The higher series resistance shifts pressure loss upstream. In Rest the aorta-to-arterial drop increases from 8.09 to 31.91 mmHg. Retain as an optional sensitivity only. Avoid further resistance tuning without independent simultaneous pressure and flow data.
+
 ## Paired motor observer experiment
 
 [Notebook](notebooks/MBS_PAPER_SIMULATION.ipynb) with MOTOR_OBSERVER and PAPER_REFERENCE enabled, baseline head, replay and end-expiration off. [Runner](https://github.com/MehdiGhouryani/MBS/commit/b9b95592ca321224315fcfaed4e0cf3068672a18) flags `--motor-observer --paper-reference`. Both local HF runs completed 80 s, maximum volume schedule error 0.0011 mL. Constant-speed was not rerun. Keep the original default.
